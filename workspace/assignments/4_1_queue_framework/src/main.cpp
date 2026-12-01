@@ -101,13 +101,14 @@ void TaskProducer(void *pvParameters)
 {
 	double adcData = 0;
 	uint32_t queueFreeSpace = 0;
+	uint8_t channel = 4; // kanaal van potmeter RV1/P0
 	
 	ts_printf("> Task Producer started\n");
 
 	while (true)
 	{
 		// TODO: vul de volgende code aan:
-		//		ADC uitlezen kanaal 0
+		//		ADC uitlezen kanaal 4
 		//		bepaal of de queue vol is
 		//		zet meetwaarde van ADC in de queue (wacht desnoods
 		//      oneindig lang totdat er plaats is in de queue)
