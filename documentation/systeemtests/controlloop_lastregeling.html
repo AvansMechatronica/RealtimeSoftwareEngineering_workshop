@@ -1,0 +1,234 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>025 Positieregeling lastzijde (ControlLoop_LastRegeling) &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="028 Lastregeling met instelbare bandbreedte (ControlLoop_LastRegeling_AdjustableBW)" href="controlloop_lastregeling_adjustablebw.html" />
+    <link rel="prev" title="021 Positieregeling met instelbare bandbreedte (ControlLoop_AdjustableBW)" href="controlloop_adjustablebw.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../systeemtests.html">Systeemtests</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../systeemtests.html#overzicht">Overzicht</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../systeemtests.html#gemeenschappelijke-opbouw">Gemeenschappelijke opbouw</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../systeemtests.html#projecten">Projecten</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="limitswitch_dac.html">001 Eindschakelaars en DAC (LimitSwitch_DAC)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="encoders.html">002 Encoders (Encoders)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pingpong.html">010 Heen en weer (PingPong)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pingpongencoders.html">011 Heen en weer met encoders (PingPongEncoders)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="controlloop.html">020 Positieregeling motorzijde (ControlLoop)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="controlloop_adjustablebw.html">021 Positieregeling met instelbare bandbreedte (ControlLoop_AdjustableBW)</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">025 Positieregeling lastzijde (ControlLoop_LastRegeling)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#kernpunten">Kernpunten</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#architectuur-en-taken">Architectuur en taken</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#regellus">Regellus</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#uitvoeren">Uitvoeren</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#aandachtspunten">Aandachtspunten</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="controlloop_lastregeling_adjustablebw.html">028 Lastregeling met instelbare bandbreedte (ControlLoop_LastRegeling_AdjustableBW)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="controlloopadjustable.html">030 Instelbare regeling, vroege versie (ControlLoopAdjustable)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../systeemtests.html">Systeemtests</a></li>
+      <li class="breadcrumb-item active">025 Positieregeling lastzijde (ControlLoop_LastRegeling)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/systeemtests/controlloop_lastregeling.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="positieregeling-lastzijde-controlloop-lastregeling">
+<span id="025-positieregeling-lastzijde-controlloop_lastregeling"></span><h1>025 Positieregeling lastzijde (ControlLoop_LastRegeling)<a class="headerlink" href="#positieregeling-lastzijde-controlloop-lastregeling" title="Link to this heading"></a></h1>
+<p>Systeemtest 025 regelt de positie van de <strong>last</strong>, de slede aan de andere kant van de tandriem. De positie wordt gemeten met een lineaire encoder (Renishaw) op encoderkanaal 0. De demping komt uit de snelheid van de motorencoder. Verder is het project gelijk aan <a class="reference internal" href="controlloop.html"><span class="std std-doc">020</span></a>. Projectmap: <code class="docutils literal notranslate"><span class="pre">&lt;path-to-your-project&gt;/workspace/system_tests/ControlLoop_LastRegeling</span></code>.</p>
+<section id="kernpunten">
+<h2>Kernpunten<a class="headerlink" href="#kernpunten" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Echte lastregeling.</strong> Anders dan de naam van het voorbeeld ControlLoop_LastRegeling_AdjustableBW doet vermoeden, regelt dít project wel op de lastzijde. Het voorbeeld regelt de motorzijde.</p></li>
+<li><p><strong>Andere regelaar.</strong> Geen PID met filter, maar een P-regelaar op de lastpositie met servodemping (snelheidsterugkoppeling van de motor) en feedforward.</p></li>
+<li><p><strong>Lage bandbreedte.</strong> ωbl = 0,025 · ωr ≈ 50 rad/s (8 Hz). De feedforward vraagt maximaal ongeveer 5,7 V.</p></li>
+</ul>
+</section>
+<section id="architectuur-en-taken">
+<h2>Architectuur en taken<a class="headerlink" href="#architectuur-en-taken" title="Link to this heading"></a></h2>
+<p>De taakstructuur is gelijk aan die van 020: één taak <code class="docutils literal notranslate"><span class="pre">tsk_Application</span></code> op prioriteit 0, geactiveerd door een timer-ISR via een binaire semafoor. Zie het diagram bij <a class="reference internal" href="controlloop.html#architectuur-en-taken"><span class="std std-ref">020</span></a>. Het enige verschil in <code class="docutils literal notranslate"><span class="pre">ControlLoop()</span></code> is een extra wachttijd van 500 ms voor de homing (“if bouncing, still go home”).</p>
+</section>
+<section id="regellus">
+<h2>Regellus<a class="headerlink" href="#regellus" title="Link to this heading"></a></h2>
+<p>Alles staat in <code class="docutils literal notranslate"><span class="pre">position_controller.cpp</span></code>. Het model is hetzelfde tweemassasysteem, nu omgerekend naar de lastzijde: <code class="docutils literal notranslate"><span class="pre">Je1L</span> <span class="pre">=</span> <span class="pre">Je1</span> <span class="pre">·</span> <span class="pre">i1²</span></code> en <code class="docutils literal notranslate"><span class="pre">Je2L</span> <span class="pre">=</span> <span class="pre">Je2</span> <span class="pre">·</span> <span class="pre">i1²</span></code> (samen ≈ 1,44 kg).</p>
+<p><strong>Regelwet.</strong></p>
+<div class="math notranslate nohighlight">
+\[u = \frac{1}{i_{tot}} \left( K_{p}\,(x_g - x_{L2}) - K_{ta}\, v_{L1} + \frac{(J_{e1L}+J_{e2L})\,a_g}{C_2} \right)\]</div>
+<p>met</p>
+<div class="math notranslate nohighlight">
+\[K_p = \frac{\omega_{bl}^2 (J_{e1L}+J_{e2L})}{C_2}, \qquad K_{ta} = \frac{2\beta\sqrt{K_s (J_{e1L}+J_{e2L})}}{C_2}, \quad \beta = 0{,}8\]</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Signaal</p></th>
+<th class="head"><p>Bron</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">xL2</span></code> (lastpositie)</p></td>
+<td><p>Encoderkanaal 0 (Renishaw), teken omgedraaid, 10 µm per tel volgens de code (<code class="docutils literal notranslate"><span class="pre">10e-6</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">vL1</span></code> (snelheid)</p></td>
+<td><p>Encoderkanaal 1 (motor): verschil van twee hoeken / Ts, gemiddeld over twee samples, gedeeld door <code class="docutils literal notranslate"><span class="pre">itot</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">xg</span></code>, <code class="docutils literal notranslate"><span class="pre">ag</span></code></p></td>
+<td><p>Profiel (motorhoek), gedeeld door <code class="docutils literal notranslate"><span class="pre">itot</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Grootheid</p></th>
+<th class="head"><p>Waarde in 025</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Sampletijd Ts</p></td>
+<td><p>1 ms, gelijk aan de timer</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bandbreedte ωbl</p></td>
+<td><p>0,025 · ωr ≈ 50 rad/s (8 Hz)</p></td>
+</tr>
+<tr class="row-even"><td><p>Profielduur <code class="docutils literal notranslate"><span class="pre">tmax</span> <span class="pre">=</span> <span class="pre">2π</span> <span class="pre">/</span> <span class="pre">(0,3</span> <span class="pre">·</span> <span class="pre">ωbl)</span></code></p></td>
+<td><p>≈ 420 ms, start na 0,1 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>Feedforward, piek</p></td>
+<td><p>≈ 5,7 V</p></td>
+</tr>
+<tr class="row-even"><td><p>Spanning per tel lineaire encoder</p></td>
+<td><p>≈ 0,02 V</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>DAC-uitgangen.</strong> Kanaal 0 = motorspanning, kanaal 2 = setpoint. Kanaal 3 (fout) staat uitgecommentarieerd.</p>
+</section>
+<section id="uitvoeren">
+<h2>Uitvoeren<a class="headerlink" href="#uitvoeren" title="Link to this heading"></a></h2>
+<p>Gelijk aan <a class="reference internal" href="controlloop.html#uitvoeren"><span class="std std-ref">020</span></a>. Controleer eerst met <a class="reference internal" href="pingpongencoders.html"><span class="std std-doc">011</span></a> of de lineaire encoder telt en in de goede richting telt: een verkeerd teken op kanaal 0 maakt deze regeling direct instabiel.</p>
+</section>
+<section id="aandachtspunten">
+<h2>Aandachtspunten<a class="headerlink" href="#aandachtspunten" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>De snelheid komt uit een verschil van twee encoderstanden. Bij 1 ms sampletijd geeft één tel verschil al een grote sprong in <code class="docutils literal notranslate"><span class="pre">vL1</span></code>; de middeling over twee samples dempt dat maar beperkt.</p></li>
+<li><p>De oude variabelennamen (<code class="docutils literal notranslate"><span class="pre">uxL2_window</span></code>, <code class="docutils literal notranslate"><span class="pre">error_xL2_window</span></code>) bevatten geen vensters meer, maar enkele waarden.</p></li>
+<li><p>Verder dezelfde punten als bij <a class="reference internal" href="controlloop.html#aandachtspunten"><span class="std std-ref">020</span></a>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="controlloop_adjustablebw.html" class="btn btn-neutral float-left" title="021 Positieregeling met instelbare bandbreedte (ControlLoop_AdjustableBW)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="controlloop_lastregeling_adjustablebw.html" class="btn btn-neutral float-right" title="028 Lastregeling met instelbare bandbreedte (ControlLoop_LastRegeling_AdjustableBW)" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

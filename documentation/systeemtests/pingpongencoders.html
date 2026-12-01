@@ -1,0 +1,205 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>011 Heen en weer met encoders (PingPongEncoders) &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="020 Positieregeling motorzijde (ControlLoop)" href="controlloop.html" />
+    <link rel="prev" title="010 Heen en weer (PingPong)" href="pingpong.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../systeemtests.html">Systeemtests</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../systeemtests.html#overzicht">Overzicht</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../systeemtests.html#gemeenschappelijke-opbouw">Gemeenschappelijke opbouw</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../systeemtests.html#projecten">Projecten</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="limitswitch_dac.html">001 Eindschakelaars en DAC (LimitSwitch_DAC)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="encoders.html">002 Encoders (Encoders)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="pingpong.html">010 Heen en weer (PingPong)</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">011 Heen en weer met encoders (PingPongEncoders)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#wat-de-test-doet">Wat de test doet</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#opbouw">Opbouw</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#uitvoeren-en-controleren">Uitvoeren en controleren</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="controlloop.html">020 Positieregeling motorzijde (ControlLoop)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="controlloop_adjustablebw.html">021 Positieregeling met instelbare bandbreedte (ControlLoop_AdjustableBW)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="controlloop_lastregeling.html">025 Positieregeling lastzijde (ControlLoop_LastRegeling)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="controlloop_lastregeling_adjustablebw.html">028 Lastregeling met instelbare bandbreedte (ControlLoop_LastRegeling_AdjustableBW)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="controlloopadjustable.html">030 Instelbare regeling, vroege versie (ControlLoopAdjustable)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../systeemtests.html">Systeemtests</a></li>
+      <li class="breadcrumb-item active">011 Heen en weer met encoders (PingPongEncoders)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/systeemtests/pingpongencoders.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="heen-en-weer-met-encoders-pingpongencoders">
+<span id="011-heen-en-weer-met-encoders-pingpongencoders"></span><h1>011 Heen en weer met encoders (PingPongEncoders)<a class="headerlink" href="#heen-en-weer-met-encoders-pingpongencoders" title="Link to this heading"></a></h1>
+<p>Systeemtest 011 is test 010 met homing en encoders erbij. Na elke slag worden de telstanden van beide encoders geprint. Zo zie je of de slag steeds even lang is en of motor- en lastencoder overeenkomen. Projectmap: <code class="docutils literal notranslate"><span class="pre">&lt;path-to-your-project&gt;/workspace/system_tests/PingPongEncoders</span></code>.</p>
+<section id="wat-de-test-doet">
+<h2>Wat de test doet<a class="headerlink" href="#wat-de-test-doet" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>ESCON uit, encoders instellen (x4, vrijlopend, index uit) en op nul zetten, ESCON aan.</p></li>
+<li><p>Homing: naar rechts rijden tot de eindschakelaar, stoppen, 1 s wachten.</p></li>
+<li><p>Encoders op nul zetten en de stand printen (<code class="docutils literal notranslate"><span class="pre">HOME</span> <span class="pre">counts</span></code>).</p></li>
+<li><p>Naar links (−2,5 V) tot de eindschakelaar, stoppen, 1 s wachten, standen printen (<code class="docutils literal notranslate"><span class="pre">LEFT</span></code>).</p></li>
+<li><p>Naar rechts (+3,0 V) tot de eindschakelaar, stoppen, 1 s wachten, standen printen (<code class="docutils literal notranslate"><span class="pre">RIGHT</span></code>).</p></li>
+<li><p>Herhaal vanaf stap 4.</p></li>
+</ol>
+</section>
+<section id="opbouw">
+<h2>Opbouw<a class="headerlink" href="#opbouw" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Onderdeel</p></th>
+<th class="head"><p>Gebruik</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Taak <code class="docutils literal notranslate"><span class="pre">tsk_Application</span></code></p></td>
+<td><p>Prioriteit 0, pollt de eindschakelaars met <code class="docutils literal notranslate"><span class="pre">vTaskDelay(1)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>LS7366, kanaal 0 en 1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">QCEncodersSetup</span></code>, <code class="docutils literal notranslate"><span class="pre">QCEncodersClearCount</span></code>, <code class="docutils literal notranslate"><span class="pre">QCEncodersShowCount</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>dio_lib</p></td>
+<td><p>Eindschakelaars, overload, ESCON enable</p></td>
+</tr>
+<tr class="row-odd"><td><p>MCP4922 DAC</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">SetOutputVoltageAll(−2,5</span> <span class="pre">/</span> <span class="pre">0</span> <span class="pre">/</span> <span class="pre">+3,0</span> <span class="pre">V)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="uitvoeren-en-controleren">
+<h2>Uitvoeren en controleren<a class="headerlink" href="#uitvoeren-en-controleren" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>HOME counts &gt;&gt;&gt; &gt;&gt;&gt; channel 0: CNT =        0
+HOME counts &gt;&gt;&gt; &gt;&gt;&gt; channel 1: CNT =        0
+LEFT &gt;&gt;&gt; &gt;&gt;&gt; channel 0: CNT = &lt;telstand&gt;
+LEFT &gt;&gt;&gt; &gt;&gt;&gt; channel 1: CNT = &lt;telstand&gt;
+RIGHT &gt;&gt;&gt; &gt;&gt;&gt; channel 0: CNT = &lt;telstand&gt;
+RIGHT &gt;&gt;&gt; &gt;&gt;&gt; channel 1: CNT = &lt;telstand&gt;
+</pre></div>
+</div>
+<p>Controleer:</p>
+<ul class="simple">
+<li><p><strong>Herhaalbaarheid.</strong> De <code class="docutils literal notranslate"><span class="pre">LEFT</span></code>-stand moet bij elke slag binnen enkele tellen gelijk zijn, en <code class="docutils literal notranslate"><span class="pre">RIGHT</span></code> moet steeds rond nul uitkomen. Een stand die wegloopt wijst op slip van de riem of gemiste pulsen.</p></li>
+<li><p><strong>Richting.</strong> Beide kanalen tellen in dezelfde richting, of juist tegengesteld. Die afspraak gebruiken de regeltests (in 020 en hoger wordt het teken van de motorencoder omgedraaid).</p></li>
+</ul>
+<p>Dezelfde aandachtspunten als bij <a class="reference internal" href="pingpong.html"><span class="std std-doc">010</span></a> gelden: geen time-out en de overload wordt alleen gemeld.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="pingpong.html" class="btn btn-neutral float-left" title="010 Heen en weer (PingPong)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="controlloop.html" class="btn btn-neutral float-right" title="020 Positieregeling motorzijde (ControlLoop)" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
