@@ -23,12 +23,22 @@ Controleer eerst:
 
 Lukt het daarna nog niet, vraag hulp aan de practicumbegeleider en neem de foutmelding mee.
 
-## Mijn upload naar de Arduino lukt niet
+## Mijn upload naar de ESP32 lukt niet
 
 Controleer:
 
 1. USB-kabel en aansluiting.
 2. Of de juiste COM-poort beschikbaar is.
-3. Of de Arduino correct wordt herkend in de ontwikkelomgeving.
+3. Of de ESP32 correct wordt herkend in de ontwikkelomgeving.
 4. Of er geen ander programma de poort bezet.
 
+## Mijn programma is gecrasht, wat nu?
+Als de Hartbeat LED op de ESP32 niet meer knippert, is het programma gecrasht. Meestal is dit het gevolg van een Task Control Block (TCB) dat groter is dan de gereserveerde stack. Dit kan gebeuren als er te veel lokale variabelen in een taak worden gebruikt of als er te veel taken zijn aangemaakt. De reden ligt dan vaak bij de `xTaskCreate` functie. Controleer of de stackgrootte van de taak groot genoeg is. De stackgrootte wordt meegegeven in de `xTaskCreate` functie, bijvoorbeeld:
+```cpp
+result = xTaskCreate(UserTask, "tsk_User", (configMINIMAL_STACK_SIZE), NULL, priority, &handle_UserTask);
+```
+Oplossing: Vergroot de stackgrootte van de taak. Bijvoorbeeld:
+```cpp
+result = xTaskCreate(UserTask, "tsk_User", (configMINIMAL_STACK_SIZE * 2), NULL, priority, &handle_UserTask);
+```
+Je kunt natuurlijk ook een andere waarde gebruiken, maar zorg dat de stackgrootte van de taak groot genoeg is. Als je niet weet hoe groot de stackgrootte moet zijn, kun je dit opzoeken in de documentatie van FreeRTOS.

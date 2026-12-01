@@ -1,0 +1,334 @@
+/*
+ * application_tasks.cpp
+ *
+ * System test 010: ping-pong between the limit switches
+ *
+ * Created: 10-9-2023 09:48:15
+ *  Authors: 	Roel Smeets & Gerard Harkema
+ *  Revision: V2.0
+ *  Modified: 01-12-2026 (ported from ApplicationTask.c, Arduino DUE / Atmel Studio)
+ */
+
+///////////////////////////////////////////////////////////////////////////////
+// system includes
+
+#include <Arduino.h>
+#include <string.h>
+
+///////////////////////////////////////////////////////////////////////////////
+// application includes
+
+#include "application_tasks.h"
+#include "hardware_config.h"
+#include "ts_printf.h"
+
+///////////////////////////////////////////////////////////////////////////////
+// typedefs
+
+typedef enum
+{
+	MOVE_LEFT,
+	MOVE_RIGHT,
+} motor_direction_t;
+
+
+///////////////////////////////////////////////////////////////////////////////
+// #defines
+
+#define BIT_LIMIT_LEFT		1	// bit positions in status input port
+#define BIT_LIMIT_RIGHT		2
+#define BIT_ATOM_ERROR		3
+#define BIT_ESCON_OVERLOAD	4
+
+#define BIT_ESCON_ENABLE	0	// bit positions in control output port
+#define BIT_ESCON_POWERON	1
+
+///////////////////////////////////////////////////////////////////////////////
+// application tasks handler declarations
+
+static TaskHandle_t applicationTaskHandle = NULL;
+
+///////////////////////////////////////////////////////////////////////////////
+// hardware handle shared by all application tasks
+
+HardwareConfig *hardwareConfig = NULL;
+
+///////////////////////////////////////////////////////////////////////////////
+// function prototypes
+
+void test_02_PingPongTest(void);
+
+bool IsInputBitSet(uint8_t bitNumber);
+bool IsAtLimit(motor_direction_t direction);
+bool MotorMove(motor_direction_t direction);
+void MotorStop(void);
+bool SafeMotorMove(motor_direction_t direction);
+bool Overload(void);
+void EnableESCONController(void);
+void DisableESCONController(void);
+void DisplayStatus(void);
+
+
+///////////////////////////////////////////////////////////////////////////////
+// void StartApplicationTasks(void)
+
+void StartApplicationTasks(void)
+{
+	BaseType_t result = pdFAIL;
+
+	hardwareConfig = ConfigureHardware();
+	if (hardwareConfig == NULL)
+	{
+		ts_printf("Failed to configure hardware.\n");
+		while(1);
+	}
+
+	result = xTaskCreate(ApplicationTask, "tsk_Application", 4 * (configMINIMAL_STACK_SIZE), hardwareConfig, 0, &applicationTaskHandle);
+	if (result != pdPASS)
+	{
+		ts_printf("Failed to start ApplicationTask.\n");
+	}
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// bool IsInputBitSet(uint8_t bitNumber)
+//
+// replaces port_IsBitSet() of the old library; reads the bit via GetInput()
+
+bool IsInputBitSet(uint8_t bitNumber)
+{
+	return ((hardwareConfig->dio.GetInput() & (1 << bitNumber)) != 0);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// void DisplayStatus(void)
+//
+// The old board also showed the inputs on its 8 LEDs (led_DisplayValue());
+// that LED bar no longer exists, values are printed on the console only.
+
+void DisplayStatus(void)
+{
+	uint8_t bitVal = 0;
+	bool isSet = false;
+	uint8_t portInValue = 0;
+
+	// non-inverting input port, pull-up resistors
+
+	portInValue = hardwareConfig->dio.GetInput();
+
+	ts_printf("digital input = 0x%02x\n", portInValue);
+
+	isSet = IsInputBitSet(BIT_LIMIT_LEFT);
+	bitVal = isSet? 1 : 0;
+	ts_printf("Limit Left:     %d\n", bitVal);
+
+	isSet = IsInputBitSet(BIT_LIMIT_RIGHT);
+	bitVal = isSet? 1 : 0;
+	ts_printf("Limit Right:    %d\n", bitVal);
+
+	isSet = IsInputBitSet(BIT_ATOM_ERROR);
+	bitVal = isSet? 1 : 0;
+	ts_printf("Atom Error:     %d\n", bitVal);
+
+	isSet = IsInputBitSet(BIT_ESCON_OVERLOAD);
+	bitVal = isSet? 1 : 0;
+	ts_printf("ESCON Overload: %d\n", bitVal);
+
+	ts_printf("\n");
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// bool Overload(void)
+
+bool Overload(void)
+{
+	bool overload = true;
+
+	overload = IsInputBitSet(BIT_ESCON_OVERLOAD);
+
+	return overload;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// bool IsAtLimit(motor_direction_t direction)
+
+bool IsAtLimit(motor_direction_t direction)
+{
+	bool atLimit = true;	// safe: assume at limit
+
+	if (direction == MOVE_LEFT)
+	{
+		atLimit = IsInputBitSet(BIT_LIMIT_LEFT);
+	}
+	else if (direction == MOVE_RIGHT)
+	{
+		atLimit = IsInputBitSet(BIT_LIMIT_RIGHT);
+	}
+
+	return atLimit;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// bool MotorMove(motor_direction_t direction)
+//
+// returns false if motor already at limit: movement NOT allowed
+// returns true if motor not at limit: movement IS allowed
+
+bool MotorMove(motor_direction_t direction)
+{
+	bool alreadyAtLimit = true;
+	float dacOutputVoltage_1 =  -4.0;
+	float dacOutputVoltage_2 =   4.0;
+
+	alreadyAtLimit = IsAtLimit(direction);
+
+	// only move motor if NOT at limit:
+	if (alreadyAtLimit == false)
+	{
+		if (direction == MOVE_LEFT)
+		{
+			hardwareConfig->dac.SetOutputVoltageAll(dacOutputVoltage_1);
+		}
+		else if (direction == MOVE_RIGHT)
+		{
+			hardwareConfig->dac.SetOutputVoltageAll(dacOutputVoltage_2);
+		}
+	}
+	else	// safe default action if already at limit: stop
+	{
+		MotorStop();
+	}
+
+	return alreadyAtLimit;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// bool SafeMotorMove(motor_direction_t direction)
+
+bool SafeMotorMove(motor_direction_t direction)
+{
+	bool result = false;
+
+	// TODO
+
+	return result;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// void MotorStop(void)
+//
+// stop motor, set DAC output channels to 0 Volt
+
+void MotorStop(void)
+{
+	hardwareConfig->dac.SetOutputVoltageAll(0.0);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// void EnableESCONController(void)
+//
+// enable ESCON controller via output port bit 0
+
+void EnableESCONController(void)
+{
+	hardwareConfig->dio.SetBit(BIT_ESCON_ENABLE);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// void DisableESCONController(void)
+//
+// disable ESCON controller via output port bit 0
+
+void DisableESCONController(void)
+{
+	hardwareConfig->dio.ClearBit(BIT_ESCON_ENABLE);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+// void test_02_PingPongTest(void)
+
+void test_02_PingPongTest(void)
+{
+	bool atLimit = true;
+
+	EnableESCONController();
+
+	while (true)
+	{
+		if (Overload())
+		{
+			ts_printf("*** ESCON overload ***\n");
+		}
+
+		atLimit = MotorMove(MOVE_LEFT);
+		if (atLimit)
+		{
+			ts_printf("> already at left limit\n");
+		}
+		else
+		{
+			ts_printf("> moving to the left\n");
+		}
+
+		while (IsAtLimit(MOVE_LEFT) == false)
+		{
+			vTaskDelay(1);	// keep going, poll the limit switch every tick
+		}
+		ts_printf("> left limit reached\n");
+
+		MotorStop();
+		ts_printf("> stopped\n");
+		vTaskDelay(pdMS_TO_TICKS(1000));
+
+		atLimit = MotorMove(MOVE_RIGHT);
+		if (atLimit)
+		{
+			ts_printf("> already at right limit\n");
+		}
+		else
+		{
+			ts_printf("> moving to the right\n");
+		}
+
+		while (IsAtLimit(MOVE_RIGHT) == false)
+		{
+			vTaskDelay(1);	// keep going, poll the limit switch every tick
+		}
+		ts_printf("> right limit reached\n");
+
+		MotorStop();
+		ts_printf("> stopped\n");
+		vTaskDelay(pdMS_TO_TICKS(1000));
+	}
+}
+
+// test_07_InterruptTest was commented out in the original and is not ported;
+// see workspace/assignments/5_1_button_interrupts for interrupts on the ESP32.
+
+
+///////////////////////////////////////////////////////////////////////////////
+// void ApplicationTask(void *pvParameters)
+
+void ApplicationTask(void *pvParameters)
+{
+	ts_printf("> ApplicationTask started\n");
+
+	while (true)
+	{
+		//test_01_StatusInputTest();	// not present in the original either
+		test_02_PingPongTest();
+	}
+
+	/* Should never go here */
+	vTaskDelete(NULL);
+}

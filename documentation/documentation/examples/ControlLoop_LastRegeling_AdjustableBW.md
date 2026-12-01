@@ -2,11 +2,12 @@
 
 ## Overzicht
 
-Dit project is een real-time regelapplicatie voor een ESP32 (FreeRTOS/Arduino-framework, via
+Dit project is een real-time regelapplicatie voor een ESP32 (FreeRTOS/ESP32-framework, via
 PlatformIO) die de positie regelt van een slede die via een tandriem wordt aangedreven door een
 motor (motorzijde) en waarbij een last aan de andere kant van de tandriem hangt (lastzijde). De
-regelaar heeft een **instelbare bandbreedte** (adjustable bandwidth, `wblFactor`), die tijdens
-bedrijf via een potentiometer/ADC-kanaal live kan worden bijgesteld.
+regelaar heeft een **instelbare bandbreedte** (adjustable bandwidth, `wblFactor`), die via een
+potentiometer/ADC-kanaal wordt ingesteld. Een nieuwe waarde gaat pas in bij de volgende start van
+de regellus met SW1, niet tijdens een lopende run.
 
 ## Functionaliteit
 
@@ -27,7 +28,7 @@ bedrijf via een potentiometer/ADC-kanaal live kan worden bijgesteld.
   (potentiometer) en zet dit om naar de bandbreedtefactor `wblFactor`
   (bereik `WBLFACTOR_MIN`..`WBLFACTOR_MAX`). Bij een significante wijziging
   (> `WBLTHRESHOLD`) wordt de nieuwe waarde doorgegeven aan de regellus via een queue
-  (`handle_ParameterQueue`). Met knop B2 kan de huidige waarde worden opgevraagd/getoond.
+  (`handle_ParameterQueue`). De regellus leest deze waarde alleen bij de start van een run (`xQueuePeek`). Met knop B2 kan de huidige waarde worden opgevraagd/getoond.
 - **Knopafhandeling (`button_handler_task.cpp`)**: bewaakt de restart-knop (SW1) en geeft bij een
   druk op de knop een semafoor (`handle_RestartSemaphore`) om de regellus te (her)starten of te
   onderbreken.
@@ -55,7 +56,7 @@ een event group, binaire semafoor en queue om te synchroniseren en parameters ui
 
 ## Build
 
-Gebouwd met PlatformIO voor het board `esp32doit-devkit-v1` (Arduino-framework). Zie
+Gebouwd met PlatformIO voor het board `esp32doit-devkit-v1` (ESP32-framework). Zie
 [platformio.ini](platformio.ini) voor build-flags en library-afhankelijkheden.
 
-
+Een uitgebreide analyse van dit project staat in het hoofdstuk [Regelingen](../regelingen/controlloop_lastregeling_adjustablebw.md).

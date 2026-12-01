@@ -52,7 +52,7 @@ void IRAM_ATTR interruptHandler(void)
 }
 ```
 
-Een ISR wordt aan een GPIO-pin gekoppeld met de Arduino-functie `attachInterrupt`. Deze functie koppelt de handler én zet de interrupt aan:
+Een ISR wordt aan een GPIO-pin gekoppeld met de ESP32-functie `attachInterrupt`. Deze functie koppelt de handler én zet de interrupt aan:
 
 ```cpp
 pinMode(pin, INPUT_PULLUP);

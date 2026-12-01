@@ -74,7 +74,7 @@ De minimale uitgangsspanning is -10,000 volt voor $N = 0$. De maximale uitgangss
 In de volgende opdracht wordt de DAC aangestuurd om een analoge golfvorm te maken op DAC-kanaal 0. De uitgangsspanning van DAC-kanaal 0 (`VOUT0`) is beschikbaar op de DE9-connector `J5` van het NodeMCU-Shield (zie het [schema](../images/NodeMCU32SPlatform_v2.pdf)). Sluit hierop een oscilloscoop aan om het signaal te bekijken.
 
 :::{note}
-De DAC heeft een settling time van enkele microseconden en de uitgangsversterker heeft een eindige slew rate. Opeenvolgende DAC-waarden mogen daarom niet te snel achter elkaar naar de DAC worden gestuurd; anders worden ze niet correct omgezet naar de bijbehorende analoge uitgangsspanning. Gebruik tussen twee stappen bijvoorbeeld `vTaskDelay(pdMS_TO_TICKS(1))`. De Arduino-functie `delayMicroseconds()` kan ook, maar maakt **geen** gebruik van de FreeRTOS-scheduler: de task blijft dan actief wachten en geeft de CPU niet vrij.
+De DAC heeft een settling time van enkele microseconden en de uitgangsversterker heeft een eindige slew rate. Opeenvolgende DAC-waarden mogen daarom niet te snel achter elkaar naar de DAC worden gestuurd; anders worden ze niet correct omgezet naar de bijbehorende analoge uitgangsspanning. Gebruik tussen twee stappen bijvoorbeeld `vTaskDelay(pdMS_TO_TICKS(1))`. De ESP32-functie `delayMicroseconds()` kan ook, maar maakt **geen** gebruik van de FreeRTOS-scheduler: de task blijft dan actief wachten en geeft de CPU niet vrij.
 :::
 
 Open in Visual Studio Code de folder/map `<path-to-your-project>/workspace/assignments/4_2_dac_framework`.

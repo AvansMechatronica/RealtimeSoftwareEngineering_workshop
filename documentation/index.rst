@@ -27,6 +27,8 @@ Workshop Realtime Software Engineering
    documentation/assignment_6.md
    documentation/libraries.md
    documentation/examples.md
+   documentation/regelingen.md
+   documentation/systeemtests.md
    documentation/faq.md
    documentation/teacher_manual.md
 
