@@ -22,6 +22,7 @@
 #include "control_task.h"
 #include "position_controller.h"
 #include "hardware_config.h"
+#include "motor_control.h"		// BIT_ESCON_POWERON
 #include "ts_printf.h"
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -55,6 +56,9 @@ void StartApplicationTasks(void)
 		ts_printf("Failed to configure hardware.\n");
 		while(1);
 	}
+
+	// switch on the ESCON power supply (output 1), as in examples/ControlLoop_LastRegeling_AdjustableBW
+	hardwareConfig->dio.SetBit(BIT_ESCON_POWERON);
 
 	handle_ControlParameterQueue = xQueueCreate(queueSize, sizeof(CONTROL_STRUCT_T));
 	if (handle_ControlParameterQueue == NULL)

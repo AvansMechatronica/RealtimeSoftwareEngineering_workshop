@@ -86,6 +86,9 @@ void StartApplicationTasks(void)
 		while(1);
 	}
 
+	// switch on the ESCON power supply (output 1), as in examples/ControlLoop_LastRegeling_AdjustableBW
+	hardwareConfig->dio.SetBit(BIT_ESCON_POWERON);
+
 	result = xTaskCreate(ApplicationTask, "tsk_Application", 4 * (configMINIMAL_STACK_SIZE), hardwareConfig, 0, &applicationTaskHandle);
 	if (result != pdPASS)
 	{

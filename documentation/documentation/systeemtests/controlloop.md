@@ -68,4 +68,3 @@ $$
 - **Prioriteit 0.** De regeltaak heeft de laagste prioriteit van het systeem. Bij deze lage bandbreedte is de jitter van `tsk_Printf` nog onschuldig.
 - **Geen anti-windup**, maar bij deze instelling raakt de DAC niet in verzadiging.
 - **Na het profiel** blijft de regelaar de eindpositie vasthouden. Opnieuw starten kan alleen met een reset.
-- **ESCON power-on** wordt niet gezet, zie [ESCON power-on](../systeemtests.md#escon-power-on).

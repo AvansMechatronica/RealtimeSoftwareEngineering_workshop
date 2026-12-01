@@ -39,7 +39,6 @@ Systeemtest 010 laat de slede met een vaste spanning heen en weer rijden tussen 
 :class: warning
 - Er is geen time-out. Werkt een eindschakelaar niet, dan blijft de motor tegen de aanslag duwen. Test de eindschakelaars daarom eerst met [001](limitswitch_dac.md).
 - Een overload wordt alleen gemeld, niet afgehandeld.
-- De ESCON power-on (uitgang 1) wordt niet gezet, zie [ESCON power-on](../systeemtests.md#escon-power-on).
 :::
 
 ## Verschillen met het oude platform

@@ -21,6 +21,7 @@
 #include "control_task.h"
 #include "parameter_setting_task.h"
 #include "hardware_config.h"
+#include "motor_control.h"		// BIT_ESCON_POWERON
 #include "ts_printf.h"
 
 
@@ -81,6 +82,9 @@ void StartApplicationTasks(void)
 		ts_printf("Failed to configure hardware.\n");
 		while(1);
 	}
+
+	// switch on the ESCON power supply (output 1), as in examples/ControlLoop_LastRegeling_AdjustableBW
+	hardwareConfig->dio.SetBit(BIT_ESCON_POWERON);
 
 	// stack sizes are larger than configMINIMAL_STACK_SIZE on the DUE:
 	// ts_printf with floats needs more stack on the ESP32

@@ -71,7 +71,7 @@ build_flags =
 
 ### ESCON power-on
 
-Het ControlLoop-voorbeeld zet in `StartApplicationTasks()` uitgang 1 hoog (ESCON power-on). De systeemtests doen dat niet: ze zijn op dit punt gelijk gehouden aan het oude platform en schakelen alleen uitgang 0 (enable). Na `dio.Init()` zijn alle uitgangen laag. Draait de motor bij 010 en hoger niet, controleer dan eerst of de ESCON voeding krijgt.
+Na `dio.Init()` zijn alle uitgangen laag. Net als het ControlLoop-voorbeeld zetten de systeemtests vanaf 010 in `StartApplicationTasks()` uitgang 1 hoog (`BIT_ESCON_POWERON`), zodat de ESCON voeding krijgt. Op het oude platform gebeurde dat niet in de software. Uitgang 0 (enable) schakelt de motor daarna aan en uit. De tests 001 en 002 zetten de power-on niet.
 
 ### Veiligheid
 

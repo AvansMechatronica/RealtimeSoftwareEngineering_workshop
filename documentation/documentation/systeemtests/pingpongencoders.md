@@ -36,4 +36,4 @@ Controleer:
 - **Herhaalbaarheid.** De `LEFT`-stand moet bij elke slag binnen enkele tellen gelijk zijn, en `RIGHT` moet steeds rond nul uitkomen. Een stand die wegloopt wijst op slip van de riem of gemiste pulsen.
 - **Richting.** Beide kanalen tellen in dezelfde richting, of juist tegengesteld. Die afspraak gebruiken de regeltests (in 020 en hoger wordt het teken van de motorencoder omgedraaid).
 
-Dezelfde aandachtspunten als bij [010](pingpong.md) gelden: geen time-out, overload alleen gemeld, power-on niet gezet.
+Dezelfde aandachtspunten als bij [010](pingpong.md) gelden: geen time-out en de overload wordt alleen gemeld.

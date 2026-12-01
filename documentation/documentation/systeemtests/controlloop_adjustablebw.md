@@ -61,4 +61,3 @@ De realtime-aandachtspunten van het [ControlLoop-voorbeeld](../regelingen/contro
 - Wie tijdens de homing op SW1 drukt, stopt de volgende run al na 1 ms, want de semafoor staat dan al klaar.
 - De toestand van de regelaar (`uth1_window`, `error_th1_window`) wordt bij een herstart niet op nul gezet.
 - Tijdens het regelen worden de eindschakelaars en de overload niet bewaakt. De homing heeft geen time-out.
-- ESCON power-on wordt niet gezet, zie [ESCON power-on](../systeemtests.md#escon-power-on).
