@@ -27,8 +27,21 @@ target/esp32/include/import.h
 target/esp32/include/dynlib_*.h
 target/esp32/include/machine.h
 
-# uitvoer van Xcos-codegeneratie als die per ongeluk hier terechtkomt
-/loader.sce
-/cleaner.sce
-/*.so
+# PlatformIO / VS Code (extra)
+target/esp32/.cache
+target/esp32/compile_commands.json
+
+# Uitvoer van de Xcos-codegeneratie, waar die ook terechtkomt.
+# Genereer code bij voorkeur in scilab/codegen/<naam> (staat in scilab/.gitignore).
+test/
+**/loader.sce
+**/cleaner.sce
+**/lib*.so
+**/*_standalone.c
+**/*_act_sens_events.c
+**/*_void_io.c
+**/*_Cblocks.c
+**/*_c.sci
+
+# diagrammen die door de voorbeeldscripts worden aangemaakt
 examples/*.zcos
