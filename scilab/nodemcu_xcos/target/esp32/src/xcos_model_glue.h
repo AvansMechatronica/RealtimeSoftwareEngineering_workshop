@@ -22,6 +22,11 @@ int  xcos_model_init(void);       // 0 = ok
 int  xcos_model_step(double t);   // één activatie (= één klok-interrupt), 0 = ok
 void xcos_model_end(void);
 
+// Uitgangen van de superblock na de laatste stap, achter elkaar per poort
+// (HIL_N_OUT_TOTAL waarden). Dit zijn de signalen die in Xcos op de scopes
+// staan; main.cpp streamt ze naar de seriële poort.
+const double *xcos_model_outputs(void);
+
 #ifdef __cplusplus
 }
 #endif

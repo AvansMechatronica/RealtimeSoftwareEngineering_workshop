@@ -27,9 +27,23 @@
 #include "nodemcu_target_config.h"
 #include "xcos_model_glue.h"
 
-// De superblock heeft geen data-poorten, alleen één activatie-ingang:
-// alle I/O loopt via de NODEMCU_*-blokken binnen de superblock.
+// De superblock heeft één activatie-ingang en geen data-ingangen: alle I/O
+// loopt via de NODEMCU_*-blokken. De data-UITgangen zijn de signalen die in
+// Xcos naar de scopes gaan; die vangen we hier op.
 extern int HIL_MODEL_NAME(scicos_block *block, int flag);
+
+#ifndef HIL_N_OUT_PORTS
+#define HIL_N_OUT_PORTS   0
+#define HIL_OUT_SIZES     {0}
+#define HIL_N_OUT_TOTAL   0
+#endif
+
+#define OUT_BUF_LEN   (HIL_N_OUT_TOTAL > 0 ? HIL_N_OUT_TOTAL : 1)
+#define PORT_ARR_LEN  (HIL_N_OUT_PORTS > 0 ? HIL_N_OUT_PORTS : 1)
+
+static double  outBuf[OUT_BUF_LEN];
+static void   *outPtrs[PORT_ARR_LEN];
+static int     outSz[3 * PORT_ARR_LEN];   // rijen | kolommen | type (scicos-indeling)
 
 // Gedeeld met scicos_rt_shim.c (get_scicos_time()).
 double nodemcu_current_time = 0.0;
@@ -44,7 +58,22 @@ static int call_model(int flag)
 
 int xcos_model_init(void)
 {
+    static const int sizes[PORT_ARR_LEN] = HIL_OUT_SIZES;
+    int i, offset = 0;
+
     memset(&modelBlock, 0, sizeof(modelBlock));
+    memset(outBuf, 0, sizeof(outBuf));
+    for (i = 0; i < HIL_N_OUT_PORTS; i++)
+    {
+        outPtrs[i] = &outBuf[offset];
+        outSz[i] = sizes[i];                        // rijen
+        outSz[HIL_N_OUT_PORTS + i] = 1;             // kolommen
+        outSz[2 * HIL_N_OUT_PORTS + i] = 10;        // SCSREAL_N (double)
+        offset += sizes[i];
+    }
+    modelBlock.nout   = HIL_N_OUT_PORTS;
+    modelBlock.outsz  = outSz;
+    modelBlock.outptr = outPtrs;
     modelBlock.nevprt = 1;          // geactiveerd via activatie-ingang 1
     modelBlock.work   = &modelWork;
     nodemcu_current_time = 0.0;
@@ -63,6 +92,11 @@ int xcos_model_step(double t)
         err = call_model(2);
     }
     return err;
+}
+
+const double *xcos_model_outputs(void)
+{
+    return outBuf;
 }
 
 void xcos_model_end(void)

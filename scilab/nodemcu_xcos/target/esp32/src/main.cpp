@@ -16,7 +16,14 @@
 // overrun: de binaire semafoor staat dan al op 1. Die worden geteld;
 // na HIL_MAX_OVERRUNS achter elkaar gaat het board naar de veilige toestand.
 //
-// Console (115200 baud): "s" = statistieken, "q" = stoppen (veilige toestand).
+// Scopes: de data-uitgangen van de superblock (in Xcos verbonden met de
+// scopes) worden 1 op de HIL_STREAM_DECIMATION stappen via een queue naar
+// StreamTask gestuurd, die ze in Teleplot-formaat (">p1_1:waarde") op de
+// seriële poort zet. Bekijk ze met de Teleplot-extensie in VS Code of een
+// andere seriële plotter. Printen gebeurt dus NIET in de realtime-taak.
+//
+// Console (115200 baud): "s" = statistieken, "q" = stoppen (veilige toestand),
+// "p" = streamen van scope-signalen aan/uit.
 //
 // Revision: V0.1 (opzet)
 // Modified: 11-12-2026
@@ -38,6 +45,26 @@
 #define MODEL_TASK_PRIORITY     (configMAX_PRIORITIES - 2)
 #define MODEL_TASK_CORE         1       // core 0 houdt WiFi/systeemtaken
 
+#ifndef HIL_N_OUT_PORTS
+#define HIL_N_OUT_PORTS         0
+#define HIL_OUT_SIZES           {0}
+#define HIL_N_OUT_TOTAL         0
+#endif
+#ifndef HIL_STREAM_DECIMATION
+#define HIL_STREAM_DECIMATION   10
+#endif
+
+#define STREAM_TASK_STACK       4096
+#define STREAM_TASK_PRIORITY    1
+#define STREAM_TASK_CORE        0
+#define STREAM_QUEUE_LENGTH     32
+
+typedef struct
+{
+    float t;
+    float value[HIL_N_OUT_TOTAL > 0 ? HIL_N_OUT_TOTAL : 1];
+} ScopeSample;
+
 ///////////////////////////////////////////////////////////////////////////////
 // globals
 
@@ -50,6 +77,9 @@ static volatile uint32_t overrunCount = 0;
 static volatile uint32_t stepCount = 0;
 static volatile uint32_t maxStepUs = 0;
 static volatile bool     stopRequested = false;
+static volatile bool     streamEnabled = true;
+static volatile uint32_t streamDropCount = 0;
+static QueueHandle_t     ScopeQueue = NULL;
 
 ///////////////////////////////////////////////////////////////////////////////
 // ISR: elke flank van de klokgenerator
@@ -112,6 +142,24 @@ void ModelTask(void *pvParameters)
         consecutiveOverruns = (overruns != lastOverruns) ? consecutiveOverruns + 1 : 0;
         lastOverruns = overruns;
 
+#if HIL_N_OUT_TOTAL > 0
+        // scope-signalen doorgeven aan StreamTask (nooit blokkeren)
+        if (streamEnabled && (k % HIL_STREAM_DECIMATION) == 0)
+        {
+            ScopeSample sample;
+            const double *out = xcos_model_outputs();
+            sample.t = (float)t;
+            for (int i = 0; i < HIL_N_OUT_TOTAL; i++)
+            {
+                sample.value[i] = (float)out[i];
+            }
+            if (xQueueSend(ScopeQueue, &sample, 0) != pdTRUE)
+            {
+                ++streamDropCount;
+            }
+        }
+#endif
+
         if (err != 0 || consecutiveOverruns >= HIL_MAX_OVERRUNS)
         {
             Serial.printf("> stop: %s\n", err ? "modelfout" : "te veel overruns");
@@ -128,6 +176,35 @@ void ModelTask(void *pvParameters)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
+// StreamTask: scope-signalen naar de seriële poort (Teleplot-formaat)
+//
+// Naam per signaal: p<poort>_<element>, bijv. p1_2 = 2e waarde van uitgang 1.
+
+void StreamTask(void *pvParameters)
+{
+    (void)pvParameters;
+    static const int sizes[HIL_N_OUT_PORTS > 0 ? HIL_N_OUT_PORTS : 1] = HIL_OUT_SIZES;
+    ScopeSample sample;
+
+    for (;;)
+    {
+        if (xQueueReceive(ScopeQueue, &sample, portMAX_DELAY) != pdTRUE)
+        {
+            continue;
+        }
+        unsigned long tMs = (unsigned long)(sample.t * 1000.0f);
+        int idx = 0;
+        for (int p = 0; p < HIL_N_OUT_PORTS; p++)
+        {
+            for (int e = 0; e < sizes[p]; e++)
+            {
+                Serial.printf(">p%d_%d:%lu:%.4f\n", p + 1, e + 1, tMs, sample.value[idx++]);
+            }
+        }
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
 
 static void PrintStats(void)
 {
@@ -135,9 +212,9 @@ static void PrintStats(void)
     uint32_t isr = isrCount, steps = stepCount, ovr = overrunCount, maxUs = maxStepUs;
     portEXIT_CRITICAL(&statsLock);
 
-    Serial.printf("> %s: interrupts %lu, stappen %lu, overruns %lu, max stap %lu us (budget %.0f us)\n",
+    Serial.printf("> %s: interrupts %lu, stappen %lu, overruns %lu, max stap %lu us (budget %.0f us), scope-samples verloren %lu\n",
                   "HIL", (unsigned long)isr, (unsigned long)steps, (unsigned long)ovr,
-                  (unsigned long)maxUs, HIL_CLOCK_PERIOD_S * 1e6);
+                  (unsigned long)maxUs, HIL_CLOCK_PERIOD_S * 1e6, (unsigned long)streamDropCount);
 }
 
 void setup()
@@ -149,6 +226,11 @@ void setup()
     nodemcu_hal_init();
 
     TickSemaphore = xSemaphoreCreateBinary();
+#if HIL_N_OUT_TOTAL > 0
+    ScopeQueue = xQueueCreate(STREAM_QUEUE_LENGTH, sizeof(ScopeSample));
+    xTaskCreatePinnedToCore(StreamTask, "tsk_scope", STREAM_TASK_STACK, NULL,
+                            STREAM_TASK_PRIORITY, NULL, STREAM_TASK_CORE);
+#endif
     xTaskCreatePinnedToCore(ModelTask, "tsk_xcos", MODEL_TASK_STACK, NULL,
                             MODEL_TASK_PRIORITY, &handle_ModelTask, MODEL_TASK_CORE);
 
@@ -166,6 +248,7 @@ void loop()
         char c = Serial.read();
         if (c == 's') PrintStats();
         if (c == 'q') stopRequested = true;
+        if (c == 'p') streamEnabled = !streamEnabled;
     }
     delay(50);
 }

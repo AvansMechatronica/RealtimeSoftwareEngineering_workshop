@@ -154,9 +154,12 @@ Gebruik in de regelaar bij voorkeur **discrete** blokken (DLR, discrete
 PID, `1/z`, Gain, Sum, Saturation). Continue blokken (integrator, transfer
 function in s) worden in de gegenereerde code niet ondersteund op het board.
 
-Scopes en andere grafische blokken mogen in de superblock voor de simulatie,
-maar haal ze weg voordat je code genereert (ze hebben op de ESP32 geen
-betekenis).
+**Scopes:** zet scopes niet ín de superblock, maar geef de superblock
+data-uitgangen (`OUT_f`) voor de signalen die je wilt zien en verbind die
+buiten de superblock met een `CSCOPE`. Activeer de scopes met dezelfde
+NODEMCU_CLK (via een `CLKSPLIT_f`). Op de pc tonen de scopes de simulatie; op
+het board worden precies deze uitgangen over de seriële poort gestreamd (zie
+hoofdstuk 7). Kant-en-klare voorbeelden staan in [examples/](examples/README.md).
 
 ---
 
@@ -231,11 +234,21 @@ pio device monitor
    |-------|-------|
    | `s` | statistieken: aantal interrupts, stappen, overruns en de langste staptijd |
    | `q` | model stoppen; DAC naar 0 V, DO laag |
+   | `p` | streamen van scope-signalen aan/uit |
 
 4. **Controleer de timing** met `s`: de *max stap* moet ruim onder het budget
    (de periode) blijven. Vuistregel: maximaal ~70 % van de periode.
    Een SPI-transactie kost tientallen µs; elk extra ADC-kanaal telt mee.
-5. Als er een interrupt binnenkomt terwijl de vorige stap nog bezig is, telt dat
+5. **Scopes op het board:** de superblock-uitgangen worden gestreamd als
+   regels `>p1_1:1234:0.5000` (uitgang 1, element 1, tijd in ms, waarde).
+   Installeer de VS Code-extensie **Teleplot**, kies de COM-poort en 115200
+   baud; de signalen verschijnen als grafieken. Toets `p` zet het streamen
+   aan/uit. De streamfrequentie is standaard 100 Hz; kies een andere met het
+   4e argument van `nodemcu_prepare_target(scs_m, map, "HIL", 50)`.
+   Het printen gebeurt in een aparte taak met lage prioriteit; als de seriële
+   poort het niet bijhoudt, vallen samples weg (zichtbaar met `s`), maar de
+   regeling zelf wordt niet vertraagd.
+6. Als er een interrupt binnenkomt terwijl de vorige stap nog bezig is, telt dat
    als **overrun**. Na 10 overruns achter elkaar stopt het model zelf en gaan de
    uitgangen naar de veilige toestand. Verlaag dan de klokfrequentie of maak het
    model lichter.
