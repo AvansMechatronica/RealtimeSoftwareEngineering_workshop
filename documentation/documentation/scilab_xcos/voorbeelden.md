@@ -62,4 +62,16 @@ Een teller loopt van 1 tot 2N op de klok; DO bit 5 is hoog als de teller boven N
 
 ## Eigen diagrammen via een script
 
-`examples/nodemcu_voorbeeld_lib.sci` bevat de hulpfuncties die de voorbeelden gebruiken: blokken plaatsen (`nmv_add`), links (`nmv_link`, `nmv_evlink`), aftakkingen (`nmv_split`), alle activaties verbinden (`nmv_activate_all`), een superblock met uitgangen (`nmv_superblock`) en het hoogste niveau met klok en scopes (`nmv_toplevel`). Kopieer een voorbeeldscript als startpunt.
+`examples/nodemcu_voorbeeld_lib.sci` bevat de hulpfuncties die de voorbeelden gebruiken. Ze zorgen ook voor een nette opmaak: blokken op vaste posities, haakse verbindingen en een *klokbus* voor de activaties.
+
+| Functie | Wat |
+| --- | --- |
+| `nmv_add(d, blok, x, y)` | blok plaatsen met linkerbovenhoek (x, y); Xcos-coördinaten in pixels, y naar beneden |
+| `nmv_link(d, [blok poort], [blok poort], via)` | haakse datalink; `via` is leeg (automatisch), een x-positie voor de knik, of eigen tussenpunten |
+| `nmv_split(d, [blok poort], x, y, via)` | aftakking op punt (x, y); daarna `[ks 1]` en `[ks 2]` als bron |
+| `nmv_clockbus(d, bron, rijen)` | activaties als bus: per rij een horizontale lijn op hoogte `busY` met verticale aftakkingen naar de blokken |
+| `nmv_adc`, `nmv_dac`, `nmv_di`, `nmv_do`, `nmv_const`, `nmv_gain`, `nmv_sat`, `nmv_dlr`, `nmv_mux`, `nmv_out` | blokken met parameters |
+| `nmv_superblock(d, naam, uitgangsgroottes)` | de superblock |
+| `nmv_toplevel(sb, scopes, context, tf, titel)` | hoogste niveau met klok, superblock en scopes |
+
+Kopieer een voorbeeldscript als startpunt. Tip: leg de blokken van één signaalpad op dezelfde hoogte van de poorten (zie de commentaren in de scripts), dan worden de verbindingen recht.

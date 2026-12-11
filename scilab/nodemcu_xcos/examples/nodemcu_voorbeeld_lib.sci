@@ -1,97 +1,227 @@
 // nodemcu_voorbeeld_lib.sci
 //
-// Hulpfuncties om de voorbeelddiagrammen via een script op te bouwen.
-// Elk voorbeeld (voorbeeld*.sce) gebruikt dezelfde opbouw:
+// Hulpfuncties om de voorbeelddiagrammen via een script op te bouwen, met een
+// nette opmaak: blokken op vaste posities, haakse verbindingen en een
+// "klokbus" voor de activaties.
 //
-//   hoogste niveau:  NODEMCU_CLK --activatie--> superblock "HIL"
-//                                   \---------> scopes (CSCOPE)
-//                    superblock-uitgangen -----> scopes
+// Opbouw van elk voorbeeld:
 //
-//   in de superblock: CLKINV_f (activatie-ingang) --> alle blokken met een
-//                    activatie-ingang (via CLKSPLIT_f-ketens),
-//                    OUT_f-poorten voor de signalen die je wilt zien.
+//   hoogste niveau:  NODEMCU_CLK --klokbus--> superblock "HIL" en scopes
+//                    superblock-uitgangen -----> scopes (CSCOPE)
 //
-// Bij simulatie op de pc tonen de scopes de signalen. Op het board worden de
-// superblock-uitgangen via de seriële poort gestreamd (Teleplot-formaat), zie
-// HANDLEIDING.md.
+//   in de superblock: CLKINV_f (activatie-ingang) --klokbus--> alle blokken
+//                    met een activatie-ingang; OUT_f-poorten voor de signalen
+//                    die je op de scopes wilt zien.
 //
-// Revision: V0.1 (opzet)
+// Coördinaten zijn die van Xcos: x naar rechts, y naar BENEDEN, in pixels.
+// (x, y) bij nmv_add is de linkerbovenhoek van het blok.
+//
+// Revision: V0.2
 // Modified: 11-12-2026
 
 // ---------------------------------------------------------------------------
-// blok toevoegen op positie (x, y); geeft index terug
+// blok toevoegen met linkerbovenhoek (x, y); geeft index terug.
+// Blokgroottes uit "define" zijn in rastereenheden; Xcos rekent met pixels,
+// dus die worden met 20 vermenigvuldigd (zoals het palet dat ook doet).
 function [d, k] = nmv_add(d, blk, x, y)
+    if max(blk.graphics.sz) < 5 then
+        blk.graphics.sz = blk.graphics.sz * 20;
+    end
     blk.graphics.orig = [x, y];
     d.objs($+1) = blk;
     k = size(d.objs);
 endfunction
 
+// split-blok met middelpunt (x, y)
+function [d, k] = nmv_add_split(d, blk, x, y)
+    blk.graphics.sz = [7, 7];
+    [d, k] = nmv_add(d, blk, x - 3.5, y - 3.5);
+endfunction
+
 // ---------------------------------------------------------------------------
-// datalink van [blok poort] naar [blok poort]
-function d = nmv_link(d, from, to)
-    g1 = d.objs(from(1)).graphics;
-    g2 = d.objs(to(1)).graphics;
-    xx = [g1.orig(1) + g1.sz(1); g2.orig(1)];
-    yy = [g1.orig(2) + g1.sz(2) / 2; g2.orig(2) + g2.sz(2) / 2];
-    d.objs($+1) = scicos_link(xx=xx, yy=yy, ct=[1, 1], ..
+// positie van poorten (Xcos verdeelt poorten gelijkmatig over de zijkant)
+
+function p = nmv_pin(d, k, i)
+    g = d.objs(k).graphics;
+    if or(d.objs(k).gui == ["SPLIT_f", "CLKSPLIT_f"]) then
+        p = g.orig + g.sz / 2;
+        return
+    end
+    n = size(d.objs(k).model.in, "*");
+    p = [g.orig(1), g.orig(2) + g.sz(2) * i / (n + 1)];
+endfunction
+
+function p = nmv_pout(d, k, i)
+    g = d.objs(k).graphics;
+    if or(d.objs(k).gui == ["SPLIT_f", "CLKSPLIT_f"]) then
+        p = g.orig + g.sz / 2;
+        return
+    end
+    n = size(d.objs(k).model.out, "*");
+    p = [g.orig(1) + g.sz(1), g.orig(2) + g.sz(2) * i / (n + 1)];
+endfunction
+
+function p = nmv_pein(d, k)
+    g = d.objs(k).graphics;
+    if d.objs(k).gui == "CLKSPLIT_f" then
+        p = g.orig + g.sz / 2;
+        return
+    end
+    p = [g.orig(1) + g.sz(1) / 2, g.orig(2)];
+endfunction
+
+function p = nmv_peout(d, k, i)
+    g = d.objs(k).graphics;
+    if d.objs(k).gui == "CLKSPLIT_f" then
+        p = g.orig + g.sz / 2;
+        return
+    end
+    n = size(d.objs(k).model.evtout, "*");
+    p = [g.orig(1) + g.sz(1) * i / (n + 1), g.orig(2) + g.sz(2)];
+endfunction
+
+// ---------------------------------------------------------------------------
+// datalink van [blok poort] naar [blok poort], haaks.
+// via = []          : recht als beide poorten even hoog liggen, anders een
+//                     knik halverwege
+// via = x (scalair) : verticale knik op x
+// via = [x1 y1; ...]: eigen tussenpunten
+function d = nmv_link(d, from, to, via)
+    if ~exists("via", "local") then
+        via = [];
+    end
+    a = nmv_pout(d, from(1), from(2));
+    b = nmv_pin(d, to(1), to(2));
+    pts = nmv_route_h(a, b, via);
+    d.objs($+1) = scicos_link(xx=pts(:, 1), yy=pts(:, 2), ct=[1, 1], ..
                               from=[from(1), from(2), 0], to=[to(1), to(2), 1]);
 endfunction
 
-// ---------------------------------------------------------------------------
-// activatielink van [blok poort] naar [blok poort]
-function d = nmv_evlink(d, from, to)
-    g1 = d.objs(from(1)).graphics;
-    g2 = d.objs(to(1)).graphics;
-    xx = [g1.orig(1) + g1.sz(1) / 2; g2.orig(1) + g2.sz(1) / 2];
-    yy = [g1.orig(2); g2.orig(2) + g2.sz(2)];
-    d.objs($+1) = scicos_link(xx=xx, yy=yy, ct=[5, -1], ..
-                              from=[from(1), from(2), 0], to=[to(1), to(2), 1]);
+// activatielink van [blok poort] naar blok k (activatie-ingang 1), haaks:
+// eerst horizontaal, dan verticaal (of eigen tussenpunten via)
+function d = nmv_evlink(d, from, k, via)
+    if ~exists("via", "local") then
+        via = [];
+    end
+    a = nmv_peout(d, from(1), from(2));
+    b = nmv_pein(d, k);
+    if via == [] then
+        if abs(a(1) - b(1)) < 0.5 | abs(a(2) - b(2)) < 0.5 then
+            pts = [a; b];
+        else
+            pts = [a; b(1), a(2); b];
+        end
+    else
+        pts = [a; via; b];
+    end
+    d.objs($+1) = scicos_link(xx=pts(:, 1), yy=pts(:, 2), ct=[5, -1], ..
+                              from=[from(1), from(2), 0], to=[k, 1, 1]);
+endfunction
+
+function pts = nmv_route_h(a, b, via)
+    if size(via, "*") == 0 then
+        if abs(a(2) - b(2)) < 0.5 then
+            pts = [a; b];
+        else
+            xm = (a(1) + b(1)) / 2;
+            pts = [a; xm, a(2); xm, b(2); b];
+        end
+    elseif size(via, "*") == 1 then
+        pts = [a; via, a(2); via, b(2); b];
+    else
+        pts = [a; via; b];
+    end
 endfunction
 
 // ---------------------------------------------------------------------------
-// data-aftakking: SPLIT_f achter [blok poort]; gebruik daarna [ks 1] en [ks 2]
-function [d, ks] = nmv_split(d, from, x, y)
-    [d, ks] = nmv_add(d, SPLIT_f("define"), x, y);
-    d = nmv_link(d, from, [ks, 1]);
+// data-aftakking: SPLIT_f met middelpunt (x, y) achter [blok poort];
+// gebruik daarna [ks 1] en [ks 2] als bron. via: zie nmv_link.
+function [d, ks] = nmv_split(d, from, x, y, via)
+    if ~exists("via", "local") then
+        via = [];
+    end
+    [d, ks] = nmv_add_split(d, SPLIT_f("define"), x, y);
+    d = nmv_link(d, from, [ks, 1], via);
 endfunction
 
 // ---------------------------------------------------------------------------
-// verbindt event-uitgang src = [blok poort] met ALLE blokken in d die een
-// activatie-ingang hebben (behalve splits), via een keten van CLKSPLIT_f.
-// Roep dit aan nadat alle blokken zijn toegevoegd.
-function d = nmv_activate_all(d, src)
-    targets = [];
-    for k = 1:size(d.objs)
-        o = d.objs(k);
-        if typeof(o) == "Block" then
-            if size(o.model.evtin, "*") > 0 & o.gui <> "CLKSPLIT_f" then
-                targets = [targets, k];
+// klokbus: verbindt de event-uitgang src = [blok poort] met de blokken in
+// rows. rows = list(list(busY, [k1 k2 ...]), ...): per rij een horizontale
+// buslijn op hoogte busY, met een verticale aftakking naar elk blok.
+// De rijen hangen aan een verticale "stam" onder de bron.
+function d = nmv_clockbus(d, src, rows)
+    s = nmv_peout(d, src(1), src(2));
+    trunkX = s(1);
+    cur = src;
+    nr = size(rows);
+    for r = 1:nr
+        busY = rows(r)(1);
+        ks_ = rows(r)(2);
+        // doelen van links naar rechts
+        xs = [];
+        for k = ks_
+            p = nmv_pein(d, k);
+            xs = [xs, p(1)];
+        end
+        [xs, idx] = gsort(xs, "g", "i");
+        ks_ = ks_(idx);
+
+        // aftakking op de stam (behalve bij de laatste rij)
+        if r < nr then
+            [d, kt] = nmv_add_split(d, CLKSPLIT_f("define"), trunkX, busY);
+            d = nmv_evlink_pts(d, cur, kt, [trunkX, busY]);
+            rowsrc = [kt, 1];
+            cur = [kt, 2];
+        else
+            rowsrc = cur;
+        end
+
+        // langs de bus
+        for j = 1:size(ks_, "*")
+            k = ks_(j);
+            p = nmv_pein(d, k);
+            if j < size(ks_, "*") then
+                [d, kb] = nmv_add_split(d, CLKSPLIT_f("define"), p(1), busY);
+                d = nmv_evlink_pts(d, rowsrc, kb, [p(1), busY]);
+                d = nmv_evlink(d, [kb, 1], k);
+                rowsrc = [kb, 2];
+            else
+                d = nmv_evlink_pts(d, rowsrc, k, [p(1), busY]);
             end
         end
     end
-    n = size(targets, "*");
-    if n == 0 then
-        return
+endfunction
+
+// activatielink van [blok poort] naar blok k die door het buspunt bp gaat
+function d = nmv_evlink_pts(d, from, k, bp)
+    a = nmv_peout(d, from(1), from(2));
+    b = nmv_pein(d, k);
+    pts = a;
+    if abs(a(2) - bp(2)) > 0.5 then
+        pts = [pts; a(1), bp(2)];
     end
-    cur = src;
-    for i = 1:n - 1
-        g = d.objs(targets(i)).graphics;
-        [d, ks] = nmv_add(d, CLKSPLIT_f("define"), g.orig(1) + g.sz(1) / 2, g.orig(2) + g.sz(2) + 30);
-        d = nmv_evlink(d, cur, [ks, 1]);
-        d = nmv_evlink(d, [ks, 1], [targets(i), 1]);
-        cur = [ks, 2];
+    if abs(a(1) - bp(1)) > 0.5 then
+        pts = [pts; bp(1), bp(2)];
     end
-    d = nmv_evlink(d, cur, [targets(n), 1]);
+    if abs(pts($, 1) - b(1)) > 0.5 | abs(pts($, 2) - b(2)) > 0.5 then
+        pts = [pts; b];
+    end
+    if size(pts, 1) == 1 then
+        pts = [pts; b];
+    end
+    d.objs($+1) = scicos_link(xx=pts(:, 1), yy=pts(:, 2), ct=[5, -1], ..
+                              from=[from(1), from(2), 0], to=[k, 1, 1]);
 endfunction
 
 // ---------------------------------------------------------------------------
 // nieuwe (lege) binnenkant van de HIL-superblock met activatie-ingang
+// linksboven; de stam van de klokbus loopt op x = 30
 function [d, kclk] = nmv_inner_new()
     d = scicos_diagram();
     clkin = CLKINV_f("define");
     clkin.model.ipar = 1;
     clkin.graphics.exprs = "1";
-    [d, kclk] = nmv_add(d, clkin, 0, 300);
+    [d, kclk] = nmv_add(d, clkin, 20, 20);
 endfunction
 
 // uitgangspoort n van de superblock
@@ -102,6 +232,40 @@ function blk = nmv_out(n)
 endfunction
 
 // ---------------------------------------------------------------------------
+// NodeMCU-blokken met parameters
+
+function blk = nmv_adc(channels)
+    blk = NODEMCU_ADC("define");
+    blk.graphics.exprs = sci2exp(channels);
+    blk.model.ipar = channels(:);
+    blk.model.out = size(channels, "*");
+endfunction
+
+function blk = nmv_dac(channels)
+    blk = NODEMCU_DAC("define");
+    blk.graphics.exprs = sci2exp(channels);
+    blk.model.ipar = channels(:);
+    blk.model.in = size(channels, "*");
+endfunction
+
+function blk = nmv_di(bits)
+    blk = NODEMCU_DI("define");
+    blk.graphics.exprs = sci2exp(bits);
+    blk.model.ipar = bits(:);
+    blk.model.out = size(bits, "*");
+endfunction
+
+function blk = nmv_do(bits, thr_expr, thr)
+    blk = NODEMCU_DO("define");
+    blk.graphics.exprs = [sci2exp(bits); thr_expr];
+    blk.model.ipar = bits(:);
+    blk.model.rpar = thr;
+    blk.model.in = size(bits, "*");
+endfunction
+
+// ---------------------------------------------------------------------------
+// standaardblokken
+
 // constante (CONST_m); expr is een uitdrukking (mag contextvariabelen gebruiken),
 // value de numerieke waarde ervan
 function blk = nmv_const(expr, value)
@@ -116,7 +280,7 @@ endfunction
 // versterking (GAINBLK, werkt ook op vectoren)
 function blk = nmv_gain(expr, value)
     blk = GAINBLK("define");
-    blk.graphics.exprs = expr;
+    blk.graphics.exprs(1) = expr;
     blk.model.rpar = value;
 endfunction
 
@@ -184,12 +348,13 @@ function sb = nmv_superblock(inner, title, outsizes)
     sb.graphics.peout = [];
     sb.graphics.in_implicit = [];
     sb.graphics.out_implicit = emptystr(n, 1) + "E";
-    sb.graphics.sz = [100, 80];
+    sb.graphics.sz = [120, max(80, 60 * n)];
     sb.graphics.style = "SUPER_f;displayedLabel=" + title;
 endfunction
 
 // ---------------------------------------------------------------------------
-// hoogste niveau: klok + superblock + één scope per superblock-uitgang.
+// hoogste niveau: klok linksboven, superblock eronder, scopes rechts in een
+// trap zodat geen enkele lijn een blok kruist.
 // scopes = list(list(ymin, ymax, titel, tijdvenster), ...) in volgorde van
 // de uitgangen.
 function scs_m = nmv_toplevel(sb, scopes, context, tf, title)
@@ -200,16 +365,20 @@ function scs_m = nmv_toplevel(sb, scopes, context, tf, title)
 
     clk = NODEMCU_CLK("define");
     clk.graphics.exprs = ["T"; "clk_bit"; "1"];
-    [scs_m, kclk] = nmv_add(scs_m, clk, 0, 300);
-    [scs_m, ksb]  = nmv_add(scs_m, sb, 100, 150);
+    [scs_m, kclk] = nmv_add(scs_m, clk, 40, 20);       // event-uitgang op x = 60
+    [scs_m, ksb]  = nmv_add(scs_m, sb, 0, 140);        // midden op x = 60
 
+    targets = ksb;
     nOut = size(scopes);
     for i = 1:nOut
         s = scopes(i);
-        [scs_m, ksc] = nmv_add(scs_m, nmv_scope(s(1), s(2), s(4), i, s(3)), 300, 300 - 100 * i);
+        p = nmv_pout(scs_m, ksb, i);
+        [scs_m, ksc] = nmv_add(scs_m, nmv_scope(s(1), s(2), s(4), i, s(3)), ..
+                               220 + 90 * (i - 1), p(2) - 20);
         scs_m = nmv_link(scs_m, [ksb, i], [ksc, 1]);
+        targets = [targets, ksc];
     end
-    scs_m = nmv_activate_all(scs_m, [kclk, 1]);
+    scs_m = nmv_clockbus(scs_m, [kclk, 1], list(list(100, targets)));
 endfunction
 
 // ---------------------------------------------------------------------------

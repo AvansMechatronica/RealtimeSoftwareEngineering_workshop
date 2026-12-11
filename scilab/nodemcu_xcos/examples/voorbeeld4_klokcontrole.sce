@@ -32,17 +32,16 @@ context = [
 cnt = Counter("define");
 cnt.graphics.exprs = ["1"; "2*N"; "1"];
 cnt.model.ipar = [1; 1000; 1];     // [regel; max; min]
-do_ = NODEMCU_DO("define");
-do_.graphics.exprs = ["5"; "N"]; do_.model.ipar = 5; do_.model.rpar = 500;
 
-[d, kcnt] = nmv_add(d, cnt, 50, 150);
-[d, kdo]  = nmv_add(d, do_, 300, 150);
-[d, ko1]  = nmv_add(d, nmv_out(1), 300, 50);
+[d, kcnt] = nmv_add(d, cnt, 60, 90);                               // uit y = 110
+[d, kdo]  = nmv_add(d, nmv_do(5, "N", 500), 260, 90);
+[d, ko1]  = nmv_add(d, nmv_out(1), 260, 160);                      // in y = 170
 
-[d, s1] = nmv_split(d, [kcnt, 1], 200, 150);
+[d, s1] = nmv_split(d, [kcnt, 1], 190, 110);
 d = nmv_link(d, [s1, 1], [kdo, 1]);
-d = nmv_link(d, [s1, 2], [ko1, 1]);
-d = nmv_activate_all(d, [kclk, 1]);
+d = nmv_link(d, [s1, 2], [ko1, 1], [190, 170]);
+
+d = nmv_clockbus(d, [kclk, 1], list(list(70, [kcnt, kdo])));
 
 sb = nmv_superblock(d, "HIL", 1);
 scs_m = nmv_toplevel(sb, list(list(0, 1100, "tellerstand", 3)), ..

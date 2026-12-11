@@ -41,36 +41,38 @@ enc = NODEMCU_ENC("define");
 enc.graphics.exprs = ["0"; "2*%pi/ppr"; "1"];
 enc.model.ipar = [0; 1];
 enc.model.rpar = 2 * %pi / 500;
-dac = NODEMCU_DAC("define"); dac.graphics.exprs = "0"; dac.model.ipar = 0;
-do_ = NODEMCU_DO("define");
-do_.graphics.exprs = ["[0 1]"; "0.5"]; do_.model.ipar = [0; 1]; do_.model.in = 2;
 
-[d, kref] = nmv_add(d, nmv_const("ref_pos", 2 * %pi), 50, 250);
-[d, kenc] = nmv_add(d, enc, 50, 150);
-[d, ksum] = nmv_add(d, SUMMATION("define"), 250, 200);
-[d, kpd]  = nmv_add(d, nmv_dlr("(Kp+Kd/T)*z-Kd/T", "z"), 350, 200);
-[d, ksat] = nmv_add(d, nmv_sat(10, -10), 450, 200);
-[d, kdac] = nmv_add(d, dac, 600, 200);
-[d, kmux] = nmv_add(d, nmv_mux(2), 400, 320);
-[d, ko1]  = nmv_add(d, nmv_out(1), 500, 320);
-[d, ko2]  = nmv_add(d, nmv_out(2), 600, 100);
-[d, ken]  = nmv_add(d, nmv_const("[1; 1]", [1; 1]), 450, 0);
-[d, kdo]  = nmv_add(d, do_, 600, 0);
+// regellus op y = 130: SUM -> PD -> begrenzer -> DAC
+[d, kref] = nmv_add(d, nmv_const("ref_pos", 2 * %pi), 80, 100);    // uit y = 120
+[d, kenc] = nmv_add(d, enc, 60, 240);                              // uit y = 260
+[d, ksum] = nmv_add(d, SUMMATION("define"), 300, 100);             // in 120/140, uit 130
+[d, kpd]  = nmv_add(d, nmv_dlr("(Kp+Kd/T)*z-Kd/T", "z"), 380, 100);
+[d, ksat] = nmv_add(d, nmv_sat(10, -10), 480, 110);
+[d, kdac] = nmv_add(d, nmv_dac(0), 600, 110);
+// scope-signalen
+mux = nmv_mux(2); mux.graphics.sz = [10, 40];
+[d, kmux] = nmv_add(d, mux, 400, 233.3333);
+[d, ko1]  = nmv_add(d, nmv_out(1), 450, 243.3333);
+[d, ko2]  = nmv_add(d, nmv_out(2), 640, 190);
+// ESCON enable en power-on
+[d, ken]  = nmv_add(d, nmv_const("[1; 1]", [1; 1]), 480, 330);     // uit y = 350
+[d, kdo]  = nmv_add(d, nmv_do([0 1], "0.5", 0.5), 600, 330);
 
-[d, s1] = nmv_split(d, [kref, 1], 180, 250);
+[d, s1] = nmv_split(d, [kref, 1], 250, 120);
 d = nmv_link(d, [s1, 1], [ksum, 1]);
-d = nmv_link(d, [s1, 2], [kmux, 1]);
-[d, s2] = nmv_split(d, [kenc, 1], 180, 150);
-d = nmv_link(d, [s2, 1], [ksum, 2]);
+d = nmv_link(d, [s1, 2], [kmux, 1], [250, 246.6667]);
+[d, s2] = nmv_split(d, [kenc, 1], 280, 260);
+d = nmv_link(d, [s2, 1], [ksum, 2], [280, 140]);
 d = nmv_link(d, [s2, 2], [kmux, 2]);
 d = nmv_link(d, [ksum, 1], [kpd, 1]);
 d = nmv_link(d, [kpd, 1], [ksat, 1]);
-[d, s3] = nmv_split(d, [ksat, 1], 550, 200);
+[d, s3] = nmv_split(d, [ksat, 1], 560, 130);
 d = nmv_link(d, [s3, 1], [kdac, 1]);
-d = nmv_link(d, [s3, 2], [ko2, 1]);
+d = nmv_link(d, [s3, 2], [ko2, 1], [560, 200]);
 d = nmv_link(d, [kmux, 1], [ko1, 1]);
 d = nmv_link(d, [ken, 1], [kdo, 1]);
-d = nmv_activate_all(d, [kclk, 1]);
+
+d = nmv_clockbus(d, [kclk, 1], list(list(70, [kpd, kdac]), list(220, kenc), list(310, kdo)));
 
 sb = nmv_superblock(d, "HIL", [2; 1]);
 scs_m = nmv_toplevel(sb, list(list(-1, 8, "ref en positie [rad]", 1), ..
