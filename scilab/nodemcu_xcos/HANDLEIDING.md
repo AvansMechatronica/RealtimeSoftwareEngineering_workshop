@@ -311,6 +311,16 @@ pio device monitor
 
 ---
 
+### OLED-display
+
+Het display op het shield toont de status: "HIL draait" met de gemeten
+klokfrequentie, de langste staptijd en het aantal overruns (of kort de laatst
+veranderde parameter), "geen klok!" als er geen klokpulsen binnenkomen, en
+"HIL gestopt" met de reden. Uitzetten: haal `-D INCLUDE_OLED_DISPLAY=1` weg uit
+`target/esp32/platformio.ini`.
+
+---
+
 ## 8. Bekende beperkingen
 
 - Getest met Scilab 2027.0.0: de vier voorbeelden bouwen en simuleren, en

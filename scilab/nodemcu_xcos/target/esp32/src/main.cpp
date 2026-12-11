@@ -35,6 +35,11 @@
 // afgesloten met "#end" (list) of "#error <tekst>".
 // Scilab gebruikt dit via tools/nodemcu_bridge.py (nodemcu_live / nodemcu_set).
 //
+// OLED-display (als INCLUDE_OLED_DISPLAY gedefinieerd is, zie platformio.ini):
+// status van het model, gemeten klokfrequentie, langste staptijd, overruns en
+// de laatst veranderde parameter. Het display wordt alleen vanuit loop()
+// bijgewerkt (lage prioriteit), nooit vanuit de realtime-taak.
+//
 // Revision: V0.1 (opzet)
 // Modified: 11-12-2026
 //
@@ -49,6 +54,12 @@
 #include "nodemcu_params.h"
 #include "nodemcu_target_config.h"   // gegenereerd door nodemcu_prepare_target()
 #include "xcos_model_glue.h"
+
+#ifdef INCLUDE_OLED_DISPLAY
+#include "oled_lib.h"
+static oledDisplay statusOled;
+static bool        oledOk = false;
+#endif
 
 #ifndef HIL_MAX_OVERRUNS
 #define HIL_MAX_OVERRUNS        10
@@ -94,6 +105,13 @@ static volatile bool     streamEnabled = true;
 static volatile uint32_t streamDropCount = 0;
 static QueueHandle_t     ScopeQueue = NULL;
 
+// status voor het display (gezet door ModelTask / commando's, gelezen in loop())
+typedef enum { HIL_STARTING, HIL_RUNNING, HIL_STOPPED } HilState;
+static volatile HilState hilState = HIL_STARTING;
+static const char *volatile stopReason = "";
+static char        lastParamMsg[24] = "";
+static uint32_t    lastParamMs = 0;
+
 ///////////////////////////////////////////////////////////////////////////////
 // ISR: elke flank van de klokgenerator
 
@@ -128,9 +146,13 @@ void ModelTask(void *pvParameters)
     {
         Serial.println("> model init mislukt, veilige toestand");
         nodemcu_hal_safe_state();
+        stopReason = "init mislukt";
+        hilState = HIL_STOPPED;
         vTaskDelete(NULL);
     }
 
+    hilState = HIL_RUNNING;
+    stopReason = "gestopt (q)";
     while (!stopRequested)
     {
         if (xSemaphoreTake(TickSemaphore, pdMS_TO_TICKS(1000)) != pdTRUE)
@@ -175,7 +197,8 @@ void ModelTask(void *pvParameters)
 
         if (err != 0 || consecutiveOverruns >= HIL_MAX_OVERRUNS)
         {
-            Serial.printf("> stop: %s\n", err ? "modelfout" : "te veel overruns");
+            stopReason = err ? "modelfout" : "overruns";
+            Serial.printf("> stop: %s\n", stopReason);
             break;
         }
         ++k;
@@ -185,6 +208,7 @@ void ModelTask(void *pvParameters)
     xcos_model_end();
     nodemcu_hal_safe_state();
     Serial.println("> model gestopt, uitgangen in veilige toestand");
+    hilState = HIL_STOPPED;
     vTaskDelete(NULL);
 }
 
@@ -235,6 +259,21 @@ void setup()
     Serial.begin(115200);
     delay(200);
     Serial.println("> NodeMCU HIL runtime (Xcos)");
+
+#ifdef INCLUDE_OLED_DISPLAY
+    oledOk = statusOled.Init();
+    if (!oledOk)
+    {
+        Serial.println("> OLED init mislukt");
+    }
+    else
+    {
+        statusOled.Clear();
+        statusOled.WriteLine(0, "NodeMCU HIL", ALIGN_CENTER);
+        statusOled.WriteLine(1, "Xcos-model", ALIGN_CENTER);
+        statusOled.WriteLine(2, "initialiseren", ALIGN_CENTER);
+    }
+#endif
 
     nodemcu_hal_init();
 
@@ -308,6 +347,8 @@ static void HandleCommand(char *line)
                 Serial.printf("#error onbekende parameter %s\n", name);
                 return;
             }
+            snprintf(lastParamMsg, sizeof(lastParamMsg), "%s=%.4g", name, applied);
+            lastParamMs = millis();
         }
         for (int i = 0; i < nodemcu_param_count(); i++)
         {
@@ -324,6 +365,79 @@ static void HandleCommand(char *line)
         Serial.printf("#error onbekend commando %s\n", cmd);
     }
 }
+
+///////////////////////////////////////////////////////////////////////////////
+// OLED: statusweergave, elke 500 ms bijgewerkt vanuit loop()
+
+#ifdef INCLUDE_OLED_DISPLAY
+static void OledShow(const char *l0, const char *l1, const char *l2, const char *l3)
+{
+    statusOled.Clear();
+    statusOled.WriteLine(0, l0, ALIGN_CENTER);
+    statusOled.WriteLine(1, l1, ALIGN_CENTER);
+    statusOled.WriteLine(2, l2, ALIGN_CENTER);
+    statusOled.WriteLine(3, l3, ALIGN_CENTER);
+}
+
+static void UpdateOled(void)
+{
+    static uint32_t lastMs = 0, lastIsr = 0;
+    static HilState shownState = HIL_STARTING;
+    uint32_t now = millis();
+
+    if (!oledOk || now - lastMs < 500)
+    {
+        return;
+    }
+    uint32_t dtMs = now - lastMs;
+    lastMs = now;
+
+    portENTER_CRITICAL(&statsLock);
+    uint32_t isr = isrCount, ovr = overrunCount, maxUs = maxStepUs;
+    portEXIT_CRITICAL(&statsLock);
+    uint32_t freq = (uint32_t)((uint64_t)(isr - lastIsr) * 1000U / (dtMs ? dtMs : 1));
+    lastIsr = isr;
+
+    char l1[24], l2[24], l3[24];
+    switch (hilState)
+    {
+        case HIL_STARTING:
+            break;
+
+        case HIL_RUNNING:
+            if (freq == 0)
+            {
+                snprintf(l1, sizeof(l1), "DI%d (GPIO %d)", HIL_CLOCK_DI_BIT,
+                         dio_device().GetGPIONumberInput(HIL_CLOCK_DI_BIT));
+                OledShow("geen klok!", l1, "klokgenerator", "aangesloten?");
+            }
+            else
+            {
+                snprintf(l1, sizeof(l1), "%lu Hz", (unsigned long)freq);
+                snprintf(l2, sizeof(l2), "max %lu us", (unsigned long)maxUs);
+                if (lastParamMsg[0] != '\0' && now - lastParamMs < 3000)
+                {
+                    snprintf(l3, sizeof(l3), "%s", lastParamMsg);
+                }
+                else
+                {
+                    snprintf(l3, sizeof(l3), "overruns %lu", (unsigned long)ovr);
+                }
+                OledShow("HIL draait", l1, l2, l3);
+            }
+            break;
+
+        case HIL_STOPPED:
+            if (shownState != HIL_STOPPED)
+            {
+                snprintf(l3, sizeof(l3), "overruns %lu", (unsigned long)ovr);
+                OledShow("HIL gestopt", stopReason, "DAC 0V, DO laag", l3);
+            }
+            break;
+    }
+    shownState = hilState;
+}
+#endif
 
 void loop()
 {
@@ -347,5 +461,8 @@ void loop()
             cmdBuf[cmdLen++] = c;
         }
     }
+#ifdef INCLUDE_OLED_DISPLAY
+    UpdateOled();
+#endif
     delay(20);
 }

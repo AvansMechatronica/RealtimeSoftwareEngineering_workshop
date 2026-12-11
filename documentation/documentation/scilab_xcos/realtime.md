@@ -9,6 +9,19 @@ De interrupt wordt met `attachInterrupt()` aan de GPIO gekoppeld (zie [GPIO in A
 - De **modeltijd** is `k × nominale periode`. De echte tijdbasis is de klokgenerator; het model gaat ervan uit dat die precies de nominale periode heeft. Stel de klokgenerator dus nauwkeurig in.
 - Het printen van scope-signalen gebeurt in een aparte taak met lage prioriteit op de andere core. Als de seriële poort het niet bijhoudt, vallen er samples weg, maar de regeling wordt niet vertraagd.
 
+## Status op het OLED-display
+
+Het OLED-display van het NodeMCU-Shield laat zien wat het model doet, zonder pc. Het wordt elke 0,5 s bijgewerkt vanuit `loop()`, een taak met lage prioriteit; de realtime-taak merkt er dus niets van.
+
+| Situatie | Regel 1 | Regel 2 | Regel 3 | Regel 4 |
+| --- | --- | --- | --- | --- |
+| Opstarten | NodeMCU HIL | Xcos-model | initialiseren | |
+| Model draait | HIL draait | gemeten klokfrequentie, bijv. `1000 Hz` | langste stap, bijv. `max 182 us` | `overruns 0`, of 3 s lang de laatst veranderde parameter (`Kp=0.5`) |
+| Geen klokpulsen | geen klok! | `DI0 (GPIO 36)` | klokgenerator | aangesloten? |
+| Gestopt | HIL gestopt | reden: `gestopt (q)`, `overruns`, `modelfout` of `init mislukt` | DAC 0V, DO laag | aantal overruns |
+
+De gemeten klokfrequentie is een handige controle: klopt die niet met `1/T`, dan rekent het model met een verkeerde tijd. Het display staat aan via `-D INCLUDE_OLED_DISPLAY=1` in `target/esp32/platformio.ini`; haal die regel weg om het uit te zetten.
+
 ## Overruns
 
 Duurt een stap langer dan de klokperiode, dan geeft de volgende interrupt de semafoor vrij terwijl de taak nog rekent. De volgende stap begint dan direct na de huidige: **te laat**, maar er gaat niets verloren. Komt er tijdens dezelfde stap nóg een interrupt, dan staat de binaire semafoor al op 1 en gaat die interrupt **verloren**. Dat telt als **overrun** (zie de figuur hierboven).
