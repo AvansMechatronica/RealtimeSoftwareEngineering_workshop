@@ -17,19 +17,7 @@ Na elke wijziging in het diagram doe je stap 2, 3 en 4 opnieuw.
 
 De opbouw is altijd hetzelfde:
 
-```text
- ┌────────────┐
- │NODEMCU_CLK │
- └─────┬──────┘
-       │ activatie (rood)
- ┌─────▼──────────────────────────────────────┐        ┌────────┐
- │ superblock                                 │──y1───▶│ CSCOPE │
- │   CLKINV_f ──▶ activatie naar alle blokken │        └────────┘
- │   ADC ─▶ (+) ─▶ PID ─▶ begrenzer ─▶ DAC     │──y2───▶ ...
- │   ADC ─┘(−)                                │
- │   OUT_f-poorten voor scope-signalen        │
- └────────────────────────────────────────────┘
-```
+![Opbouw van een HIL-diagram: klok, superblock en scopes](../../images/xcos_opbouw.svg)
 
 1. Zet één **NODEMCU_CLK** op het hoogste niveau. Stel de nominale periode, de ingangsbit van de klokgenerator en de flank in.
 2. Maak één **superblock** ([`SUPER_f`](https://help.scilab.org/SUPER_f)). Zet daarin een activatie-ingang (`CLKINV_f`), alle NODEMCU-I/O-blokken en de regelaar.

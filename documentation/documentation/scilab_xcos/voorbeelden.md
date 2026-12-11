@@ -22,12 +22,7 @@ Controleert de bedrading en de vertraging. Zet een spanning op ADC 0 of 1 (funct
 
 ## Voorbeeld 2: PID-regelaar ADC → regelaar → DAC
 
-```text
- ADC1 ─▶(+)─▶ ref ─┬─▶(+)─▶ PID (DLR) ─▶ begrenzer ±10 V ─┬─▶ DAC0
- ref_test ─┘       │  (−)                                 └─▶ scope 2
- ADC0 ─▶ meting ───┴───┘
- ref, meting ─▶ MUX ─▶ scope 1
-```
+![Blokschema van voorbeeld 2: PID-regelaar van ADC naar DAC](../../images/xcos_voorbeeld2_schema.svg)
 
 | Context | Standaard | Betekenis |
 | --- | --- | --- |
