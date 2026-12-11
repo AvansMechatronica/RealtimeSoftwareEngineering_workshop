@@ -29,6 +29,7 @@ Workshop Realtime Software Engineering
    documentation/examples.md
    documentation/regelingen.md
    documentation/systeemtests.md
+   documentation/scilab_xcos.md
    documentation/faq.md
    documentation/teacher_manual.md
 

@@ -1,0 +1,100 @@
+# Blokreferentie
+
+## NodeMCU-blokken
+
+Dubbelklik op een blok in Xcos om de parameters in te stellen. Parameters mogen namen uit de context gebruiken (bijvoorbeeld `T` of `Kp`).
+
+### NODEMCU_CLK: de klok-interrupt
+
+De activatiebron van het model. Precies **één** per diagram, op het **hoogste niveau** (niet in een superblock).
+
+| Parameter | Betekenis |
+| --- | --- |
+| Nominale periode [s] | De periode van je klokgenerator, bijv. `0.001` voor 1 kHz. Op de pc wordt hiermee gesimuleerd; op het board bepaalt de klokgenerator het tempo. |
+| Ingangsbit | Op welke digitale ingang (0..5) de klokgenerator zit. |
+| Flank | `1` = stijgende flank, `0` = dalende flank. |
+
+| DI-bit | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| GPIO | 36 | 39 | 34 | 35 | 32 | 33 |
+
+:::{warning}
+De ingangen verdragen **geen 5 V**. Gebruik een blokgolf van 0–3,3 V.
+:::
+
+### NODEMCU_ADC: analoge ingangen (MCP3208)
+
+| Parameter | Betekenis |
+| --- | --- |
+| Kanalen | Vector met kanaalnummers, bijv. `[0 1]` geeft een uitgang met 2 waarden. |
+
+Uitgang in **volt**. Kanaal 0..3: −10..+10 V; kanaal 4..7: 0..2,5 V. Elk kanaal is een aparte SPI-transactie (tientallen µs).
+
+### NODEMCU_ENC: encoder (LS7366R)
+
+| Parameter | Betekenis |
+| --- | --- |
+| Kanaal | `0` of `1`. |
+| Schaalfactor | Uitgang = telwaarde × schaalfactor. Voor radialen: `2*%pi/(N*pulsen_per_omwenteling)`, met N de telmodus (standaard x1, zie `qc_7366_lib.cpp`). |
+| Teller op 0 bij start | `1` = de teller wordt bij het starten gewist. |
+
+### NODEMCU_DI: digitale ingangen
+
+| Parameter | Betekenis |
+| --- | --- |
+| Bits | Vector met DI-bits (0..5). Uitgang `0` of `1` per bit. |
+
+### NODEMCU_DAC: analoge uitgangen (2× MCP4922)
+
+| Parameter | Betekenis |
+| --- | --- |
+| Kanalen | Vector met kanaalnummers (0..3). De ingang moet even veel waarden hebben. |
+
+Ingang in **volt**, begrensd op −10..+10 V. Bij het stoppen gaan de kanalen naar 0 V.
+
+### NODEMCU_DO: digitale uitgangen
+
+| Parameter | Betekenis |
+| --- | --- |
+| Bits | Vector met DO-bits (0..5) → GPIO 25, 26, 27, 14, 12, 13. |
+| Drempel | Uitgang hoog als ingang > drempel (standaard 0,5). |
+
+Bij het stoppen gaan de bits laag. Op de opstelling is DO bit 0 de **ESCON-enable** en bit 1 de **ESCON-power-on** (zie `motor_control.h`): stuur de motorversterker dus via een NODEMCU_DO aan, dan gaat de motor uit als het model stopt.
+
+## Standaard Xcos-blokken op de ESP32
+
+De gegenereerde code roept ook de functies van standaard Xcos-blokken aan. Op de pc zitten die in Scilab; voor de ESP32 staan eigen versies in `target/esp32/src/scicos_std_blocks.c`:
+
+| Xcos-blok | Functie | Opmerking |
+| --- | --- | --- |
+| `CONST_m`, `CONST`, `CONST_f` | `cstblk4_m` | |
+| `BIGSOM_f` | `sum` | `y = Σ rpar(k)·u_k` |
+| `SUMMATION` | `summation` | alleen datatype double |
+| `GAINBLK`, `GAIN_f` | `gainblk` | scalair of matrix; `GAINBLK_f` werkt alleen op scalars |
+| `DLR`, `DLSS` | `dsslti4` | discrete overdrachtsfunctie / toestandsmodel |
+| `SATURATION` | `satur` | zet *zero crossing* op 0 |
+| `MUX`, `DEMUX` | `multiplex` | |
+| `Counter` | `counter` | |
+| `SPLIT_f`, `CLKSPLIT_f`, `CLKINV_f`, `OUT_f` | – | verdwijnen bij de codegeneratie |
+
+Deze functies zijn op de pc vergeleken met de originele Scilab-functies (6000 vergelijkingen op willekeurige invoer, geen verschillen).
+
+:::{note}
+Gebruik je een blok dat niet in de tabel staat, dan meldt `pio run` *undefined reference to `<functie>`*. Zie [Uitbreiden](uitbreiden.md) om er een toe te voegen.
+:::
+
+## Discrete PID als één DLR-blok
+
+Een PID-regelaar met achterwaartse Euler:
+
+$$
+C(z) = K_p + K_i T \frac{z}{z-1} + \frac{K_d}{T}\frac{z-1}{z}
+     = \frac{(K_p + K_i T + K_d/T)\,z^2 - (K_p + 2K_d/T)\,z + K_d/T}{z^2 - z}
+$$
+
+In het `DLR`-blok vul je in:
+
+- teller: `(Kp+Ki*T+Kd/T)*z^2-(Kp+2*Kd/T)*z+Kd/T`
+- noemer: `z^2-z`
+
+met `T`, `Kp`, `Ki`, `Kd` in de context. Let op: deze vorm heeft geen anti-windup. Zie [Tips en valkuilen](valkuilen.md#regelaars).

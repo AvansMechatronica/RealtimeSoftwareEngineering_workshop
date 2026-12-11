@@ -1,0 +1,129 @@
+# Werkwijze: van diagram tot board
+
+Elke stap schrijft naar een eigen plek. Houd dat overzicht vast, dan voorkom je de meeste fouten.
+
+| Stap | Gereedschap | Leest | Schrijft |
+| --- | --- | --- | --- |
+| 1. Tekenen en simuleren | Xcos | palet NodeMCU HIL | `mijn_regeling.zcos` |
+| 2. Code genereren | Xcos | de superblock | `scilab/codegen/HIL/` (`HIL.c`, `HIL_c.sci`, ...) |
+| 3. Target klaarzetten | Scilab-console | `.zcos` + `scilab/codegen/HIL/` | `target/esp32/generated/`, `target/esp32/include/` |
+| 4. Bouwen en flashen | PlatformIO | `target/esp32/` | het board |
+
+Na elke wijziging in het diagram doe je stap 2, 3 en 4 opnieuw.
+
+## Stap 1: diagram tekenen en simuleren
+
+De opbouw is altijd hetzelfde:
+
+```text
+ ┌────────────┐
+ │NODEMCU_CLK │
+ └─────┬──────┘
+       │ activatie (rood)
+ ┌─────▼──────────────────────────────────────┐        ┌────────┐
+ │ superblock                                 │──y1───▶│ CSCOPE │
+ │   CLKINV_f ──▶ activatie naar alle blokken │        └────────┘
+ │   ADC ─▶ (+) ─▶ PID ─▶ begrenzer ─▶ DAC     │──y2───▶ ...
+ │   ADC ─┘(−)                                │
+ │   OUT_f-poorten voor scope-signalen        │
+ └────────────────────────────────────────────┘
+```
+
+1. Zet één **NODEMCU_CLK** op het hoogste niveau. Stel de nominale periode, de ingangsbit van de klokgenerator en de flank in.
+2. Maak één **superblock** (`SUPER_f`). Zet daarin een activatie-ingang (`CLKINV_f`), alle NODEMCU-I/O-blokken en de regelaar.
+3. Verbind de activatie-ingang met de activatie-ingang (bovenkant) van elk blok dat er een heeft: alle NODEMCU-blokken, `DLR`, `Counter`, ... Gebruik `CLKSPLIT_f` om een activatie te splitsen. Blokken zonder activatie-ingang (Gain, Sum, Saturation, Mux) erven de activatie vanzelf.
+4. De superblock krijgt **geen data-ingangen**: alle metingen komen uit NODEMCU-blokken.
+5. Wil je een signaal zien, geef de superblock dan een **data-uitgang** (`OUT_f`) en verbind die buiten de superblock met een `CSCOPE`. Activeer de scope met dezelfde klok.
+6. Zet parameters (periode `T`, `Kp`, `Ki`, ...) in de **context** van het diagram (*Simulatie → Context instellen*) en gebruik die namen in de blokken.
+
+Simuleer daarna gewoon in Xcos. Er is dan geen hardware; de blokken gebruiken een eenvoudig model:
+
+| Blok | Gedrag in de simulatie |
+| --- | --- |
+| ADC kanaal 0..3 | de vorige waarde van DAC-kanaal met hetzelfde nummer (loopback) |
+| ADC kanaal 4..7 | 0 V |
+| DI bit k | de vorige waarde van DO bit k (loopback) |
+| ENC kanaal k | telt op met de spanning van DAC-kanaal k (grof integrerend motormodel) |
+
+Wil je een realistischer procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en bouw opnieuw met `nodemcu_builder.sce`.
+
+## Stap 2: code genereren
+
+1. Simuleer eerst één keer, zodat alle parameters uit de context zijn ingevuld.
+2. Maak een lege map aan, bijvoorbeeld:
+   ```bash
+   mkdir -p ~/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL
+   ```
+3. Rechtsklik op de superblock → *Superblock mask* → **Code generation**. In het venster:
+   - **Name**: `HIL`
+   - **Created files Path**: de map uit stap 2.
+4. Na OK maakt Xcos in die map onder andere:
+
+   | Bestand | Inhoud | Gebruikt? |
+   | --- | --- | --- |
+   | `HIL.c` | het model als één type-4 blokfunctie `int HIL(scicos_block*, int flag)` | ja |
+   | `HIL_c.sci` | de parameters en begintoestand van dat blok (`rpar`, `ipar`, `opar`, `z`, `oz`) | ja, wordt omgezet naar C |
+   | `HIL_void_io.c` | lege actuator/sensor-functies | ja |
+   | `HIL_Cblocks.c` | eigen C-blokken (meestal leeg) | ja |
+   | `HIL_standalone.c`, `HIL_act_sens_events.c` | een pc-programma met eigen hoofdlus | nee, `main.cpp` neemt dit over |
+   | `loader.sce`, `cleaner.sce`, `libHIL.so` | het gegenereerde blok voor Xcos op de pc | nee |
+
+5. Xcos vervangt in het open diagram de superblock door het gegenereerde blok. **Sla het diagram daarna niet op** over je origineel, anders ben je de bewerkbare superblock kwijt.
+
+## Stap 3: target klaarzetten
+
+Met het **originele** diagram, in de Scilab-console:
+
+```scilab
+importXcosDiagram("mijn_regeling.zcos");     // maakt de variabele scs_m
+nodemcu_prepare_target(scs_m, "/home/<jij>/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
+```
+
+- Het tweede argument is de map uit stap 2, het derde de naam uit stap 2. Die moeten **exact** overeenkomen met de bestandsnamen (`HIL.c`, `HIL_c.sci`).
+- Optioneel vierde argument: de streamfrequentie van de scope-signalen in Hz (standaard 100).
+
+`nodemcu_prepare_target` doet het volgende:
+
+1. zoekt `NODEMCU_CLK` in het diagram en schrijft `include/nodemcu_target_config.h` (ingangsbit, flank, periode, modelnaam, grootte van de superblock-uitgangen);
+2. leest `HIL_c.sci` en schrijft de parameters en begintoestand naar `generated/hil_model_data.c`;
+3. kopieert de scicos-headers uit je Scilab-installatie naar `include/`;
+4. kopieert `HIL.c`, `HIL_Cblocks.c` en `HIL_void_io.c` naar `generated/`.
+
+## Stap 4: bouwen en flashen
+
+```bash
+cd ~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/target/esp32
+pio run -t upload
+pio device monitor
+```
+
+Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *Build* en *Upload*.
+
+## Stap 5: draaien
+
+1. Zet de klokgenerator **uit**, flash, en open de seriële monitor (115200 baud):
+   ```text
+   > NodeMCU HIL runtime (Xcos)
+   > klok-interrupt op DI bit 0 (GPIO 36), nominaal 1000 us
+   ```
+2. Zet de klokgenerator **aan**. Elke flank voert nu één modelstap uit.
+3. Toetsen in de seriële monitor:
+
+   | Toets | Actie |
+   | --- | --- |
+   | `s` | statistieken: interrupts, stappen, overruns, langste staptijd, verloren scope-samples |
+   | `p` | streamen van scope-signalen aan/uit |
+   | `q` | model stoppen: DAC naar 0 V, digitale uitgangen laag |
+
+Meer over timing, overruns en het bekijken van signalen staat in [Realtime-gedrag en scopes](realtime.md).
+
+## Testen op de pc zonder board
+
+Na stap 3 kun je het gegenereerde model op de pc draaien, met de simulatie-HAL:
+
+```bash
+cd ~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/target/host_test
+SCILAB=~/scilab ./run_tests.sh
+```
+
+Dit vergelijkt eerst de standaardblokken voor de ESP32 met die van Scilab, en draait daarna 3000 stappen van je model en print de superblock-uitgangen. Zo zie je of de gegenereerde code en de koppeling werken voordat je flasht.
