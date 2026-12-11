@@ -77,6 +77,8 @@ extra HAL-implementatie op de pc, zonder de blokken te veranderen.
 
 ## Werkwijze
 
+Voor een uitgebreide stap-voor-stap uitleg zie [HANDLEIDING.md](HANDLEIDING.md).
+
 1. In Scilab, vanuit deze map:
    ```
    exec builder.sce, -1;

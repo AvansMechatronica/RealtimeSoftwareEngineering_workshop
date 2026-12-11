@@ -1,0 +1,270 @@
+# Handleiding: een realtime HIL-regeling bouwen met de NodeMCU-blokken in Xcos
+
+Deze handleiding laat stap voor stap zien hoe je met het palet **NodeMCU HIL**
+een regeling tekent in Xcos, die op de pc simuleert en daarna op de ESP32
+(NodeMCU) van het RTSW-board laat draaien, getriggerd door de klokgenerator.
+Voor de achtergrond (architectuur, ontwerpkeuzes) zie [README.md](README.md).
+
+> **Status:** dit is een eerste opzet (V0.1). Het ESP32-project bouwt; de
+> Scilab-kant en de koppeling met de echte codegeneratie zijn nog niet getest.
+> Zie [Bekende beperkingen](#8-bekende-beperkingen).
+
+---
+
+## 1. Wat heb je nodig
+
+**Software op de pc**
+- Scilab (2024 of nieuwer) met Xcos, en een C-compiler die Scilab kan gebruiken
+  (Linux: `gcc`; Windows: de MinGW-toolbox van Scilab via ATOMS).
+- PlatformIO (VS Code-extensie of `pio` op de opdrachtregel), dezelfde
+  installatie als voor de andere practicumopdrachten.
+- Deze repository, met `workspace/libraries` op de vaste plek
+  (`scilab/nodemcu_xcos` en `workspace/libraries` horen naast elkaar in dezelfde
+  repository te blijven).
+
+**Hardware**
+- RTSW-board met ESP32, via USB aan de pc.
+- Klokgenerator (functiegenerator met blokgolf, 0–3,3 V!) aangesloten op een
+  digitale ingang van het board:
+
+  | DI-bit | GPIO |
+  |--------|------|
+  | 0      | 36   |
+  | 1      | 39   |
+  | 2      | 34   |
+  | 3      | 35   |
+  | 4      | 32   |
+  | 5      | 33   |
+
+  Let op: deze GPIO's verdragen **geen 5 V**. Gebruik een 3,3 V-signaal.
+
+---
+
+## 2. De bibliotheek bouwen en laden (eenmalig per Scilab-sessie)
+
+Start Scilab, ga naar de map van de toolbox en voer uit:
+
+```scilab
+cd("<pad-naar-repo>/scilab/nodemcu_xcos");
+exec builder.sce, -1;   // alleen de eerste keer, of na wijzigingen in macros/ of src/c/
+exec loader.sce, -1;    // elke nieuwe Scilab-sessie
+xcos();
+```
+
+In de palettenbrowser van Xcos (*Weergave > Palettenbrowser*) staat nu het palet
+**NodeMCU HIL** met zes blokken.
+
+Tip: zet de `exec loader.sce` in je `~/.scilab` (of `SCIHOME/scilab.ini`) zodat
+het palet altijd geladen is.
+
+---
+
+## 3. De blokken
+
+Dubbelklik op een blok om de parameters in te stellen.
+
+### NODEMCU_CLK: de klok-interrupt
+De activatiebron van het hele model. Precies **één** per diagram, op het
+hoogste niveau (niet in een superblock).
+
+| Parameter | Betekenis |
+|-----------|-----------|
+| Nominale periode [s] | De periode van je klokgenerator, bijv. `0.001` voor 1 kHz. Op de pc wordt hiermee gesimuleerd; op het board bepaalt de klokgenerator het echte tempo. |
+| Ingangsbit | Op welke DI-bit (0..5) de klokgenerator zit. |
+| Flank | `1` = stijgende flank, `0` = dalende flank. |
+
+Zorg dat de frequentie van de klokgenerator overeenkomt met de nominale periode,
+anders klopt de tijd in je regelaar (bijv. een integrator of differentiator) niet.
+
+### NODEMCU_ADC: analoge ingangen
+| Parameter | Betekenis |
+|-----------|-----------|
+| Kanalen | Vector met kanaalnummers, bijv. `[0 1]` geeft een uitgang van 2 waarden. |
+
+Uitgang in **volt**. Kanaal 0..3: −10..+10 V; kanaal 4..7: 0..2,5 V.
+
+### NODEMCU_ENC: encoder (quadrature counter)
+| Parameter | Betekenis |
+|-----------|-----------|
+| Kanaal | `0` of `1`. |
+| Schaalfactor | Uitgang = telwaarde × schaalfactor. Voor radialen: `2*%pi/(N*pulsen_per_omwenteling)`, met N de telmodus (standaard x1, zie `qc_7366_lib.cpp`). |
+| Teller op 0 bij start | `1` = teller wordt bij het starten gewist. |
+
+### NODEMCU_DI: digitale ingangen
+| Parameter | Betekenis |
+|-----------|-----------|
+| Bits | Vector met DI-bits (0..5). Uitgang `0` of `1` per bit. |
+
+### NODEMCU_DAC: analoge uitgangen
+| Parameter | Betekenis |
+|-----------|-----------|
+| Kanalen | Vector met kanaalnummers (0..3). De ingang moet even veel waarden hebben. |
+
+Ingang in **volt**, wordt begrensd op −10..+10 V. Na het stoppen gaan de
+kanalen naar 0 V.
+
+### NODEMCU_DO: digitale uitgangen
+| Parameter | Betekenis |
+|-----------|-----------|
+| Bits | Vector met DO-bits (0..5) → GPIO 25, 26, 27, 14, 12, 13. |
+| Drempel | Uitgang hoog als ingang > drempel (standaard 0,5). |
+
+Na het stoppen gaan de bits laag. Gebruik dit bijvoorbeeld voor de
+ESCON-enable, zodat de motor uitgaat als het model stopt.
+
+---
+
+## 4. Het diagram tekenen
+
+De opbouw is altijd hetzelfde:
+
+```
+ ┌────────────┐
+ │NODEMCU_CLK │
+ └─────┬──────┘
+       │ (activatie, rode lijn)
+ ┌─────▼──────────────────────────────────────────┐
+ │ Superblock  (bijv. naam "HIL")                 │
+ │                                                │
+ │   [activatie-ingang] ──▶ alle NODEMCU-blokken  │
+ │                                                │
+ │   ENC ──▶ (+)──▶ PID ──▶ DAC                   │
+ │ setpoint ─┘(−)                                 │
+ │   DI ──▶ ... ──▶ DO                            │
+ └────────────────────────────────────────────────┘
+```
+
+Stappen:
+
+1. Sleep een **NODEMCU_CLK** in het diagram en stel periode en ingangsbit in.
+2. Maak een **superblock** (*Palettenbrowser > Ports & Subsystems > SUPER_f*)
+   en geef hem een duidelijke naam, bijv. `HIL`. Deze naam heb je straks
+   nodig.
+3. Open de superblock en zet er een **activatie-ingang** in (`CLKINV_f`).
+4. Zet **alle** NODEMCU-I/O-blokken en de regelaar in de superblock.
+   Verbind de activatie-ingang met de activatie-ingang (bovenkant) van elk
+   NODEMCU-blok. Blokken zonder eigen activatie-ingang (Gain, Sum, ...)
+   erven de activatie vanzelf.
+5. De superblock krijgt **geen** gewone data-in- of -uitgangen: alle I/O loopt
+   via de NODEMCU-blokken.
+6. Verbind buiten de superblock de NODEMCU_CLK met de activatie-ingang van de
+   superblock.
+
+Gebruik in de regelaar bij voorkeur **discrete** blokken (DLR, discrete
+PID, `1/z`, Gain, Sum, Saturation). Continue blokken (integrator, transfer
+function in s) worden in de gegenereerde code niet ondersteund op het board.
+
+Scopes en andere grafische blokken mogen in de superblock voor de simulatie,
+maar haal ze weg voordat je code genereert (ze hebben op de ESP32 geen
+betekenis).
+
+---
+
+## 5. Simuleren op de pc
+
+Start de simulatie gewoon in Xcos (*Simulatie > Starten*). Er is dan geen
+hardware; de blokken gebruiken een eenvoudig testmodel:
+
+| Blok | Gedrag in simulatie |
+|------|---------------------|
+| ADC kanaal 0..3 | laatste waarde van DAC-kanaal met hetzelfde nummer (loopback) |
+| ADC kanaal 4..7 | 0 V |
+| DI bit k | laatste waarde van DO bit k (loopback) |
+| ENC kanaal k | telt op met de spanning van DAC-kanaal k (grof "motormodel") |
+
+Zo kun je controleren of het diagram compileert, of de dimensies kloppen en of
+de regelaar in grote lijnen doet wat je verwacht. Wil je een realistischer
+procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en voer `builder.sce`
+opnieuw uit.
+
+Sla het diagram op, bijv. als `mijn_regeling.zcos`.
+
+---
+
+## 6. Code genereren en op het board zetten
+
+### 6.1 Code genereren in Xcos
+1. Rechtsklik op de superblock > **Superblock mask** / **Code generation**
+   (afhankelijk van je Scilab-versie heet het menu-item *Code generation*).
+2. Kies een map voor de uitvoer, bijv. `<repo>/scilab/codegen/HIL`, en laat de
+   naam staan op de naam van je superblock (`HIL`).
+3. Xcos maakt in die map onder andere `HIL.c`.
+
+### 6.2 Target klaarzetten
+In de Scilab-console (met het palet geladen):
+
+```scilab
+importXcosDiagram("mijn_regeling.zcos");   // geeft de variabele scs_m
+nodemcu_prepare_target(scs_m, "<repo>/scilab/codegen/HIL", "HIL");
+```
+
+Dit:
+- schrijft `target/esp32/include/nodemcu_target_config.h` met ingangsbit, flank
+  en periode uit je NODEMCU_CLK;
+- kopieert de scicos-headers uit je Scilab-installatie naar
+  `target/esp32/include`;
+- kopieert de gegenereerde `.c`-bestanden naar `target/esp32/generated`.
+
+### 6.3 Bouwen en flashen
+Open `scilab/nodemcu_xcos/target/esp32` in VS Code/PlatformIO, of:
+
+```bash
+cd scilab/nodemcu_xcos/target/esp32
+pio run -t upload
+pio device monitor
+```
+
+---
+
+## 7. Draaien op het board
+
+1. Zet de klokgenerator **uit**, flash het board en open de seriële monitor
+   (115200 baud). Je ziet:
+   ```
+   > NodeMCU HIL runtime (Xcos)
+   > klok-interrupt op DI bit 0 (GPIO 36), nominaal 1000 us
+   ```
+2. Zet de klokgenerator **aan**. Elke flank voert nu één stap van je model uit.
+3. Commando's in de seriële monitor:
+
+   | Toets | Actie |
+   |-------|-------|
+   | `s` | statistieken: aantal interrupts, stappen, overruns en de langste staptijd |
+   | `q` | model stoppen; DAC naar 0 V, DO laag |
+
+4. **Controleer de timing** met `s`: de *max stap* moet ruim onder het budget
+   (de periode) blijven. Vuistregel: maximaal ~70 % van de periode.
+   Een SPI-transactie kost tientallen µs; elk extra ADC-kanaal telt mee.
+5. Als er een interrupt binnenkomt terwijl de vorige stap nog bezig is, telt dat
+   als **overrun**. Na 10 overruns achter elkaar stopt het model zelf en gaan de
+   uitgangen naar de veilige toestand. Verlaag dan de klokfrequentie of maak het
+   model lichter.
+
+---
+
+## 8. Bekende beperkingen
+
+- De Scilab-kant (builder, palet, interface functions) is nog niet in Scilab
+  getest.
+- De koppeling met de gegenereerde code (`target/esp32/src/xcos_model_glue.c`)
+  gaat uit van een type-4 functie `HIL(scicos_block*, int flag)`. Controleer dit
+  bij de eerste echte codegeneratie; krijg je bij het bouwen
+  `undefined reference to ...`, voeg die functie dan toe aan
+  `target/esp32/src/scicos_rt_shim.c`.
+- Alleen discrete blokken in de superblock; geen zero-crossings.
+- Eén klok per model (geen multirate).
+- De telmodus van de encoder is (nog) geen blokparameter.
+
+---
+
+## 9. Problemen oplossen
+
+| Probleem | Oorzaak / oplossing |
+|----------|---------------------|
+| Palet niet zichtbaar | `exec loader.sce, -1;` niet uitgevoerd, of `builder.sce` niet gedraaid. |
+| *"function nodemcu_adc not found"* bij simuleren | De C-bibliotheek is niet gelinkt: `exec builder.sce` opnieuw, daarna `loader.sce`. |
+| *"geen NODEMCU_CLK gevonden"* | Het klokblok staat in een superblock; zet het op het hoogste niveau. |
+| `nodemcu_target_config.h: No such file` bij `pio run` | `nodemcu_prepare_target()` is nog niet uitgevoerd. |
+| Geen stappen, interrupts blijven 0 | Klokgenerator niet aangesloten, verkeerde DI-bit of verkeerd spanningsniveau. |
+| Veel overruns | Klok te snel of model te zwaar: verlaag de frequentie, gebruik minder ADC-kanalen. |
+| Motor blijft draaien na stoppen | Gebruik een NODEMCU_DO voor de ESCON-enable; die gaat bij stoppen laag. |
