@@ -1,0 +1,136 @@
+# NodeMCU HIL — Xcos-blokbibliotheek voor het RTSW-board
+
+Opzet (V0.1) van een Xcos-palet waarmee je een regeling in Scilab/Xcos tekent,
+op de pc simuleert, en daarna als C-code op de ESP32 (NodeMCU) van het
+RTSW-board draait. De uitvoering op het board wordt getriggerd door een externe
+klokgenerator op een digitale ingang (hardware-interrupt).
+
+## Blokken
+
+| Blok          | Hardware (workspace/libraries)  | Poorten                         | Parameters                                   |
+|---------------|---------------------------------|---------------------------------|----------------------------------------------|
+| `NODEMCU_CLK` | digitale ingang + GPIO-interrupt | 1 activatie-uitgang             | nominale periode, ingangsbit (0..5), flank   |
+| `NODEMCU_ADC` | MCP3208 (`adc_lib`)             | uit: n spanningen [V]           | kanalen (0..7)                               |
+| `NODEMCU_ENC` | LS7366R (`qc_lib`)              | uit: positie                    | kanaal (0..1), schaalfactor, reset bij start |
+| `NODEMCU_DI`  | GPIO 36,39,34,35,32,33 (`dio_lib`) | uit: n × 0/1                 | bits (0..5)                                  |
+| `NODEMCU_DAC` | 2× MCP4922 (`dac_lib`)          | in: n spanningen [V], begrensd ±10 V | kanalen (0..3)                          |
+| `NODEMCU_DO`  | GPIO 25,26,27,14,12,13 (`dio_lib`) | in: n waarden               | bits (0..5), drempel                         |
+
+Alle I/O-blokken hebben een activatie-ingang. Bij het einde van een run gaan
+DAC-kanalen naar 0 V en digitale uitgangen laag (veilige toestand, bijv.
+ESCON-enable uit).
+
+## Architectuur
+
+```
+            Xcos-diagram (pc)
+ ┌──────────────────────────────────────────────────┐
+ │  NODEMCU_CLK ──activatie──▶ ┌──────────────────┐ │
+ │                             │ superblock "HIL" │ │
+ │                             │ ADC/ENC/DI ──▶   │ │
+ │                             │   regelaar ──▶   │ │
+ │                             │   DAC/DO         │ │
+ │                             └──────────────────┘ │
+ └──────────────────────────────────────────────────┘
+        │ simuleren                     │ Code generation (superblock)
+        ▼                               ▼
+ src/c/nodemcu_*.c                 HIL.c  ──nodemcu_prepare_target()──▶ target/esp32
+ + nodemcu_hal_sim.c (loopback)    + src/c/nodemcu_*.c
+                                   + nodemcu_hal_esp32.cpp ──▶ adc_lib, dac_lib, qc_lib, dio_lib
+                                   + main.cpp: GPIO-ISR ─semafoor─▶ ModelTask ─▶ één modelstap
+```
+
+Drie lagen:
+
+1. **Interface functions** (`macros/NODEMCU_*.sci`) — dialoog, parametercontrole,
+   poorten. Parameters gaan via `ipar`/`rpar` naar de C-code.
+2. **Computational functions** (`src/c/nodemcu_*.c`, scicos type 4) — één
+   bronbestand per blok, gebruikt op de pc én op de ESP32. Ze praten alleen met
+   de C-interface in `src/c/nodemcu_hal.h`.
+3. **HAL** — `nodemcu_hal_sim.c` op de pc (loopback: ADC k ← DAC k, DI k ← DO k,
+   encoder k ← integraal van DAC k), `target/esp32/src/nodemcu_hal_esp32.cpp`
+   op het board (de bestaande C++-klassen uit `workspace/libraries`).
+
+### Timing: van interrupt naar Xcos-event
+
+- In Xcos is de klok een gewone activatiebron. `NODEMCU_CLK` is intern een
+  superblock met een `SampleCLK`, zodat het diagram op de pc simuleert met de
+  nominale periode.
+- Op de ESP32 bestaat het klokblok niet als code. `main.cpp` hangt een
+  interrupt aan de ingestelde digitale ingang. De ISR geeft alleen een binaire
+  semafoor vrij (zoals `ClockInterruptHandler` in de ControlLoop-voorbeelden);
+  `ModelTask` (hoge prioriteit, core 1) wacht daarop en roept per interrupt één
+  modelstap aan (flag 1 + flag 2 van de gegenereerde superblock-functie).
+- De modeltijd is `k × nominale periode`; de echte tijdbasis is de klokgenerator.
+- Komt een interrupt binnen terwijl de vorige stap nog loopt, dan is dat een
+  overrun (de semafoor stond al op 1). Die worden geteld; na 10 overruns achter
+  elkaar stopt het model en gaat het board naar de veilige toestand.
+  Console: `s` = statistieken (incl. maximale staptijd), `q` = stoppen.
+
+### Waarom codegeneratie op de ESP32 (en niet HIL via de seriële poort)
+
+Met een hardwareklok als trigger moet de hele lus (lezen → rekenen → schrijven)
+binnen één klokperiode op het board gebeuren; een round-trip over USB-serieel
+heeft milliseconden jitter. Daarom draait het gegenereerde model op de ESP32.
+Een seriële HIL-variant (pc rekent, board doet alleen I/O) blijft mogelijk als
+extra HAL-implementatie op de pc, zonder de blokken te veranderen.
+
+## Werkwijze
+
+1. In Scilab, vanuit deze map:
+   ```
+   exec builder.sce, -1;
+   exec loader.sce, -1;
+   xcos();
+   ```
+   Het palet **NodeMCU HIL** verschijnt in de palettenbrowser.
+2. Teken het diagram: `NODEMCU_CLK` op het hoogste niveau, alle I/O-blokken en
+   de regelaar in één superblock (alleen een activatie-ingang, geen
+   datapoorten). Simuleer op de pc.
+3. Rechtsklik op de superblock → **Code generation**. Noteer de map en de naam.
+4. In Scilab:
+   ```
+   importXcosDiagram("mijn_regeling.zcos");
+   nodemcu_prepare_target(scs_m, "<codegen-map>", "<superblock-naam>");
+   ```
+5. Bouwen en flashen:
+   ```
+   cd target/esp32
+   pio run -t upload && pio device monitor
+   ```
+
+## Status van deze opzet
+
+Getest:
+- `target/esp32` bouwt met PlatformIO (pioarduino, `esp32doit-devkit-v1`) tegen
+  `workspace/libraries`, met een tijdelijke stub voor `scicos_block4.h` en een
+  handgeschreven dummy-model (ADC 0 → DAC 0).
+- Alle C-bestanden compileren zonder waarschuwingen (`-Wall -Wextra`).
+
+Nog niet getest (geen Scilab op deze machine):
+- `builder.sce` / `loader.sce` en de interface functions in Xcos.
+- Echte codegeneratie: naam/signatuur van de gegenereerde functie en welke
+  scicos-runtimefuncties nodig zijn. Aanpassen in
+  `target/esp32/src/xcos_model_glue.c` en `scicos_rt_shim.c` (zie TODO's).
+
+TODO:
+- Iconen in `images/` en help-pagina's per blok.
+- Voorbeelddiagram (bijv. positieregeling uit `ControlLoop_LastRegeling`).
+- Telmodus van de encoder (`MODE_QC_1/2/4`) als blokparameter.
+- Bewaking van de echte klokperiode (afwijking t.o.v. nominaal melden).
+
+## Mappen
+
+```
+builder.sce, loader.sce      bouwen/laden in Scilab
+macros/                      interface functions + nodemcu_prepare_target()
+src/c/                       computational functions, HAL-interface, host-HAL
+etc/nodemcu_palette.sce      palet "NodeMCU HIL"
+images/                      (TODO) iconen
+target/esp32/                PlatformIO-project voor het board
+  src/main.cpp               ISR + modeltaak
+  src/nodemcu_hal_esp32.cpp  HAL op workspace/libraries
+  src/xcos_model_glue.c      brug naar de gegenereerde superblock-functie
+  src/scicos_rt_shim.c       minimale scicos-runtime voor de ESP32
+  include/, generated/       gevuld door nodemcu_prepare_target()
+```

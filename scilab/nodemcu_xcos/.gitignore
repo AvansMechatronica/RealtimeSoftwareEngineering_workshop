@@ -1,0 +1,27 @@
+# Scilab build-uitvoer
+macros/*.bin
+macros/lib
+macros/names
+src/c/*.o
+src/c/*.so
+src/c/*.dll
+src/c/*.dylib
+src/c/loader.sce
+src/c/cleaner.sce
+src/c/Makefile*
+src/c/lib*
+src/c/.libs
+
+# PlatformIO
+target/esp32/.pio
+target/esp32/.vscode/.browse.c_cpp.db*
+target/esp32/.vscode/c_cpp_properties.json
+target/esp32/.vscode/launch.json
+target/esp32/.vscode/ipch
+
+# gegenereerd door nodemcu_prepare_target()
+target/esp32/generated/*.c
+target/esp32/include/nodemcu_target_config.h
+target/esp32/include/scicos*.h
+target/esp32/include/dynlib_*.h
+target/esp32/include/machine.h
