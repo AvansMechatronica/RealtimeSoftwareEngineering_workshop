@@ -263,6 +263,17 @@ function blk = nmv_do(bits, thr_expr, thr)
     blk.model.in = size(bits, "*");
 endfunction
 
+// signaalgenerator: vorm 1 = sinus, 2 = blok, 3 = driehoek, 4 = zaagtand;
+// A_expr/f_expr als tekst (mag contextvariabelen gebruiken), A/f numeriek.
+// De klokperiode is de contextvariabele T.
+function blk = nmv_gen(shape, A_expr, f_expr, A, f)
+    blk = NODEMCU_GEN("define");
+    blk.graphics.exprs = [string(shape); A_expr; f_expr; "0"; "0"; "T"];
+    blk.model.ipar = shape;
+    blk.model.rpar = [A; f; 0; 0; 0.001];
+    blk.model.dstate = 0;
+endfunction
+
 // ---------------------------------------------------------------------------
 // standaardblokken
 
@@ -305,6 +316,10 @@ function blk = nmv_mux(n)
     blk = MUX("define");
     blk.graphics.exprs = string(n);
     blk.model.ipar = n;
+    // eerst het aantal poorten in graphics zetten, anders zet Scilab model.in
+    // terug naar 2 ingangen
+    blk.graphics.pin = zeros(n, 1);
+    blk.graphics.in_implicit = emptystr(n, 1) + "E";
     blk.model.in = -(1:n)';
     blk.model.in2 = ones(n, 1);
     blk.model.intyp = ones(n, 1);

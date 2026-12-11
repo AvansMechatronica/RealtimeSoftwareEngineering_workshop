@@ -52,7 +52,7 @@ xcos();
 ```
 
 In de palettenbrowser van Xcos (*Weergave > Palettenbrowser*) staat nu het palet
-**NodeMCU HIL** met zes blokken.
+**NodeMCU HIL** met zeven blokken.
 
 Tip: zet de `exec nodemcu_loader.sce` in je `~/.scilab` (of `SCIHOME/scilab.ini`) zodat
 het palet altijd geladen is.
@@ -198,6 +198,14 @@ Sla het diagram op, bijv. als `mijn_regeling.zcos`.
    en vervangt in het diagram de superblock door het gegenereerde blok.
    Sla het diagram daarna **niet** over je origineel op (of bewaar het onder een
    andere naam), anders ben je de bewerkbare superblock kwijt.
+
+**Sneller:** stap 6.1 en 6.2 in één commando, zonder dialoog en zonder dat
+het diagram verandert:
+
+```scilab
+importXcosDiagram("mijn_regeling.zcos");
+nodemcu_codegen(scs_m, "<repo>/scilab/codegen/HIL", "HIL");
+```
 
 ### 6.2 Target klaarzetten
 In de Scilab-console (met het palet geladen), met het **originele** diagram:

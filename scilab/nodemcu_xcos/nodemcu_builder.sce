@@ -16,7 +16,7 @@ function nodemcu_xcos_builder()
 
     // ---- C computational functions + host-HAL ----------------------------
     src_dir = fullfile(root, "src", "c");
-    names = ["nodemcu_adc", "nodemcu_dac", "nodemcu_enc", "nodemcu_di", "nodemcu_do"];
+    names = ["nodemcu_adc", "nodemcu_dac", "nodemcu_enc", "nodemcu_di", "nodemcu_do", "nodemcu_gen"];
     files = [names + ".c", "nodemcu_hal_sim.c"];
 
     // scicos_block4.h zit in een binaire installatie onder include/scilab,

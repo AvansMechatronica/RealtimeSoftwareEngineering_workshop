@@ -40,7 +40,7 @@ exec("<repo>/scilab/nodemcu_xcos/nodemcu_loader.sce", -1);
 xcos();
 ```
 
-In de palettenbrowser van Xcos (*Weergave → Palettenbrowser*) staat nu **NodeMCU HIL** met zes blokken (aangemaakt met [`xcosPal`](https://help.scilab.org/xcosPal) en [`xcosPalAddBlock`](https://help.scilab.org/xcosPalAddBlock)).
+In de palettenbrowser van Xcos (*Weergave → Palettenbrowser*) staat nu **NodeMCU HIL** met zeven blokken (aangemaakt met [`xcosPal`](https://help.scilab.org/xcosPal) en [`xcosPalAddBlock`](https://help.scilab.org/xcosPalAddBlock)).
 
 :::{tip}
 Zet de `exec(...nodemcu_loader.sce...)` in je opstartbestand (`SCIHOME/scilab.ini`, zie `SCIHOME` in de console), dan is het palet altijd beschikbaar.

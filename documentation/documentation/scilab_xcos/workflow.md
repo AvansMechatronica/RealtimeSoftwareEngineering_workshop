@@ -60,6 +60,17 @@ Wil je een realistischer procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en b
 
 5. Xcos vervangt in het open diagram de superblock door het gegenereerde blok. **Sla het diagram daarna niet op** over je origineel, anders ben je de bewerkbare superblock kwijt.
 
+### Stap 2 en 3 in één keer, zonder dialoog
+
+Met `nodemcu_codegen` doe je de codegeneratie én het klaarzetten in één commando, zonder het venster van Xcos. De kans op een verkeerde map of naam is dan kleiner:
+
+```scilab
+importXcosDiagram("mijn_regeling.zcos");
+nodemcu_codegen(scs_m, "/home/<jij>/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
+```
+
+Het diagram zelf blijft daarbij ongewijzigd (de superblock wordt niet vervangen). Ga daarna direct naar stap 4.
+
 ## Stap 3: target klaarzetten
 
 Met het **originele** diagram, in de Scilab-console:

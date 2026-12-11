@@ -8,7 +8,7 @@
 
 pal = xcosPal("NodeMCU HIL");
 blocks = ["NODEMCU_CLK", "NODEMCU_ADC", "NODEMCU_ENC", "NODEMCU_DI", ..
-          "NODEMCU_DAC", "NODEMCU_DO"];
+          "NODEMCU_DAC", "NODEMCU_DO", "NODEMCU_GEN"];
 for b = blocks
     pal = xcosPalAddBlock(pal, b);
 end

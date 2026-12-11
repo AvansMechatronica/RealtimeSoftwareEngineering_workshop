@@ -19,6 +19,9 @@ of zelfs een crash van Scilab (*Segmentation fault* in `dlopen`).
 
 ### Map en naam moeten exact kloppen
 
+Tip: gebruik [`nodemcu_codegen`](workflow.md#stap-2-en-3-in-een-keer-zonder-dialoog), dan geef je map en naam maar één keer op.
+
+
 ```text
 nodemcu_prepare_target: .../HIL.c of .../HIL_c.sci niet gevonden.
 Klopt de map en de naam uit de codegeneratie?

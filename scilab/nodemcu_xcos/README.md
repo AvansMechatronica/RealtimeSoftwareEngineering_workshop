@@ -15,6 +15,7 @@ klokgenerator op een digitale ingang (hardware-interrupt).
 | `NODEMCU_DI`  | GPIO 36,39,34,35,32,33 (`dio_lib`) | uit: n × 0/1                 | bits (0..5)                                  |
 | `NODEMCU_DAC` | 2× MCP4922 (`dac_lib`)          | in: n spanningen [V], begrensd ±10 V | kanalen (0..3)                          |
 | `NODEMCU_DO`  | GPIO 25,26,27,14,12,13 (`dio_lib`) | in: n waarden               | bits (0..5), drempel                         |
+| `NODEMCU_GEN` | geen (rekent op de klok)        | uit: golfvorm [V]               | sinus/blok/driehoek/zaagtand, A, f, offset, fase, T |
 
 Alle I/O-blokken hebben een activatie-ingang. Bij het einde van een run gaan
 DAC-kanalen naar 0 V en digitale uitgangen laag (veilige toestand, bijv.

@@ -15,6 +15,8 @@ In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in d
 | `voorbeeld2_pid_adc_dac.sce` | PID-regelaar: ref = ADC 1 (+ `ref_test`), meting = ADC 0, stuurspanning → DAC 0 | ref en meting, stuurspanning |
 | `voorbeeld3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0, ESCON enable/power-on via DO 0/1 | ref en positie, stuurspanning |
 | `voorbeeld4_klokcontrole.sce` | Teller op de klok; DO 5 knippert met `f_blink` | tellerstand |
+| `voorbeeld5_scopemeter.sce` | Scope-meter: ADC 0..3 en DI 1..3 bekijken | 4 analoge kanalen, 3 digitale |
+| `voorbeeld6_signaalgenerator.sce` | Signaalgenerator: sinus, blok, driehoek en zaagtand op DAC 0..3 | de vier golfvormen |
 
 ## Voorbeeld 1: I/O-test
 
@@ -55,6 +57,26 @@ Een teller loopt van 1 tot 2N op de klok; DO bit 5 is hoog als de teller boven N
 ![Simulatie van voorbeeld 4: tellerstand](../../images/xcos_voorbeeld4_klok.png)
  Met `T = 1 ms` en `f_blink = 1 Hz` (`N = 500`) knippert DO 5 met 1 Hz. Meet de uitgang met een oscilloscoop: wijkt de frequentie af, dan klopt de klokgenerator niet met `T` of worden interrupts gemist (controleer met `s` in de seriële monitor). Dit is een goede eerste test van een nieuwe opstelling.
 
+## Voorbeeld 5: scope-meter
+
+Het board als eenvoudige 4-kanaals oscilloscoop met logic-analyzer: ADC 0..3 gaan naar scope 1 (−10..+10 V), DI 1..3 naar scope 2. Er zit geen regelaar in; de superblock leest alleen.
+
+- **Bemonstering** gebeurt op de klok (1 kHz bij T = 1 ms).
+- **Weergave** op het board gaat via Teleplot met de streamfrequentie (standaard 100 Hz, zie [Realtime-gedrag en scopes](realtime.md#scopes-op-het-board-teleplot)). Volgens Nyquist zie je dan signalen tot ongeveer 50 Hz goed. Wil je snellere signalen zien, verhoog dan de streamfrequentie met het vierde argument van `nodemcu_prepare_target` (en eventueel de baudrate), of stream minder kanalen.
+- **In de simulatie** op de pc zijn de ingangen 0, want er is geen hardware. Sluit op het board een functiegenerator aan, of de uitgangen van voorbeeld 6 (DAC 0..3 → ADC 0..3).
+
+## Voorbeeld 6: signaalgenerator
+
+Vier `NODEMCU_GEN`-blokken maken een sinus, blok, driehoek en zaagtand; een MUX zet ze samen op `NODEMCU_DAC` met kanalen `[0 1 2 3]` en op de scope. Amplitude `A` (5 V) en frequentie `f` (1 Hz) staan in de context.
+
+![Simulatie van voorbeeld 6: vier golfvormen](../../images/xcos_voorbeeld6_signaalgenerator.png)
+
+Precies dezelfde golfvormen kwamen uit de gegenereerde C-code op de pc (`target/host_test/run_tests.sh`). Meet de uitgangen op het board met een oscilloscoop, of verbind DAC 0..3 met ADC 0..3 en bekijk ze met voorbeeld 5.
+
+:::{tip}
+De DAC-uitgang verandert alleen bij een klokflank. Bij T = 1 ms en f = 1 Hz bestaat een periode uit 1000 stapjes; bij f = 100 Hz nog maar 10. Kies f ruim onder 1/(20·T) voor een gladde sinus.
+:::
+
 ## Eigen diagrammen via een script
 
 `examples/nodemcu_voorbeeld_lib.sci` bevat de hulpfuncties die de voorbeelden gebruiken. Ze zorgen ook voor een nette opmaak: blokken op vaste posities, haakse verbindingen en een *klokbus* voor de activaties.
@@ -65,7 +87,7 @@ Een teller loopt van 1 tot 2N op de klok; DO bit 5 is hoog als de teller boven N
 | `nmv_link(d, [blok poort], [blok poort], via)` | haakse datalink; `via` is leeg (automatisch), een x-positie voor de knik, of eigen tussenpunten |
 | `nmv_split(d, [blok poort], x, y, via)` | aftakking op punt (x, y); daarna `[ks 1]` en `[ks 2]` als bron |
 | `nmv_clockbus(d, bron, rijen)` | activaties als bus: per rij een horizontale lijn op hoogte `busY` met verticale aftakkingen naar de blokken |
-| `nmv_adc`, `nmv_dac`, `nmv_di`, `nmv_do`, `nmv_const`, `nmv_gain`, `nmv_sat`, `nmv_dlr`, `nmv_mux`, `nmv_out` | blokken met parameters |
+| `nmv_adc`, `nmv_dac`, `nmv_di`, `nmv_do`, `nmv_gen`, `nmv_const`, `nmv_gain`, `nmv_sat`, `nmv_dlr`, `nmv_mux`, `nmv_out` | blokken met parameters |
 | `nmv_superblock(d, naam, uitgangsgroottes)` | de superblock |
 | `nmv_toplevel(sb, scopes, context, tf, titel)` | hoogste niveau met klok, superblock en scopes |
 

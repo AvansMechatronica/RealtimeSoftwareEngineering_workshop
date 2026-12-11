@@ -69,6 +69,21 @@ Ingang in **volt**, begrensd op −10..+10 V. Bij het stoppen gaan de kanalen na
 
 Bij het stoppen gaan de bits laag. Op de opstelling is DO bit 0 de **ESCON-enable** en bit 1 de **ESCON-power-on** (zie `motor_control.h`): stuur de motorversterker dus via een NODEMCU_DO aan, dan gaat de motor uit als het model stopt.
 
+### NODEMCU_GEN: signaalgenerator
+
+Geen hardware: het blok berekent bij elke klokflank een golfvorm. Koppel de uitgang aan een `NODEMCU_DAC` om het signaal naar buiten te brengen (zie [voorbeeld 6](voorbeelden.md#voorbeeld-6-signaalgenerator)).
+
+| Parameter | Betekenis |
+| --- | --- |
+| Golfvorm | `1` = sinus, `2` = blok, `3` = driehoek, `4` = zaagtand |
+| Amplitude [V] | piekwaarde A; het signaal loopt van offset − A tot offset + A |
+| Frequentie [Hz] | f |
+| Offset [V] | gelijkspanning die wordt opgeteld |
+| Beginfase [graden] | fase bij de start |
+| Klokperiode T [s] | standaard `T` uit de context; moet de periode zijn van de klok die het blok activeert |
+
+De fase loopt per klokflank op met f·T. Op de pc en op het board is de golfvorm daardoor precies gelijk. De DAC-uitgang is een trap met stapjes van T: voor een mooie sinus wil je minstens zo'n 20 punten per periode, dus f < 1/(20·T) (50 Hz bij T = 1 ms).
+
 ## Standaard Xcos-blokken op de ESP32
 
 De gegenereerde code roept ook de functies van standaard Xcos-blokken aan. Op de pc zitten die in Scilab; voor de ESP32 staan eigen versies in `target/esp32/src/scicos_std_blocks.c`:

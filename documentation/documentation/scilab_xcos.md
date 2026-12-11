@@ -26,7 +26,7 @@ scilab_xcos/referenties.md
 | --- | --- | --- |
 | 1 | Xcos | Diagram tekenen met `NODEMCU_CLK` en één superblock met de I/O-blokken en de regelaar; simuleren op de pc |
 | 2 | Xcos | Rechtsklik op de superblock → *Code generation*, in een eigen map, bijv. `scilab/codegen/HIL` met naam `HIL` |
-| 3 | Scilab-console | `nodemcu_prepare_target(scs_m, "<map>", "<naam>")` zet de code klaar voor het board |
+| 3 | Scilab-console | `nodemcu_prepare_target(scs_m, "<map>", "<naam>")` zet de code klaar voor het board (of stap 2 en 3 samen: `nodemcu_codegen(scs_m, "<map>", "<naam>")`) |
 | 4 | PlatformIO | `pio run -t upload` in `scilab/nodemcu_xcos/target/esp32` |
 | 5 | Seriële monitor | Klokgenerator aan; `s` toont de timing, scope-signalen gaan naar Teleplot |
 
