@@ -24,8 +24,16 @@
 // seriële poort zet. Bekijk ze met de Teleplot-extensie in VS Code of een
 // andere seriële plotter. Printen gebeurt dus NIET in de realtime-taak.
 //
-// Console (115200 baud): "s" = statistieken, "q" = stoppen (veilige toestand),
-// "p" = streamen van scope-signalen aan/uit.
+// Commando's (115200 baud, één per regel, afsluiten met Enter):
+//   s                  statistieken
+//   p                  streamen van scope-signalen aan/uit
+//   q                  stoppen (veilige toestand)
+//   list               alle live parameters (NODEMCU_PARAM-blokken)
+//   get <naam>         één parameter
+//   set <naam> <getal> parameter veranderen (begrensd op min..max)
+// Antwoorden op list/get/set: "#param <naam> <waarde> <min> <max>",
+// afgesloten met "#end" (list) of "#error <tekst>".
+// Scilab gebruikt dit via tools/nodemcu_bridge.py (nodemcu_live / nodemcu_set).
 //
 // Revision: V0.1 (opzet)
 // Modified: 11-12-2026
@@ -33,9 +41,12 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include <Arduino.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include "dio_lib.h"
 #include "nodemcu_hal.h"
+#include "nodemcu_params.h"
 #include "nodemcu_target_config.h"   // gegenereerd door nodemcu_prepare_target()
 #include "xcos_model_glue.h"
 
@@ -243,14 +254,98 @@ void setup()
                   HIL_CLOCK_DI_BIT, gpio, HIL_CLOCK_PERIOD_S * 1e6);
 }
 
+///////////////////////////////////////////////////////////////////////////////
+// Commando's van de seriële poort (regel voor regel)
+
+static void PrintParam(int i)
+{
+    Serial.printf("#param %s %.6g %.6g %.6g\n", nodemcu_param_name(i),
+                  nodemcu_param_get(i), nodemcu_param_min(i), nodemcu_param_max(i));
+}
+
+static void HandleCommand(char *line)
+{
+    char *cmd = strtok(line, " \t");
+    if (cmd == NULL)
+    {
+        return;
+    }
+    if (strcmp(cmd, "s") == 0)
+    {
+        PrintStats();
+    }
+    else if (strcmp(cmd, "p") == 0)
+    {
+        streamEnabled = !streamEnabled;
+        Serial.printf("> streamen %s\n", streamEnabled ? "aan" : "uit");
+    }
+    else if (strcmp(cmd, "q") == 0)
+    {
+        stopRequested = true;
+    }
+    else if (strcmp(cmd, "list") == 0)
+    {
+        for (int i = 0; i < nodemcu_param_count(); i++)
+        {
+            PrintParam(i);
+        }
+        Serial.println("#end");
+    }
+    else if (strcmp(cmd, "get") == 0 || strcmp(cmd, "set") == 0)
+    {
+        char *name = strtok(NULL, " \t");
+        char *val  = strtok(NULL, " \t");
+        if (name == NULL || (cmd[0] == 's' && val == NULL))
+        {
+            Serial.println("#error gebruik: get <naam> | set <naam> <waarde>");
+            return;
+        }
+        double applied = 0.0;
+        if (cmd[0] == 's')
+        {
+            if (nodemcu_param_set(name, atof(val), &applied) != 0)
+            {
+                Serial.printf("#error onbekende parameter %s\n", name);
+                return;
+            }
+        }
+        for (int i = 0; i < nodemcu_param_count(); i++)
+        {
+            if (strcmp(nodemcu_param_name(i), name) == 0)
+            {
+                PrintParam(i);
+                return;
+            }
+        }
+        Serial.printf("#error onbekende parameter %s\n", name);
+    }
+    else
+    {
+        Serial.printf("#error onbekend commando %s\n", cmd);
+    }
+}
+
 void loop()
 {
-    if (Serial.available())
+    static char cmdBuf[64];
+    static int  cmdLen = 0;
+
+    while (Serial.available())
     {
         char c = Serial.read();
-        if (c == 's') PrintStats();
-        if (c == 'q') stopRequested = true;
-        if (c == 'p') streamEnabled = !streamEnabled;
+        if (c == '\n' || c == '\r')
+        {
+            if (cmdLen > 0)
+            {
+                cmdBuf[cmdLen] = '\0';
+                HandleCommand(cmdBuf);
+                cmdLen = 0;
+            }
+        }
+        else if (cmdLen < (int)sizeof(cmdBuf) - 1)
+        {
+            cmdBuf[cmdLen++] = c;
+        }
     }
-    delay(50);
+    delay(20);
 }

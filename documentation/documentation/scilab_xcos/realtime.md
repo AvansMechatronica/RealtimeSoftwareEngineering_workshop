@@ -49,6 +49,8 @@ Bekijken:
 
 1. Installeer in VS Code de extensie [**Teleplot**](https://marketplace.visualstudio.com/items?itemName=alexnesnes.teleplot) (broncode en beschrijving van het formaat: [github.com/nesnes/teleplot](https://github.com/nesnes/teleplot)).
 2. Sluit de seriële monitor van PlatformIO (de poort kan maar door één programma open zijn).
+
+   Liever in Scilab kijken, met schuifregelaars voor parameters? Zie [Live verbinding met Scilab](live.md).
 3. Open Teleplot, kies de COM-poort en 115200 baud. Elk signaal verschijnt als grafiek.
 
 De streamfrequentie is standaard **100 Hz**. Kies een andere met het vierde argument van `nodemcu_prepare_target(scs_m, map, "HIL", 50)`. Met 115200 baud passen ongeveer 500 waarden per seconde; bij veel signalen moet de frequentie dus omlaag.
@@ -57,7 +59,7 @@ De streamfrequentie is standaard **100 Hz**. Kies een andere met het vierde argu
 
 In deze situaties gaan alle DAC-uitgangen naar 0 V en alle digitale uitgangen laag:
 
-- de toets `q` in de seriële monitor;
+- het commando `q` in de seriële monitor (of `nodemcu_send("q")` in Scilab);
 - 10 overruns achter elkaar;
 - een fout in een modelstap;
 - het einde van een simulatie op de pc (flag 5 van de DAC- en DO-blokken).

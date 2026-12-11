@@ -15,6 +15,7 @@ scilab_xcos/workflow.md
 scilab_xcos/blokken.md
 scilab_xcos/voorbeelden.md
 scilab_xcos/realtime.md
+scilab_xcos/live.md
 scilab_xcos/valkuilen.md
 scilab_xcos/uitbreiden.md
 scilab_xcos/referenties.md
@@ -28,7 +29,7 @@ scilab_xcos/referenties.md
 | 2 | Xcos | Rechtsklik op de superblock → *Code generation*, in een eigen map, bijv. `scilab/codegen/HIL` met naam `HIL` |
 | 3 | Scilab-console | `nodemcu_prepare_target(scs_m, "<map>", "<naam>")` zet de code klaar voor het board (of stap 2 en 3 samen: `nodemcu_codegen(scs_m, "<map>", "<naam>")`) |
 | 4 | PlatformIO | `pio run -t upload` in `scilab/nodemcu_xcos/target/esp32` |
-| 5 | Seriële monitor | Klokgenerator aan; `s` toont de timing, scope-signalen gaan naar Teleplot |
+| 5 | Seriële monitor of Scilab | Klokgenerator aan; `s` toont de timing; scope-signalen naar Teleplot, of [live in Scilab](scilab_xcos/live.md) met `nodemcu_live()` inclusief live instelbare parameters |
 
 :::{important}
 De meeste problemen ontstaan doordat de map en de naam in stap 3 niet precies overeenkomen met stap 2, of doordat code in de toolboxmap zelf wordt gegenereerd. Lees [Tips en valkuilen](scilab_xcos/valkuilen.md) voordat je begint.

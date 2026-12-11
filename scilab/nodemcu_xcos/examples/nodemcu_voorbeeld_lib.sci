@@ -274,6 +274,26 @@ function blk = nmv_gen(shape, A_expr, f_expr, A, f)
     blk.model.dstate = 0;
 endfunction
 
+// live parameter (NODEMCU_PARAM); mode 0 = constante, 1 = versterking y = p*u
+function blk = nmv_param(name, init, pmin, pmax, mode)
+    blk = NODEMCU_PARAM("define");
+    blk.graphics.exprs = [name; string(init); string(pmin); string(pmax); string(mode)];
+    blk.model.ipar = [mode; length(name); ascii(name)'];
+    blk.model.rpar = [init; pmin; pmax];
+    if mode == 1 then
+        blk.graphics.pin = 0;
+        blk.graphics.pein = [];
+        blk.graphics.in_implicit = "E";
+        blk.model.in = -1;
+        blk.model.in2 = -2;
+        blk.model.intyp = 1;
+        blk.model.out = -1;
+        blk.model.out2 = -2;
+        blk.model.evtin = [];
+        blk.model.dep_ut = [%t %f];
+    end
+endfunction
+
 // ---------------------------------------------------------------------------
 // standaardblokken
 

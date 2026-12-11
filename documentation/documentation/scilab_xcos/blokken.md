@@ -84,6 +84,17 @@ Geen hardware: het blok berekent bij elke klokflank een golfvorm. Koppel de uitg
 
 De fase loopt per klokflank op met f·T. Op de pc en op het board is de golfvorm daardoor precies gelijk. De DAC-uitgang is een trap met stapjes van T: voor een mooie sinus wil je minstens zo'n 20 punten per periode, dus f < 1/(20·T) (50 Hz bij T = 1 ms).
 
+### NODEMCU_PARAM: live instelbare parameter
+
+Geen hardware: een parameter met een naam die je op het board tijdens het draaien kunt veranderen, vanuit Scilab (`nodemcu_set`, `nodemcu_live`) of met `set <naam> <waarde>` in de seriële monitor. Zie [Live verbinding met Scilab](live.md).
+
+| Parameter | Betekenis |
+| --- | --- |
+| Naam | 1 tot 15 letters, cijfers of `_`, bijv. `Kp`; hoofdlettergevoelig |
+| Beginwaarde | waarde bij de start, en in de simulatie op de pc |
+| Minimum, Maximum | het board begrenst elke nieuwe waarde hierop |
+| Modus | `0` = constante (`y = p`, met activatie-ingang), `1` = versterking (`y = p·u`, erft de activatie van de ingang) |
+
 ## Standaard Xcos-blokken op de ESP32
 
 De gegenereerde code roept ook de functies van standaard Xcos-blokken aan. Op de pc zitten die in Scilab; voor de ESP32 staan eigen versies in `target/esp32/src/scicos_std_blocks.c`:

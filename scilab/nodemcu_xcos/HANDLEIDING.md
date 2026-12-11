@@ -52,7 +52,7 @@ xcos();
 ```
 
 In de palettenbrowser van Xcos (*Weergave > Palettenbrowser*) staat nu het palet
-**NodeMCU HIL** met zeven blokken.
+**NodeMCU HIL** met acht blokken.
 
 Tip: zet de `exec nodemcu_loader.sce` in je `~/.scilab` (of `SCIHOME/scilab.ini`) zodat
 het palet altijd geladen is.
@@ -284,7 +284,7 @@ pio device monitor
 2. Zet de klokgenerator **aan**. Elke flank voert nu één stap van je model uit.
 3. Commando's in de seriële monitor:
 
-   | Toets | Actie |
+   | Commando (+ Enter) | Actie |
    |-------|-------|
    | `s` | statistieken: aantal interrupts, stappen, overruns en de langste staptijd |
    | `q` | model stoppen; DAC naar 0 V, DO laag |
@@ -296,7 +296,7 @@ pio device monitor
 5. **Scopes op het board:** de superblock-uitgangen worden gestreamd als
    regels `>p1_1:1234:0.5000` (uitgang 1, element 1, tijd in ms, waarde).
    Installeer de VS Code-extensie **Teleplot**, kies de COM-poort en 115200
-   baud; de signalen verschijnen als grafieken. Toets `p` zet het streamen
+   baud; de signalen verschijnen als grafieken. Commando `p` (+ Enter) zet het streamen
    aan/uit. De streamfrequentie is standaard 100 Hz; kies een andere met het
    4e argument van `nodemcu_prepare_target(scs_m, map, "HIL", 50)`.
    Het printen gebeurt in een aparte taak met lage prioriteit; als de seriële

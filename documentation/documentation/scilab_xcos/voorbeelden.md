@@ -17,6 +17,7 @@ In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in d
 | `voorbeeld4_klokcontrole.sce` | Teller op de klok; DO 5 knippert met `f_blink` | tellerstand |
 | `voorbeeld5_scopemeter.sce` | Scope-meter: ADC 0..3 en DI 1..3 bekijken | 4 analoge kanalen, 3 digitale |
 | `voorbeeld6_signaalgenerator.sce` | Signaalgenerator: sinus, blok, driehoek en zaagtand op DAC 0..3 | de vier golfvormen |
+| `voorbeeld7_pid_live.sce` | PID zoals voorbeeld 2, met Kp, Ki en Kd live instelbaar vanuit Scilab | ref en meting, stuurspanning |
 
 ## Voorbeeld 1: I/O-test
 
@@ -77,6 +78,24 @@ Precies dezelfde golfvormen kwamen uit de gegenereerde C-code op de pc (`target/
 De DAC-uitgang verandert alleen bij een klokflank. Bij T = 1 ms en f = 1 Hz bestaat een periode uit 1000 stapjes; bij f = 100 Hz nog maar 10. Kies f ruim onder 1/(20·T) voor een gladde sinus.
 :::
 
+## Voorbeeld 7: PID met live parameters
+
+Dezelfde regellus als voorbeeld 2, maar de PID is opgebouwd uit drie takken met [NODEMCU_PARAM](blokken.md#nodemcu-param-live-instelbare-parameter)-versterkingen, zodat je Kp, Ki en Kd tijdens het draaien kunt veranderen:
+
+$$
+u = K_p\,e + K_i \cdot \underbrace{\frac{T z}{z-1}}_{\text{integrator}} e + K_d \cdot \underbrace{\frac{z-1}{T z}}_{\text{differentiator}} e
+$$
+
+| Parameter | Begin | Bereik |
+| --- | --- | --- |
+| `Kp` | 0.2 | 0 .. 5 |
+| `Ki` | 100 | 0 .. 500 |
+| `Kd` | 0 | 0 .. 0.01 |
+
+In de simulatie gelden de beginwaarden; het gedrag is dan gelijk aan voorbeeld 2. Op het board start je de bridge en `nodemcu_live()` (zie [Live verbinding met Scilab](live.md)) en stem je de regelaar af met de schuifregelaars terwijl je de respons ziet.
+
+Op de pc is gecontroleerd dat de gegenereerde code de parameters live overneemt en begrenst (Kp = 99 wordt 5).
+
 ## Eigen diagrammen via een script
 
 `examples/nodemcu_voorbeeld_lib.sci` bevat de hulpfuncties die de voorbeelden gebruiken. Ze zorgen ook voor een nette opmaak: blokken op vaste posities, haakse verbindingen en een *klokbus* voor de activaties.
@@ -87,7 +106,7 @@ De DAC-uitgang verandert alleen bij een klokflank. Bij T = 1 ms en f = 1 Hz best
 | `nmv_link(d, [blok poort], [blok poort], via)` | haakse datalink; `via` is leeg (automatisch), een x-positie voor de knik, of eigen tussenpunten |
 | `nmv_split(d, [blok poort], x, y, via)` | aftakking op punt (x, y); daarna `[ks 1]` en `[ks 2]` als bron |
 | `nmv_clockbus(d, bron, rijen)` | activaties als bus: per rij een horizontale lijn op hoogte `busY` met verticale aftakkingen naar de blokken |
-| `nmv_adc`, `nmv_dac`, `nmv_di`, `nmv_do`, `nmv_gen`, `nmv_const`, `nmv_gain`, `nmv_sat`, `nmv_dlr`, `nmv_mux`, `nmv_out` | blokken met parameters |
+| `nmv_adc`, `nmv_dac`, `nmv_di`, `nmv_do`, `nmv_gen`, `nmv_param`, `nmv_const`, `nmv_gain`, `nmv_sat`, `nmv_dlr`, `nmv_mux`, `nmv_out` | blokken met parameters |
 | `nmv_superblock(d, naam, uitgangsgroottes)` | de superblock |
 | `nmv_toplevel(sb, scopes, context, tf, titel)` | hoogste niveau met klok, superblock en scopes |
 

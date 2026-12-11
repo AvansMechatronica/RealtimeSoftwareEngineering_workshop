@@ -94,7 +94,7 @@ Het diagram gebruikt een standaard Xcos-blok waarvoor nog geen ESP32-versie best
 
 ### Geen grafieken in Teleplot
 
-De seriële monitor van PlatformIO heeft de poort nog open, of streamen staat uit (toets `p`). Kijk ook of de superblock wel data-uitgangen heeft.
+De seriële monitor van PlatformIO heeft de poort nog open, of streamen staat uit (commando `p`). Kijk ook of de superblock wel data-uitgangen heeft.
 
 ### Motor blijft draaien na stoppen
 

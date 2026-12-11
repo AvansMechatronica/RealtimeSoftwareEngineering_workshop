@@ -44,6 +44,9 @@ Alle links zijn gecontroleerd op 11 december 2026.
 
 | Onderwerp | Link |
 | --- | --- |
+| Seriële poort in Python (bridge) | [pyserial](https://pyserial.readthedocs.io/en/latest/) |
+| Java vanuit Scilab | [jimport (JIMS)](https://help.scilab.org/jimport), [java.net.Socket](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/Socket.html) |
+| Knoppen en schuifregelaars in Scilab | [uicontrol](https://help.scilab.org/uicontrol) |
 | Teleplot (VS Code-extensie) | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=alexnesnes.teleplot), [broncode en dataformaat](https://github.com/nesnes/teleplot) |
 
 ## Achtergrond

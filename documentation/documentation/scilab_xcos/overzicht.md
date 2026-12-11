@@ -32,7 +32,7 @@ Er zijn twee manieren om Xcos met hardware te koppelen:
 | Waar draait de regelaar | Op de ESP32 | In Scilab op de pc |
 | Timing | Bepaald door de hardware-interrupt, jitter in µs | USB-serieel heen en terug, jitter in ms |
 | Geschikt voor 1 kHz-regeling | Ja | Nee |
-| Signalen live bekijken | Via streaming naar Teleplot | Direct in Xcos-scopes |
+| Signalen live bekijken | Via streaming naar Teleplot of [live in Scilab](live.md) | Direct in Xcos-scopes |
 
 Met een hardwareklok als trigger moet de hele lus (meten, rekenen, sturen) binnen één klokperiode op het board klaar zijn. Daarom draait het gegenereerde model op de ESP32. Een seriële variant kan later als extra HAL worden toegevoegd zonder de blokken te veranderen.
 

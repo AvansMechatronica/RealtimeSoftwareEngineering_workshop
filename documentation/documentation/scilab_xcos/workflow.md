@@ -108,13 +108,16 @@ Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *B
    > klok-interrupt op DI bit 0 (GPIO 36), nominaal 1000 us
    ```
 2. Zet de klokgenerator **aan**. Elke flank voert nu één modelstap uit.
-3. Toetsen in de seriële monitor:
+3. Commando's in de seriële monitor (typ het commando en druk op Enter):
 
-   | Toets | Actie |
+   | Commando (+ Enter) | Actie |
    | --- | --- |
    | `s` | statistieken: interrupts, stappen, overruns, langste staptijd, verloren scope-samples |
    | `p` | streamen van scope-signalen aan/uit |
    | `q` | model stoppen: DAC naar 0 V, digitale uitgangen laag |
+   | `list` / `get Kp` / `set Kp 0.5` | live parameters (NODEMCU_PARAM) bekijken en veranderen |
+
+   Elk commando sluit je af met Enter. Live meekijken en parameters met schuifregelaars veranderen kan ook vanuit Scilab: zie [Live verbinding met Scilab](live.md).
 
 Meer over timing, overruns en het bekijken van signalen staat in [Realtime-gedrag en scopes](realtime.md).
 

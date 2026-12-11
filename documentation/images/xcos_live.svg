@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+  </defs>
+  <rect width="900" height="300" fill="#fff"/>
+  <!-- ESP32 -->
+  <rect x="20" y="30" width="230" height="230" rx="10" fill="#fdf2ec" stroke="#d9541e" stroke-width="1.5"/>
+  <text x="34" y="54" font-weight="bold" fill="#d9541e">ESP32</text>
+  <rect x="38" y="68" width="194" height="40" rx="4" fill="#fff" stroke="#b7791f"/><text x="135" y="85" text-anchor="middle">ModelTask (realtime)</text><text x="135" y="100" text-anchor="middle" font-size="11" fill="#555">leest NODEMCU_PARAM-waarden</text>
+  <rect x="38" y="122" width="194" height="34" rx="4" fill="#fff" stroke="#999"/><text x="135" y="144" text-anchor="middle">parametertabel</text>
+  <rect x="38" y="170" width="94" height="40" rx="4" fill="#fff" stroke="#999"/><text x="85" y="187" text-anchor="middle" font-size="12">StreamTask</text><text x="85" y="202" text-anchor="middle" font-size="10" fill="#555">&gt;p1_1:t:v</text>
+  <rect x="138" y="170" width="94" height="40" rx="4" fill="#fff" stroke="#999"/><text x="185" y="187" text-anchor="middle" font-size="12">loop()</text><text x="185" y="202" text-anchor="middle" font-size="10" fill="#555">set/get/list</text>
+  <line x1="185" y1="170" x2="185" y2="158" stroke="#333" marker-end="url(#a)"/>
+  <line x1="135" y1="122" x2="135" y2="110" stroke="#333" marker-end="url(#a)"/>
+  <text x="135" y="245" text-anchor="middle" font-size="11" fill="#555">klok-interrupt bepaalt de timing</text>
+  <!-- USB -->
+  <line x1="250" y1="140" x2="350" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="350" y1="160" x2="250" y2="160" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="300" y="128" text-anchor="middle" font-size="12">USB-serieel</text>
+  <text x="300" y="180" text-anchor="middle" font-size="11" fill="#555">115200 baud</text>
+  <!-- bridge -->
+  <rect x="350" y="95" width="170" height="110" rx="8" fill="#eef4fb" stroke="#1f5fa8" stroke-width="1.5"/>
+  <text x="435" y="122" text-anchor="middle" font-weight="bold" fill="#1f5fa8">nodemcu_bridge.py</text>
+  <text x="435" y="142" text-anchor="middle" font-size="11" fill="#555">Python van PlatformIO</text>
+  <text x="435" y="158" text-anchor="middle" font-size="11" fill="#555">(pyserial)</text>
+  <text x="435" y="180" text-anchor="middle" font-size="11" fill="#555">--demo: zonder board</text>
+  <!-- TCP -->
+  <line x1="520" y1="140" x2="620" y2="140" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="620" y1="160" x2="520" y2="160" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <text x="570" y="128" text-anchor="middle" font-size="12">TCP</text>
+  <text x="570" y="180" text-anchor="middle" font-size="11" fill="#555">127.0.0.1:47270</text>
+  <!-- Scilab -->
+  <rect x="620" y="30" width="260" height="230" rx="10" fill="#f3f8f3" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="634" y="54" font-weight="bold" fill="#2e7d32">Scilab</text>
+  <rect x="638" y="68" width="224" height="104" rx="4" fill="#fff" stroke="#999"/>
+  <text x="650" y="86" font-size="12" font-weight="bold">nodemcu_live()</text>
+  <polyline points="650,150 668,118 686,150 704,118 722,150 740,118 758,150" fill="none" stroke="#1f5fa8" stroke-width="2"/>
+  <line x1="780" y1="110" x2="850" y2="110" stroke="#999" stroke-width="3"/><circle cx="815" cy="110" r="6" fill="#d9541e"/>
+  <text x="780" y="102" font-size="10">Kp</text>
+  <line x1="780" y1="140" x2="850" y2="140" stroke="#999" stroke-width="3"/><circle cx="800" cy="140" r="6" fill="#d9541e"/>
+  <text x="780" y="132" font-size="10">Ki</text>
+  <text x="650" y="196" font-size="12" font-family="Menlo, Consolas, monospace">nodemcu_set("Kp", 0.5)</text>
+  <text x="650" y="216" font-size="12" font-family="Menlo, Consolas, monospace">nodemcu_params()</text>
+  <text x="650" y="242" font-size="11" fill="#555">Java (JIMS) socket, geen seriële poort nodig</text>
+  <!-- legenda -->
+  <text x="20" y="288" font-size="11" fill="#555">naar rechts: scope-signalen en antwoorden (#param ...) · naar links: commando's (set Kp 0.5, list, s, p, q)</text>
+</svg>
