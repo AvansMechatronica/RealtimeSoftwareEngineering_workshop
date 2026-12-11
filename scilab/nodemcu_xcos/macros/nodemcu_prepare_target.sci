@@ -33,21 +33,23 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
     gendir = fullfile(target, "generated");
 
     // ---- 1. klokparameters uit het diagram halen -------------------------
-    clk = [];
+    // (een Block mag niet met [] vergeleken worden, dus we tellen indices)
+    kclk = 0;
     for i = 1:size(scs_m.objs)
         o = scs_m.objs(i);
         if typeof(o) == "Block" then
             if o.gui == "NODEMCU_CLK" then
-                if clk <> [] then
+                if kclk <> 0 then
                     error("nodemcu_prepare_target: meer dan één NODEMCU_CLK in het diagram.");
                 end
-                clk = o;
+                kclk = i;
             end
         end
     end
-    if clk == [] then
+    if kclk == 0 then
         error("nodemcu_prepare_target: geen NODEMCU_CLK gevonden op het hoogste niveau van het diagram.");
     end
+    clk = scs_m.objs(kclk);
     // periode uit de (geëvalueerde) SampleCLK in het klokblok, zodat ook
     // contextvariabelen zoals "T" werken
     period = clk.model.rpar.objs(1).model.rpar(1);
@@ -60,22 +62,29 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
     end
 
     // ---- superblock-uitgangen (scope-signalen) ---------------------------
-    sb = [];
+    ksb = 0;
     for i = 1:size(scs_m.objs)
         o = scs_m.objs(i);
         if typeof(o) == "Block" then
-            if o.model.sim == "super" then
-                if sb <> [] then
-                    error("nodemcu_prepare_target: meer dan één superblock op het hoogste niveau.");
+            if typeof(o.model.sim) == "string" then
+                if o.model.sim == "super" then
+                    if ksb <> 0 then
+                        error("nodemcu_prepare_target: meer dan één superblock op het hoogste niveau.");
+                    end
+                    ksb = i;
                 end
-                sb = o;
             end
         end
     end
-    if sb == [] then
+    if ksb == 0 then
         error("nodemcu_prepare_target: geen superblock gevonden op het hoogste niveau.");
     end
-    outsz = sb.model.out(:)' .* sb.model.out2(:)';
+    sb = scs_m.objs(ksb);
+    outsz = sb.model.out(:)';
+    out2  = sb.model.out2(:)';
+    if size(out2, "*") == size(outsz, "*") then
+        outsz = outsz .* out2;
+    end
     if or(outsz <= 0) then
         error("nodemcu_prepare_target: grootte van de superblock-uitgangen onbekend; simuleer het diagram eerst één keer.");
     end
