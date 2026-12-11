@@ -2,31 +2,16 @@
 
 ## Wat er per klokflank gebeurt
 
-```text
-klokgenerator ─▶ GPIO-interrupt ─▶ ClockIsr()           (IRAM, enkele µs)
-                                     isrCount++
-                                     xSemaphoreGiveFromISR(TickSemaphore)
-                                         │
-                                         ▼
-                                   ModelTask (prio max-2, core 1)
-                                     xSemaphoreTake(TickSemaphore)
-                                     t = k · T
-                                     xcos_model_step(t):
-                                        flag 1: ADC/ENC/DI lezen, regelaar, DAC/DO schrijven
-                                        flag 2: toestanden bijwerken (DLR, Counter, ...)
-                                     elke N-de stap: scope-sample in queue
-                                         │
-                                         ▼
-                                   StreamTask (prio 1, core 0)
-                                     Serial.printf(">p1_1:...")
-```
+![Timing: klokflank, interrupt, modelstap en streaming](../../images/xcos_timing.svg)
+
+De interrupt wordt met `attachInterrupt()` aan de GPIO gekoppeld (zie [GPIO in Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html)); de ISR geeft met [`xSemaphoreGiveFromISR()`](https://www.freertos.org/a00124.html) een binaire semafoor vrij waar `ModelTask` op wacht. Per stap roept `ModelTask` het gegenereerde model aan met flag 1 (meten, rekenen, sturen) en flag 2 (toestanden bijwerken); elke N-de stap gaat een scope-sample via een queue naar `StreamTask`.
 
 - De **modeltijd** is `k × nominale periode`. De echte tijdbasis is de klokgenerator; het model gaat ervan uit dat die precies de nominale periode heeft. Stel de klokgenerator dus nauwkeurig in.
 - Het printen van scope-signalen gebeurt in een aparte taak met lage prioriteit op de andere core. Als de seriële poort het niet bijhoudt, vallen er samples weg, maar de regeling wordt niet vertraagd.
 
 ## Overruns
 
-Komt er een interrupt binnen terwijl de vorige stap nog loopt, dan staat de binaire semafoor al op 1 en gaat die interrupt verloren. Dat telt als **overrun**.
+Duurt een stap langer dan de klokperiode, dan geeft de volgende interrupt de semafoor vrij terwijl de taak nog rekent. De volgende stap begint dan direct na de huidige: **te laat**, maar er gaat niets verloren. Komt er tijdens dezelfde stap nóg een interrupt, dan staat de binaire semafoor al op 1 en gaat die interrupt **verloren**. Dat telt als **overrun** (zie de figuur hierboven).
 
 - Na **10 overruns achter elkaar** stopt het model zelf: DAC naar 0 V, digitale uitgangen laag.
 - Losse overruns zie je met `s` in de seriële monitor.
@@ -62,7 +47,7 @@ De data-uitgangen van de superblock (die in Xcos naar de scopes gaan) worden ove
 
 Bekijken:
 
-1. Installeer in VS Code de extensie **Teleplot**.
+1. Installeer in VS Code de extensie [**Teleplot**](https://marketplace.visualstudio.com/items?itemName=alexnesnes.teleplot) (broncode en beschrijving van het formaat: [github.com/nesnes/teleplot](https://github.com/nesnes/teleplot)).
 2. Sluit de seriële monitor van PlatformIO (de poort kan maar door één programma open zijn).
 3. Open Teleplot, kies de COM-poort en 115200 baud. Elk signaal verschijnt als grafiek.
 

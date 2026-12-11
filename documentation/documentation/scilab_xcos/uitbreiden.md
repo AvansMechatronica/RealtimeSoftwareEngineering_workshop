@@ -17,7 +17,7 @@ Krijg je bij `pio run` *undefined reference to `<functie>`*, dan gebruikt je dia
        ...
    }
    ```
-   Werk per flag: 1 (uitgangen), 2 (toestand), 4 (initialisatie), 5 (einde). Gebruik dezelfde indeling van `rpar`, `ipar` en `z` als Scilab.
+   Werk per flag: 1 (uitgangen), 2 (toestand), 4 (initialisatie), 5 (einde). Gebruik dezelfde indeling van `rpar`, `ipar` en `z` als Scilab. De blokstructuur en de macro's (`GetRealInPortPtrs`, ...) staan in [C_struct](https://help.scilab.org/C_struct); de parameterindeling van een standaardblok vind je op zijn helppagina (bijv. [DLR](https://help.scilab.org/DLR)) onder *Default properties*.
 3. **Vergelijk met Scilab.** Voeg in `target/host_test/compare_std_blocks.c` een test toe die jouw versie (`nm_<naam>`) en de Scilab-versie (`<naam>`) met dezelfde willekeurige invoer aanroept, en draai:
    ```bash
    cd scilab/nodemcu_xcos/target/host_test
@@ -38,7 +38,7 @@ Bijvoorbeeld een blok voor de knoppen of de OLED.
    - `src/c/nodemcu_hal_sim.c` (pc: een zinnig simulatiegedrag);
    - `target/esp32/src/nodemcu_hal_esp32.cpp` (board: via de library uit `workspace/libraries`).
 2. **Computational function.** Maak `src/c/nodemcu_<naam>.c` naar het voorbeeld van `nodemcu_adc.c`: `Initialization` roept `nodemcu_hal_init()` aan, `OutputUpdate` leest of schrijft, `Ending` zet uitgangen in een veilige toestand. Zet het prototype in `nodemcu_blocks.h`.
-3. **Interface function.** Maak `macros/NODEMCU_<NAAM>.sci` naar het voorbeeld van `NODEMCU_ADC.sci`: `model.sim = list("nodemcu_<naam>", 4)`, `model.evtin = 1`, parameters in `ipar`/`rpar`.
+3. **Interface function.** Maak `macros/NODEMCU_<NAAM>.sci` (zie [`scicos_model`](https://help.scilab.org/scicos_model), [`scicos_getvalue`](https://help.scilab.org/scicos_getvalue) en [`standard_define`](https://help.scilab.org/standard_define)) naar het voorbeeld van `NODEMCU_ADC.sci`: `model.sim = list("nodemcu_<naam>", 4)`, `model.evtin = 1`, parameters in `ipar`/`rpar`.
 4. **Bouwen.** Voeg de naam toe aan `names` in `nodemcu_builder.sce` en aan de lijst in `etc/nodemcu_palette.sce`. Herstart Scilab, bouw en laad.
 5. **ESP32.** Niets extra's: `platformio.ini` neemt alle bestanden uit `src/c/` mee (behalve de simulatie-HAL).
 

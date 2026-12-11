@@ -294,8 +294,10 @@ pio device monitor
    Het printen gebeurt in een aparte taak met lage prioriteit; als de seriële
    poort het niet bijhoudt, vallen samples weg (zichtbaar met `s`), maar de
    regeling zelf wordt niet vertraagd.
-6. Als er een interrupt binnenkomt terwijl de vorige stap nog bezig is, telt dat
-   als **overrun**. Na 10 overruns achter elkaar stopt het model zelf en gaan de
+6. Duurt een stap langer dan de klokperiode, dan begint de volgende stap te
+   laat. Komen er tijdens één stap twee of meer interrupts binnen, dan gaat er
+   een verloren (de semafoor staat al op 1): dat telt als **overrun**.
+   Na 10 overruns achter elkaar stopt het model zelf en gaan de
    uitgangen naar de veilige toestand. Verlaag dan de klokfrequentie of maak het
    model lichter.
 

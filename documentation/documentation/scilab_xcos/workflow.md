@@ -2,6 +2,8 @@
 
 Elke stap schrijft naar een eigen plek. Houd dat overzicht vast, dan voorkom je de meeste fouten.
 
+![Werkwijze: vier stappen en de bestanden per stap](../../images/xcos_werkwijze.svg)
+
 | Stap | Gereedschap | Leest | Schrijft |
 | --- | --- | --- | --- |
 | 1. Tekenen en simuleren | Xcos | palet NodeMCU HIL | `mijn_regeling.zcos` |
@@ -30,10 +32,10 @@ De opbouw is altijd hetzelfde:
 ```
 
 1. Zet één **NODEMCU_CLK** op het hoogste niveau. Stel de nominale periode, de ingangsbit van de klokgenerator en de flank in.
-2. Maak één **superblock** (`SUPER_f`). Zet daarin een activatie-ingang (`CLKINV_f`), alle NODEMCU-I/O-blokken en de regelaar.
+2. Maak één **superblock** ([`SUPER_f`](https://help.scilab.org/SUPER_f)). Zet daarin een activatie-ingang (`CLKINV_f`), alle NODEMCU-I/O-blokken en de regelaar.
 3. Verbind de activatie-ingang met de activatie-ingang (bovenkant) van elk blok dat er een heeft: alle NODEMCU-blokken, `DLR`, `Counter`, ... Gebruik `CLKSPLIT_f` om een activatie te splitsen. Blokken zonder activatie-ingang (Gain, Sum, Saturation, Mux) erven de activatie vanzelf.
 4. De superblock krijgt **geen data-ingangen**: alle metingen komen uit NODEMCU-blokken.
-5. Wil je een signaal zien, geef de superblock dan een **data-uitgang** (`OUT_f`) en verbind die buiten de superblock met een `CSCOPE`. Activeer de scope met dezelfde klok.
+5. Wil je een signaal zien, geef de superblock dan een **data-uitgang** (`OUT_f`) en verbind die buiten de superblock met een `CSCOPE`. Activeer de scope ([`CSCOPE`](https://help.scilab.org/CSCOPE)) met dezelfde klok.
 6. Zet parameters (periode `T`, `Kp`, `Ki`, ...) in de **context** van het diagram (*Simulatie → Context instellen*) en gebruik die namen in de blokken.
 
 Simuleer daarna gewoon in Xcos. Er is dan geen hardware; de blokken gebruiken een eenvoudig model:
@@ -82,7 +84,7 @@ nodemcu_prepare_target(scs_m, "/home/<jij>/RealtimeSoftwareEngineering_workshop/
 - Het tweede argument is de map uit stap 2, het derde de naam uit stap 2. Die moeten **exact** overeenkomen met de bestandsnamen (`HIL.c`, `HIL_c.sci`).
 - Optioneel vierde argument: de streamfrequentie van de scope-signalen in Hz (standaard 100).
 
-`nodemcu_prepare_target` doet het volgende:
+[`importXcosDiagram`](https://help.scilab.org/importXcosDiagram) leest het diagram in als de variabele `scs_m` ([`scicos_diagram`](https://help.scilab.org/scicos_diagram)). `nodemcu_prepare_target` doet daarna het volgende:
 
 1. zoekt `NODEMCU_CLK` in het diagram en schrijft `include/nodemcu_target_config.h` (ingangsbit, flank, periode, modelnaam, grootte van de superblock-uitgangen);
 2. leest `HIL_c.sci` en schrijft de parameters en begintoestand naar `generated/hil_model_data.c`;
@@ -97,7 +99,7 @@ pio run -t upload
 pio device monitor
 ```
 
-Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *Build* en *Upload*.
+Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *Build* en *Upload*. Het project gebruikt het platform [pioarduino](https://github.com/pioarduino/platform-espressif32); de instellingen staan in `platformio.ini` (zie de [PlatformIO-documentatie](https://docs.platformio.org/en/latest/projectconf/index.html)).
 
 ## Stap 5: draaien
 

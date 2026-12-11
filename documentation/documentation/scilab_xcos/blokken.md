@@ -24,6 +24,8 @@ De ingangen verdragen **geen 5 V**. Gebruik een blokgolf van 0–3,3 V.
 
 ### NODEMCU_ADC: analoge ingangen (MCP3208)
 
+Datasheet: [MCP3208](https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf). Library: [adc_3208_lib](../libraries/adc_3208_lib.md).
+
 | Parameter | Betekenis |
 | --- | --- |
 | Kanalen | Vector met kanaalnummers, bijv. `[0 1]` geeft een uitgang met 2 waarden. |
@@ -31,6 +33,8 @@ De ingangen verdragen **geen 5 V**. Gebruik een blokgolf van 0–3,3 V.
 Uitgang in **volt**. Kanaal 0..3: −10..+10 V; kanaal 4..7: 0..2,5 V. Elk kanaal is een aparte SPI-transactie (tientallen µs).
 
 ### NODEMCU_ENC: encoder (LS7366R)
+
+Datasheet: [LS7366R](https://lsicsi.com/datasheets/LS7366R.pdf). Library: [qc_7366_lib](../libraries/qc_7366_lib.md).
 
 | Parameter | Betekenis |
 | --- | --- |
@@ -40,11 +44,15 @@ Uitgang in **volt**. Kanaal 0..3: −10..+10 V; kanaal 4..7: 0..2,5 V. Elk kanaa
 
 ### NODEMCU_DI: digitale ingangen
 
+Library: [dio_lib](../libraries/dio_lib.md).
+
 | Parameter | Betekenis |
 | --- | --- |
 | Bits | Vector met DI-bits (0..5). Uitgang `0` of `1` per bit. |
 
 ### NODEMCU_DAC: analoge uitgangen (2× MCP4922)
+
+Datasheet: [MCP4922](https://ww1.microchip.com/downloads/en/DeviceDoc/22250A.pdf). Library: [dac_4922_lib](../libraries/dac_4922_lib.md).
 
 | Parameter | Betekenis |
 | --- | --- |
@@ -67,14 +75,14 @@ De gegenereerde code roept ook de functies van standaard Xcos-blokken aan. Op de
 
 | Xcos-blok | Functie | Opmerking |
 | --- | --- | --- |
-| `CONST_m`, `CONST`, `CONST_f` | `cstblk4_m` | |
-| `BIGSOM_f` | `sum` | `y = Σ rpar(k)·u_k` |
-| `SUMMATION` | `summation` | alleen datatype double |
-| `GAINBLK`, `GAIN_f` | `gainblk` | scalair of matrix; `GAINBLK_f` werkt alleen op scalars |
-| `DLR`, `DLSS` | `dsslti4` | discrete overdrachtsfunctie / toestandsmodel |
-| `SATURATION` | `satur` | zet *zero crossing* op 0 |
-| `MUX`, `DEMUX` | `multiplex` | |
-| `Counter` | `counter` | |
+| [`CONST_m`](https://help.scilab.org/CONST_m), `CONST`, `CONST_f` | `cstblk4_m` | |
+| [`BIGSOM_f`](https://help.scilab.org/BIGSOM_f) | `sum` | `y = Σ rpar(k)·u_k` |
+| [`SUMMATION`](https://help.scilab.org/SUMMATION) | `summation` | alleen datatype double |
+| `GAINBLK`, `GAIN_f` ([gain](https://help.scilab.org/GAINBLK_f)) | `gainblk` | scalair of matrix; `GAINBLK_f` werkt alleen op scalars |
+| [`DLR`](https://help.scilab.org/DLR), `DLSS` | `dsslti4` | discrete overdrachtsfunctie / toestandsmodel |
+| [`SATURATION`](https://help.scilab.org/SATURATION) | `satur` | zet *zero crossing* op 0 |
+| [`MUX`](https://help.scilab.org/MUX), `DEMUX` | `multiplex` | |
+| [`Counter`](https://help.scilab.org/Counter) | `counter` | |
 | `SPLIT_f`, `CLKSPLIT_f`, `CLKINV_f`, `OUT_f` | – | verdwijnen bij de codegeneratie |
 
 Deze functies zijn op de pc vergeleken met de originele Scilab-functies (6000 vergelijkingen op willekeurige invoer, geen verschillen).
@@ -97,4 +105,4 @@ In het `DLR`-blok vul je in:
 - teller: `(Kp+Ki*T+Kd/T)*z^2-(Kp+2*Kd/T)*z+Kd/T`
 - noemer: `z^2-z`
 
-met `T`, `Kp`, `Ki`, `Kd` in de context. Let op: deze vorm heeft geen anti-windup. Zie [Tips en valkuilen](valkuilen.md#regelaars).
+met `T`, `Kp`, `Ki`, `Kd` in de context. Achtergrond: [PID-regelaar](https://nl.wikipedia.org/wiki/PID-regelaar). Let op: deze vorm heeft geen [anti-windup](https://en.wikipedia.org/wiki/Integral_windup). Zie [Tips en valkuilen](valkuilen.md#regelaars).

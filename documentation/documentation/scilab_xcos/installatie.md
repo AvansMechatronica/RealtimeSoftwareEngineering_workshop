@@ -9,7 +9,7 @@
 | PlatformIO | Bouwen en flashen voor de ESP32 | Dezelfde installatie als in [Installatie](../install.md) |
 | Teleplot (VS Code-extensie) | Scope-signalen van het board bekijken | Optioneel |
 
-Scilab installeren op Linux:
+Scilab download je van [scilab.org/download](https://www.scilab.org/download). Installeren op Linux:
 
 ```bash
 # na downloaden van scilab-2027.x.x.bin.x86_64-linux-gnu.tar.xz van scilab.org
@@ -28,8 +28,8 @@ exec("<repo>/scilab/nodemcu_xcos/nodemcu_builder.sce", -1);
 
 Dit doet twee dingen:
 
-- `genlib` maakt de Scilab-bibliotheek `nodemcu_xcoslib` van de interface functions in `macros/`;
-- `ilib_for_link` compileert de C-functies in `src/c/` met de simulatie-HAL tot `src/c/libnodemcu_xcos.so`.
+- [`genlib`](https://help.scilab.org/genlib) maakt de Scilab-bibliotheek `nodemcu_xcoslib` van de interface functions in `macros/`;
+- [`ilib_for_link`](https://help.scilab.org/ilib_for_link) compileert de C-functies in `src/c/` met de simulatie-HAL tot `src/c/libnodemcu_xcos.so`.
 
 ## De bibliotheek laden
 
@@ -40,7 +40,7 @@ exec("<repo>/scilab/nodemcu_xcos/nodemcu_loader.sce", -1);
 xcos();
 ```
 
-In de palettenbrowser van Xcos (*Weergave → Palettenbrowser*) staat nu **NodeMCU HIL** met zes blokken.
+In de palettenbrowser van Xcos (*Weergave → Palettenbrowser*) staat nu **NodeMCU HIL** met zes blokken (aangemaakt met [`xcosPal`](https://help.scilab.org/xcosPal) en [`xcosPalAddBlock`](https://help.scilab.org/xcosPalAddBlock)).
 
 :::{tip}
 Zet de `exec(...nodemcu_loader.sce...)` in je opstartbestand (`SCIHOME/scilab.ini`, zie `SCIHOME` in de console), dan is het palet altijd beschikbaar.

@@ -35,11 +35,19 @@ Controleert de bedrading en de vertraging. Zet een spanning op ADC 0 of 1 (funct
 | `Kp`, `Ki`, `Kd` | 0.2, 100, 0 | PID-parameters |
 | `ref_test` | 2 | testreferentie [V]; zet op 0 als ADC 1 de referentie geeft |
 
-In de simulatie leest ADC 0 de vorige waarde van DAC 0 terug. Het "proces" is dus één tijdstap vertraging, en je ziet de meting naar 2 V lopen. Op het board sluit je het proces (of voor een eerste test een draadje van DAC 0 naar ADC 0) zelf aan.
+In de simulatie leest ADC 0 de vorige waarde van DAC 0 terug. Het "proces" is dus één tijdstap vertraging, en je ziet de meting naar 2 V lopen:
+
+![Simulatie van voorbeeld 2: referentie, meting en stuurspanning](../../images/xcos_voorbeeld2_pid.png)
+
+Precies dit verloop kwam ook uit de gegenereerde C-code op de pc (`target/host_test/run_tests.sh`), dus de code voor het board rekent hetzelfde als de simulatie. Op het board sluit je het proces (of voor een eerste test een draadje van DAC 0 naar ADC 0) zelf aan.
 
 ## Voorbeeld 3: positieregeling met encoder
 
 PD-regelaar `C(z) = [(Kp+Kd/T) z − Kd/T] / z` op de encoderpositie in radialen. DO bit 0 en 1 staan hoog zolang het model draait; bij stoppen gaat de ESCON uit en de DAC naar 0 V.
+
+In de simulatie integreert de encoder de DAC-spanning. De stuurspanning loopt eerst in de begrenzer (10 V), de positie loopt daardoor lineair op tot vlak bij de referentie:
+
+![Simulatie van voorbeeld 3: referentie, positie en stuurspanning](../../images/xcos_voorbeeld3_positie.png)
 
 :::{danger}
 Stem `Kp` en `Kd` op de echte opstelling voorzichtig af: begin laag, houd de noodstop binnen handbereik en controleer `ppr` (pulsen per omwenteling × telmodus). Een verkeerd teken in de terugkoppeling laat de slede tegen de eindstop rijden.
@@ -47,7 +55,10 @@ Stem `Kp` en `Kd` op de echte opstelling voorzichtig af: begin laag, houd de noo
 
 ## Voorbeeld 4: klokcontrole
 
-Een teller loopt van 1 tot 2N op de klok; DO bit 5 is hoog als de teller boven N staat. Met `T = 1 ms` en `f_blink = 1 Hz` (`N = 500`) knippert DO 5 met 1 Hz. Meet de uitgang met een oscilloscoop: wijkt de frequentie af, dan klopt de klokgenerator niet met `T` of worden interrupts gemist (controleer met `s` in de seriële monitor). Dit is een goede eerste test van een nieuwe opstelling.
+Een teller loopt van 1 tot 2N op de klok; DO bit 5 is hoog als de teller boven N staat.
+
+![Simulatie van voorbeeld 4: tellerstand](../../images/xcos_voorbeeld4_klok.png)
+ Met `T = 1 ms` en `f_blink = 1 Hz` (`N = 500`) knippert DO 5 met 1 Hz. Meet de uitgang met een oscilloscoop: wijkt de frequentie af, dan klopt de klokgenerator niet met `T` of worden interrupts gemist (controleer met `s` in de seriële monitor). Dit is een goede eerste test van een nieuwe opstelling.
 
 ## Eigen diagrammen via een script
 

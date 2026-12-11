@@ -105,7 +105,7 @@ Gebruik een `NODEMCU_DO` voor de ESCON-enable (bit 0): die gaat bij stoppen laag
 
 ## Regelaars
 
-- **Anti-windup**: een PID als één `DLR` heeft geen anti-windup. Loopt de stuurspanning in de begrenzer, dan blijft de integrator oplopen. Houd `Ki` bescheiden of bouw de integrator apart op met een `DLR` `1/(z-1)` en een terugkoppeling van het begrensde signaal.
+- **[Anti-windup](https://en.wikipedia.org/wiki/Integral_windup)**: een PID als één `DLR` heeft geen anti-windup. Loopt de stuurspanning in de begrenzer, dan blijft de integrator oplopen. Houd `Ki` bescheiden of bouw de integrator apart op met een `DLR` `1/(z-1)` en een terugkoppeling van het begrensde signaal.
 - **Teken van de terugkoppeling**: controleer in de simulatie en met de motor los of de regelaar de goede kant op stuurt.
 - **Begin voorzichtig**: lage versterkingen, kleine referentiestap, noodstop binnen handbereik.
 

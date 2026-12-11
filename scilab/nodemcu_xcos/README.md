@@ -62,8 +62,9 @@ Drie lagen:
   `ModelTask` (hoge prioriteit, core 1) wacht daarop en roept per interrupt één
   modelstap aan (flag 1 + flag 2 van de gegenereerde superblock-functie).
 - De modeltijd is `k × nominale periode`; de echte tijdbasis is de klokgenerator.
-- Komt een interrupt binnen terwijl de vorige stap nog loopt, dan is dat een
-  overrun (de semafoor stond al op 1). Die worden geteld; na 10 overruns achter
+- Duurt een stap langer dan de periode, dan start de volgende stap te laat.
+  Komt er tijdens één stap nóg een interrupt bij terwijl de semafoor al op 1
+  staat, dan gaat die verloren: een overrun. Die worden geteld; na 10 overruns achter
   elkaar stopt het model en gaat het board naar de veilige toestand.
   Console: `s` = statistieken (incl. maximale staptijd), `q` = stoppen.
 

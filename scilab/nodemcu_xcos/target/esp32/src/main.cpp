@@ -12,8 +12,10 @@
 // workspace/examples/ControlLoop_*, alleen komt de klok nu van buiten en is
 // de regelaar gegenereerd uit Xcos.
 //
-// Een interrupt die binnenkomt terwijl de vorige stap nog loopt, is een
-// overrun: de binaire semafoor staat dan al op 1. Die worden geteld;
+// Een interrupt tijdens een stap zet de semafoor op 1: de volgende stap start
+// dan direct na de huidige (te laat). Komt er tijdens dezelfde stap nog een
+// interrupt, dan staat de semafoor al op 1 en gaat die verloren: een overrun.
+// Overruns worden geteld;
 // na HIL_MAX_OVERRUNS achter elkaar gaat het board naar de veilige toestand.
 //
 // Scopes: de data-uitgangen van de superblock (in Xcos verbonden met de
