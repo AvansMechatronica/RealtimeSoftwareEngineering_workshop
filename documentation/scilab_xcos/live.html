@@ -1,0 +1,315 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live verbinding met Scilab &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Tips en valkuilen" href="valkuilen.html" />
+    <link rel="prev" title="Realtime-gedrag en scopes" href="realtime.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installatie.html">Installatie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="blokken.html">Blokreferentie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Live verbinding met Scilab</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#hoe-het-werkt">Hoe het werkt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#live-parameters-in-je-model-nodemcu-param">Live parameters in je model: NODEMCU_PARAM</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#stap-voor-stap">Stap voor stap</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#testen-zonder-board-demo-modus">Testen zonder board: demo-modus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#functies-in-scilab">Functies in Scilab</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#protocol">Protocol</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#valkuilen">Valkuilen</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="valkuilen.html">Tips en valkuilen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uitbreiden.html">Uitbreiden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="referenties.html">Referenties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../scilab_xcos.html#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+      <li class="breadcrumb-item active">Live verbinding met Scilab</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/scilab_xcos/live.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="live-verbinding-met-scilab">
+<h1>Live verbinding met Scilab<a class="headerlink" href="#live-verbinding-met-scilab" title="Link to this heading"></a></h1>
+<p>Normaal draait het model op de ESP32 helemaal zelfstandig: na het flashen is er geen verbinding met Scilab/Xcos. Met de live verbinding kun je tijdens het draaien:</p>
+<ul class="simple">
+<li><p>de scope-signalen <strong>live in Scilab</strong> bekijken, en</p></li>
+<li><p><strong>parameters veranderen</strong> (bijv. Kp, Ki en Kd van een regelaar) zonder opnieuw te genereren en te flashen.</p></li>
+</ul>
+<p>De regellus blijft volledig op het board draaien, op de klok-interrupt. De pc kijkt en stuurt alleen bij; een trage pc of een haperende verbinding verstoort de timing van de regeling dus niet.</p>
+<p><img alt="Live verbinding: ESP32, bridge en Scilab" src="../../_images/xcos_live.svg" /></p>
+<section id="hoe-het-werkt">
+<h2>Hoe het werkt<a class="headerlink" href="#hoe-het-werkt" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Onderdeel</p></th>
+<th class="head"><p>Taak</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>ESP32</strong></p></td>
+<td><p>Stuurt de scope-signalen als regels <code class="docutils literal notranslate"><span class="pre">&gt;p1_1:tijd_ms:waarde</span></code> (zie <a class="reference internal" href="realtime.html"><span class="std std-doc">Realtime-gedrag en scopes</span></a>) en verwerkt commando’s als <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">Kp</span> <span class="pre">0.5</span></code>. Live parameters staan in een tabel die de modeltaak bij elke stap leest.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>nodemcu_bridge.py</strong></p></td>
+<td><p>Scilab kan zelf geen seriële poort openen. Deze kleine brug opent de COM-poort en zet alles door naar een TCP-poort op je pc (<code class="docutils literal notranslate"><span class="pre">127.0.0.1:47270</span></code>). Hij draait met de Python van PlatformIO, waar <a class="reference external" href="https://pyserial.readthedocs.io/en/latest/">pyserial</a> al in zit.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>Scilab</strong></p></td>
+<td><p>Maakt via Java (<a class="reference external" href="https://help.scilab.org/jimport">JIMS</a>, een <a class="reference external" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/Socket.html"><code class="docutils literal notranslate"><span class="pre">java.net.Socket</span></code></a>) verbinding met de bridge. <code class="docutils literal notranslate"><span class="pre">nodemcu_live()</span></code> toont grafieken en schuifregelaars; <code class="docutils literal notranslate"><span class="pre">nodemcu_set()</span></code> verandert een parameter vanuit de console.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Er is niets extra te installeren: Scilab heeft Java aan boord en PlatformIO heeft Python met pyserial.</p>
+</section>
+<section id="live-parameters-in-je-model-nodemcu-param">
+<span id="live-parameters-in-je-model-nodemcu_param"></span><h2>Live parameters in je model: NODEMCU_PARAM<a class="headerlink" href="#live-parameters-in-je-model-nodemcu-param" title="Link to this heading"></a></h2>
+<p>Een parameter die je live wilt veranderen, zet je in je diagram als blok <strong>NODEMCU_PARAM</strong> (zie <a class="reference internal" href="blokken.html#nodemcu-param-live-instelbare-parameter"><span class="std std-ref">Blokreferentie</span></a>):</p>
+<ul class="simple">
+<li><p><strong>modus 1, versterking</strong>: <code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">p</span> <span class="pre">·</span> <span class="pre">u</span></code>. Gebruik dit voor Kp, Ki en Kd: zet het blok in de tak van de regelaar.</p></li>
+<li><p><strong>modus 0, constante</strong>: <code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">p</span></code>. Gebruik dit voor bijvoorbeeld een setpoint of een offset.</p></li>
+</ul>
+<p>Elke parameter heeft een <strong>naam</strong>, een <strong>beginwaarde</strong> en een <strong>minimum en maximum</strong>. Het board begrenst elke nieuwe waarde op [min, max], wat je ook vanuit Scilab stuurt. Kies die grenzen dus veilig. In de simulatie op de pc geldt gewoon de beginwaarde.</p>
+<div class="admonition note">
+<p class="admonition-title">Notitie</p>
+<p>Een PID in één <code class="docutils literal notranslate"><span class="pre">DLR</span></code>-blok (zoals voorbeeld 2) kun je niet live afstemmen, omdat de coëfficiënten van de overdrachtsfunctie vast in de code staan. Bouw de PID daarom op uit losse takken met NODEMCU_PARAM-versterkingen, zoals in <a class="reference internal" href="voorbeelden.html#voorbeeld-7-pid-met-live-parameters"><span class="std std-ref">voorbeeld 7</span></a>.</p>
+</div>
+</section>
+<section id="stap-voor-stap">
+<h2>Stap voor stap<a class="headerlink" href="#stap-voor-stap" title="Link to this heading"></a></h2>
+<ol class="arabic">
+<li><p><strong>Model op het board.</strong> Genereer en flash je model zoals in <a class="reference internal" href="workflow.html"><span class="std std-doc">Werkwijze</span></a>. Zet de klokgenerator aan.</p></li>
+<li><p><strong>Sluit de seriële monitor en Teleplot.</strong> De COM-poort kan maar door één programma tegelijk geopend zijn.</p></li>
+<li><p><strong>Start de bridge</strong> in een terminal:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/tools
+~/.platformio/penv/bin/python<span class="w"> </span>nodemcu_bridge.py
+</pre></div>
+</div>
+<p>Op Windows:</p>
+<div class="highlight-bat notranslate"><div class="highlight"><pre><span></span><span class="k">cd</span> <span class="nv">%USERPROFILE%</span>\RealtimeSoftwareEngineering_workshop\scilab\nodemcu_xcos\tools
+<span class="nv">%USERPROFILE%</span>\.platformio\penv\Scripts\python.exe nodemcu_bridge.py
+</pre></div>
+</div>
+<p>De bridge zoekt de ESP32 zelf. Vindt hij er geen of meer dan één, geef dan de poort op: <code class="docutils literal notranslate"><span class="pre">--port</span> <span class="pre">/dev/ttyUSB0</span></code> of <code class="docutils literal notranslate"><span class="pre">--port</span> <span class="pre">COM5</span></code>. Laat de terminal open; daar zie je ook de berichten van het board.</p>
+</li>
+<li><p><strong>In Scilab</strong> (met de bibliotheek geladen):</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="n">nodemcu_live</span><span class="p">()</span><span class="w">            </span><span class="c1">// venster met grafieken en schuifregelaars</span>
+</pre></div>
+</div>
+<p>Verschuif een regelaar: het board past de parameter direct aan en je ziet het effect in de grafieken. Sluit het venster om te stoppen.</p>
+</li>
+<li><p><strong>Of vanuit de console</strong>:</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="n">nodemcu_params</span><span class="p">()</span><span class="w">          </span><span class="c1">// lijst met parameters, waarde en bereik</span>
+<span class="n">nodemcu_set</span><span class="p">(</span><span class="s">&quot;Kp&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">0.5</span><span class="p">)</span><span class="w">    </span><span class="c1">// geeft de toegepaste (begrensde) waarde terug</span>
+<span class="n">v</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="n">nodemcu_get</span><span class="p">(</span><span class="s">&quot;Ki&quot;</span><span class="p">)</span>
+<span class="n">nodemcu_send</span><span class="p">(</span><span class="s">&quot;s&quot;</span><span class="p">)</span><span class="w">         </span><span class="c1">// statistieken (antwoord verschijnt in de bridge-terminal)</span>
+<span class="n">nodemcu_disconnect</span><span class="p">()</span>
+</pre></div>
+</div>
+</li>
+</ol>
+<p><img alt="Live grafieken in Scilab (demo-modus)" src="../../_images/xcos_live_grafieken.png" /></p>
+</section>
+<section id="testen-zonder-board-demo-modus">
+<h2>Testen zonder board: demo-modus<a class="headerlink" href="#testen-zonder-board-demo-modus" title="Link to this heading"></a></h2>
+<p>Met <code class="docutils literal notranslate"><span class="pre">--demo</span></code> doet de bridge zich voor als een board met drie testsignalen en twee parameters, <code class="docutils literal notranslate"><span class="pre">A</span></code> (amplitude) en <code class="docutils literal notranslate"><span class="pre">f</span></code> (frequentie):</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>~/.platformio/penv/bin/python<span class="w"> </span>nodemcu_bridge.py<span class="w"> </span>--demo
+</pre></div>
+</div>
+<p>In Scilab werkt dan alles precies zoals met een echt board: <code class="docutils literal notranslate"><span class="pre">nodemcu_live()</span></code> toont een sinus, blokgolf en driehoek, en met de schuifregelaars voor <code class="docutils literal notranslate"><span class="pre">A</span></code> en <code class="docutils literal notranslate"><span class="pre">f</span></code> verander je ze. Handig om de opstelling op de pc te testen of om te oefenen.</p>
+</section>
+<section id="functies-in-scilab">
+<h2>Functies in Scilab<a class="headerlink" href="#functies-in-scilab" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Functie</p></th>
+<th class="head"><p>Wat</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nodemcu_connect(poort)</span></code></p></td>
+<td><p>verbinding met de bridge (standaard 47270); gebeurt vanzelf bij de andere functies</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nodemcu_disconnect()</span></code></p></td>
+<td><p>verbinding sluiten</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nodemcu_live(venster,</span> <span class="pre">duur)</span></code></p></td>
+<td><p>live venster; <code class="docutils literal notranslate"><span class="pre">venster</span></code> = getoonde tijd in s (standaard 5), <code class="docutils literal notranslate"><span class="pre">duur</span></code> = stop na zoveel s (0 = tot je het venster sluit)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nodemcu_params()</span></code></p></td>
+<td><p>lijst van parameters; <code class="docutils literal notranslate"><span class="pre">[namen,</span> <span class="pre">w]</span> <span class="pre">=</span> <span class="pre">nodemcu_params()</span></code> met <code class="docutils literal notranslate"><span class="pre">w</span> <span class="pre">=</span> <span class="pre">[waarde</span> <span class="pre">min</span> <span class="pre">max]</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nodemcu_set(naam,</span> <span class="pre">waarde)</span></code></p></td>
+<td><p>parameter zetten, geeft de toegepaste waarde</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">nodemcu_get(naam)</span></code></p></td>
+<td><p>parameter lezen</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nodemcu_send(tekst)</span></code></p></td>
+<td><p>willekeurig commando naar het board, bijv. <code class="docutils literal notranslate"><span class="pre">&quot;s&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;p&quot;</span></code> of <code class="docutils literal notranslate"><span class="pre">&quot;q&quot;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="protocol">
+<h2>Protocol<a class="headerlink" href="#protocol" title="Link to this heading"></a></h2>
+<p>Voor wie het wil uitbreiden of met een ander programma wil koppelen.</p>
+<p><strong>Commando’s naar het board</strong> (één per regel; ook in de seriële monitor te typen, afsluiten met Enter):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Commando</p></th>
+<th class="head"><p>Antwoord</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">list</span></code></p></td>
+<td><p>per parameter <code class="docutils literal notranslate"><span class="pre">#param</span> <span class="pre">&lt;naam&gt;</span> <span class="pre">&lt;waarde&gt;</span> <span class="pre">&lt;min&gt;</span> <span class="pre">&lt;max&gt;</span></code>, daarna <code class="docutils literal notranslate"><span class="pre">#end</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">get</span> <span class="pre">&lt;naam&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">#param</span> <span class="pre">...</span></code> of <code class="docutils literal notranslate"><span class="pre">#error</span> <span class="pre">onbekende</span> <span class="pre">parameter</span> <span class="pre">&lt;naam&gt;</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;naam&gt;</span> <span class="pre">&lt;waarde&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">#param</span> <span class="pre">...</span></code> met de toegepaste (begrensde) waarde, of <code class="docutils literal notranslate"><span class="pre">#error</span> <span class="pre">...</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">s</span></code>, <code class="docutils literal notranslate"><span class="pre">p</span></code>, <code class="docutils literal notranslate"><span class="pre">q</span></code></p></td>
+<td><p>statistieken, streamen aan/uit, stoppen</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Van de bridge naar Scilab</strong> worden de scope-regels per tijdstip samengevoegd:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>H p1_1 p1_2 p2_1              namen van de signalen (bij verandering en elke seconde)
+D 1.234 0.50 0.20 -1.00       tijd [s] en de waarden in dezelfde volgorde
+</pre></div>
+</div>
+<p>Andere regels van het board (<code class="docutils literal notranslate"><span class="pre">#param</span></code>, <code class="docutils literal notranslate"><span class="pre">#end</span></code>, <code class="docutils literal notranslate"><span class="pre">#error</span></code>, <code class="docutils literal notranslate"><span class="pre">&gt;</span> <span class="pre">...</span></code>) gaan ongewijzigd door.</p>
+</section>
+<section id="valkuilen">
+<h2>Valkuilen<a class="headerlink" href="#valkuilen" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>“geen verbinding op poort 47270”</strong>: de bridge draait niet, of op een andere poort (<code class="docutils literal notranslate"><span class="pre">--tcp</span></code>).</p></li>
+<li><p><strong>De bridge kan de COM-poort niet openen</strong>: de seriële monitor van PlatformIO of Teleplot heeft hem nog open. Sluit die eerst. Tijdens het flashen moet de bridge ook gestopt zijn.</p></li>
+<li><p><strong>Geen grafieken in <code class="docutils literal notranslate"><span class="pre">nodemcu_live()</span></code></strong>: streamt het board (commando <code class="docutils literal notranslate"><span class="pre">p</span></code> zet het uit en aan)? Heeft de superblock data-uitgangen?</p></li>
+<li><p><strong>De parameter verandert niet</strong>: de naam in <code class="docutils literal notranslate"><span class="pre">nodemcu_set</span></code> moet exact gelijk zijn aan de naam in het NODEMCU_PARAM-blok (hoofdlettergevoelig). Kijk met <code class="docutils literal notranslate"><span class="pre">nodemcu_params()</span></code> welke namen er zijn.</p></li>
+<li><p><strong>Waarde wordt begrensd</strong>: het board houdt zich aan [min, max] uit het blok. Wil je een groter bereik, pas het blok aan en genereer en flash opnieuw.</p></li>
+<li><p><strong>Veiligheid</strong>: met een motor aan de DAC kan een te grote Kp de opstelling laten slingeren. Kies de grenzen in het blok veilig en houd de noodstop binnen handbereik.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="realtime.html" class="btn btn-neutral float-left" title="Realtime-gedrag en scopes" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="valkuilen.html" class="btn btn-neutral float-right" title="Tips en valkuilen" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

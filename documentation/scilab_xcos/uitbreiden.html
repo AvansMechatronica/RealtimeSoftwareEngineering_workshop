@@ -1,0 +1,215 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uitbreiden &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Referenties" href="referenties.html" />
+    <link rel="prev" title="Tips en valkuilen" href="valkuilen.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installatie.html">Installatie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="blokken.html">Blokreferentie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="live.html">Live verbinding met Scilab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="valkuilen.html">Tips en valkuilen</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Uitbreiden</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#een-standaard-xcos-blok-toevoegen-voor-de-esp32">Een standaard Xcos-blok toevoegen voor de ESP32</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#een-nieuw-nodemcu-blok-toevoegen">Een nieuw NodeMCU-blok toevoegen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hoe-de-koppeling-met-de-gegenereerde-code-werkt">Hoe de koppeling met de gegenereerde code werkt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="referenties.html">Referenties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../scilab_xcos.html#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+      <li class="breadcrumb-item active">Uitbreiden</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/scilab_xcos/uitbreiden.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="uitbreiden">
+<h1>Uitbreiden<a class="headerlink" href="#uitbreiden" title="Link to this heading"></a></h1>
+<section id="een-standaard-xcos-blok-toevoegen-voor-de-esp32">
+<h2>Een standaard Xcos-blok toevoegen voor de ESP32<a class="headerlink" href="#een-standaard-xcos-blok-toevoegen-voor-de-esp32" title="Link to this heading"></a></h2>
+<p>Krijg je bij <code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span></code> <em>undefined reference to <code class="docutils literal notranslate"><span class="pre">&lt;functie&gt;</span></code></em>, dan gebruikt je diagram een standaard Xcos-blok zonder ESP32-versie.</p>
+<ol class="arabic">
+<li><p><strong>Zoek uit welke functie het is.</strong> In het gegenereerde <code class="docutils literal notranslate"><span class="pre">&lt;naam&gt;.c</span></code> staat bovenaan per blok een prototype met het type, bijv.:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="cm">/* prototype of &#39;dollar4&#39; (type 4) */</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">dollar4</span><span class="p">(</span><span class="n">scicos_block</span><span class="w"> </span><span class="o">*</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Kijk verderop hoe het blok wordt opgezet: welke <code class="docutils literal notranslate"><span class="pre">rpar</span></code>, <code class="docutils literal notranslate"><span class="pre">ipar</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code> of <code class="docutils literal notranslate"><span class="pre">oparptr</span></code> het krijgt.</p>
+</li>
+<li><p><strong>Schrijf de functie</strong> in <code class="docutils literal notranslate"><span class="pre">target/esp32/src/scicos_std_blocks.c</span></code>, met de macro <code class="docutils literal notranslate"><span class="pre">NM_STD(naam)</span></code> om de naam:</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="kt">void</span><span class="w"> </span><span class="nf">NM_STD</span><span class="p">(</span><span class="n">dollar4</span><span class="p">)(</span><span class="n">scicos_block</span><span class="w"> </span><span class="o">*</span><span class="n">block</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">flag</span><span class="p">)</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="p">...</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>Werk per flag: 1 (uitgangen), 2 (toestand), 4 (initialisatie), 5 (einde). Gebruik dezelfde indeling van <code class="docutils literal notranslate"><span class="pre">rpar</span></code>, <code class="docutils literal notranslate"><span class="pre">ipar</span></code> en <code class="docutils literal notranslate"><span class="pre">z</span></code> als Scilab. De blokstructuur en de macro’s (<code class="docutils literal notranslate"><span class="pre">GetRealInPortPtrs</span></code>, …) staan in <a class="reference external" href="https://help.scilab.org/C_struct">C_struct</a>; de parameterindeling van een standaardblok vind je op zijn helppagina (bijv. <a class="reference external" href="https://help.scilab.org/DLR">DLR</a>) onder <em>Default properties</em>.</p>
+</li>
+<li><p><strong>Vergelijk met Scilab.</strong> Voeg in <code class="docutils literal notranslate"><span class="pre">target/host_test/compare_std_blocks.c</span></code> een test toe die jouw versie (<code class="docutils literal notranslate"><span class="pre">nm_&lt;naam&gt;</span></code>) en de Scilab-versie (<code class="docutils literal notranslate"><span class="pre">&lt;naam&gt;</span></code>) met dezelfde willekeurige invoer aanroept, en draai:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>scilab/nodemcu_xcos/target/host_test
+<span class="nv">SCILAB</span><span class="o">=</span>~/scilab<span class="w"> </span>./run_tests.sh
+</pre></div>
+</div>
+<p>De test linkt tegen <code class="docutils literal notranslate"><span class="pre">libsciscicos_blocks-cli.so</span></code> van je Scilab-installatie. De uitkomst moet <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">verschillen</span></code> zijn.</p>
+</li>
+<li><p>Zet het blok in de tabel in <a class="reference internal" href="blokken.html#standaard-xcos-blokken-op-de-esp32"><span class="std std-ref">Blokreferentie</span></a> en in de kop van <code class="docutils literal notranslate"><span class="pre">scicos_std_blocks.c</span></code>.</p></li>
+</ol>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Kandidaten die vaak nodig zijn: <code class="docutils literal notranslate"><span class="pre">DOLLAR</span></code>/<code class="docutils literal notranslate"><span class="pre">DOLLAR_m</span></code> (eenheidsvertraging <code class="docutils literal notranslate"><span class="pre">1/z</span></code>), <code class="docutils literal notranslate"><span class="pre">RELATIONALOP</span></code>, <code class="docutils literal notranslate"><span class="pre">LOGICAL_OP</span></code>, <code class="docutils literal notranslate"><span class="pre">SWITCH2_m</span></code>, <code class="docutils literal notranslate"><span class="pre">ABS_VALUE</span></code>, <code class="docutils literal notranslate"><span class="pre">PRODUCT</span></code>.</p>
+</div>
+</section>
+<section id="een-nieuw-nodemcu-blok-toevoegen">
+<h2>Een nieuw NodeMCU-blok toevoegen<a class="headerlink" href="#een-nieuw-nodemcu-blok-toevoegen" title="Link to this heading"></a></h2>
+<p>Bijvoorbeeld een blok voor de knoppen of de OLED.</p>
+<ol class="arabic simple">
+<li><p><strong>HAL uitbreiden.</strong> Voeg een functie toe aan <code class="docutils literal notranslate"><span class="pre">src/c/nodemcu_hal.h</span></code> en implementeer die in:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">src/c/nodemcu_hal_sim.c</span></code> (pc: een zinnig simulatiegedrag);</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">target/esp32/src/nodemcu_hal_esp32.cpp</span></code> (board: via de library uit <code class="docutils literal notranslate"><span class="pre">workspace/libraries</span></code>).</p></li>
+</ul>
+</li>
+<li><p><strong>Computational function.</strong> Maak <code class="docutils literal notranslate"><span class="pre">src/c/nodemcu_&lt;naam&gt;.c</span></code> naar het voorbeeld van <code class="docutils literal notranslate"><span class="pre">nodemcu_adc.c</span></code>: <code class="docutils literal notranslate"><span class="pre">Initialization</span></code> roept <code class="docutils literal notranslate"><span class="pre">nodemcu_hal_init()</span></code> aan, <code class="docutils literal notranslate"><span class="pre">OutputUpdate</span></code> leest of schrijft, <code class="docutils literal notranslate"><span class="pre">Ending</span></code> zet uitgangen in een veilige toestand. Zet het prototype in <code class="docutils literal notranslate"><span class="pre">nodemcu_blocks.h</span></code>.</p></li>
+<li><p><strong>Interface function.</strong> Maak <code class="docutils literal notranslate"><span class="pre">macros/NODEMCU_&lt;NAAM&gt;.sci</span></code> (zie <a class="reference external" href="https://help.scilab.org/scicos_model"><code class="docutils literal notranslate"><span class="pre">scicos_model</span></code></a>, <a class="reference external" href="https://help.scilab.org/scicos_getvalue"><code class="docutils literal notranslate"><span class="pre">scicos_getvalue</span></code></a> en <a class="reference external" href="https://help.scilab.org/standard_define"><code class="docutils literal notranslate"><span class="pre">standard_define</span></code></a>) naar het voorbeeld van <code class="docutils literal notranslate"><span class="pre">NODEMCU_ADC.sci</span></code>: <code class="docutils literal notranslate"><span class="pre">model.sim</span> <span class="pre">=</span> <span class="pre">list(&quot;nodemcu_&lt;naam&gt;&quot;,</span> <span class="pre">4)</span></code>, <code class="docutils literal notranslate"><span class="pre">model.evtin</span> <span class="pre">=</span> <span class="pre">1</span></code>, parameters in <code class="docutils literal notranslate"><span class="pre">ipar</span></code>/<code class="docutils literal notranslate"><span class="pre">rpar</span></code>.</p></li>
+<li><p><strong>Bouwen.</strong> Voeg de naam toe aan <code class="docutils literal notranslate"><span class="pre">names</span></code> in <code class="docutils literal notranslate"><span class="pre">nodemcu_builder.sce</span></code> en aan de lijst in <code class="docutils literal notranslate"><span class="pre">etc/nodemcu_palette.sce</span></code>. Herstart Scilab, bouw en laad.</p></li>
+<li><p><strong>ESP32.</strong> Niets extra’s: <code class="docutils literal notranslate"><span class="pre">platformio.ini</span></code> neemt alle bestanden uit <code class="docutils literal notranslate"><span class="pre">src/c/</span></code> mee (behalve de simulatie-HAL).</p></li>
+</ol>
+<div class="admonition important">
+<p class="admonition-title">Belangrijk</p>
+<p>Een NodeMCU-blok wordt in de modeltaak aangeroepen, dus binnen het timingbudget. Doe in <code class="docutils literal notranslate"><span class="pre">OutputUpdate</span></code> geen <code class="docutils literal notranslate"><span class="pre">Serial.print</span></code>, <code class="docutils literal notranslate"><span class="pre">delay</span></code> of andere blokkerende acties. Langzame randapparatuur (OLED) hoort in een eigen taak; het blok zet dan alleen een waarde klaar.</p>
+</div>
+</section>
+<section id="hoe-de-koppeling-met-de-gegenereerde-code-werkt">
+<h2>Hoe de koppeling met de gegenereerde code werkt<a class="headerlink" href="#hoe-de-koppeling-met-de-gegenereerde-code-werkt" title="Link to this heading"></a></h2>
+<p>Voor wie aan <code class="docutils literal notranslate"><span class="pre">xcos_model_glue.c</span></code> wil werken:</p>
+<ul class="simple">
+<li><p>De codegeneratie maakt één type-4 functie <code class="docutils literal notranslate"><span class="pre">int</span> <span class="pre">&lt;naam&gt;(scicos_block</span> <span class="pre">*block,</span> <span class="pre">int</span> <span class="pre">flag)</span></code>. Die functie haalt <strong>alles</strong> uit zijn eigen <code class="docutils literal notranslate"><span class="pre">scicos_block</span></code>: <code class="docutils literal notranslate"><span class="pre">rpar</span></code>, <code class="docutils literal notranslate"><span class="pre">ipar</span></code>, de object-parameters (<code class="docutils literal notranslate"><span class="pre">oparptr</span></code>), de discrete toestand plus werkruimte (<code class="docutils literal notranslate"><span class="pre">z</span></code>), de buffers van alle interne links (<code class="docutils literal notranslate"><span class="pre">ozptr</span></code>) en de uitgangen (<code class="docutils literal notranslate"><span class="pre">outptr</span></code>).</p></li>
+<li><p>De waarden daarvoor staan in <code class="docutils literal notranslate"><span class="pre">&lt;naam&gt;_c.sci</span></code>. <code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code> voert dat script uit, leest <code class="docutils literal notranslate"><span class="pre">model.rpar</span></code>, <code class="docutils literal notranslate"><span class="pre">model.ipar</span></code>, <code class="docutils literal notranslate"><span class="pre">model.dstate</span></code>, <code class="docutils literal notranslate"><span class="pre">model.odstate</span></code>, <code class="docutils literal notranslate"><span class="pre">model.opar</span></code> en de uitgangsgroottes, en schrijft ze als C-arrays naar <code class="docutils literal notranslate"><span class="pre">generated/hil_model_data.c</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">xcos_model_glue.c</span></code> vult daarmee een <code class="docutils literal notranslate"><span class="pre">scicos_block</span></code> en roept de functie aan met flag 4 (init), per klokflank flag 1 en 2, en flag 5 bij het stoppen.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scicos_rt_shim.c</span></code> levert de paar runtimefuncties die de gegenereerde code nodig heeft (<code class="docutils literal notranslate"><span class="pre">get_scicos_time</span></code>, <code class="docutils literal notranslate"><span class="pre">scicos_malloc</span></code>, …).</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">target/host_test/model_harness.c</span></code> doet hetzelfde op de pc, zodat je de koppeling zonder board kunt testen.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="valkuilen.html" class="btn btn-neutral float-left" title="Tips en valkuilen" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="referenties.html" class="btn btn-neutral float-right" title="Referenties" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

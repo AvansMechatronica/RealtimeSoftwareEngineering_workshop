@@ -1,0 +1,365 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Systeemtests &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Zoeken" href="../search.html" />
+    <link rel="next" title="001 Eindschakelaars en DAC (LimitSwitch_DAC)" href="systeemtests/limitswitch_dac.html" />
+    <link rel="prev" title="Positieregeling slede (ControlLoop_LastRegeling_AdjustableBW)" href="regelingen/controlloop_lastregeling_adjustablebw.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regelingen.html">Regelingen</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Systeemtests</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#overzicht">Overzicht</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#gemeenschappelijke-opbouw">Gemeenschappelijke opbouw</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#een-test-kiezen">Een test kiezen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#verschillen-met-het-oude-platform">Verschillen met het oude platform</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#digitale-i-o-van-de-opstelling">Digitale I/O van de opstelling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#escon-power-on">ESCON power-on</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#veiligheid">Veiligheid</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#projecten">Projecten</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/limitswitch_dac.html">001 Eindschakelaars en DAC (LimitSwitch_DAC)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/encoders.html">002 Encoders (Encoders)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/pingpong.html">010 Heen en weer (PingPong)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/pingpongencoders.html">011 Heen en weer met encoders (PingPongEncoders)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/controlloop.html">020 Positieregeling motorzijde (ControlLoop)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/controlloop_adjustablebw.html">021 Positieregeling met instelbare bandbreedte (ControlLoop_AdjustableBW)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/controlloop_lastregeling.html">025 Positieregeling lastzijde (ControlLoop_LastRegeling)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/controlloop_lastregeling_adjustablebw.html">028 Lastregeling met instelbare bandbreedte (ControlLoop_LastRegeling_AdjustableBW)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="systeemtests/controlloopadjustable.html">030 Instelbare regeling, vroege versie (ControlLoopAdjustable)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Systeemtests</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/documentation/systeemtests.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="systeemtests">
+<h1>Systeemtests<a class="headerlink" href="#systeemtests" title="Link to this heading"></a></h1>
+<p>De map <code class="docutils literal notranslate"><span class="pre">workspace/system_tests</span></code> bevat negen testprojecten voor de opstelling met de slede: de digitale I/O, de DAC, de encoders, de motor met eindschakelaars, en tot slot de positieregeling. De tests lopen op in complexiteit. Werk ze bij een nieuwe of gerepareerde opstelling van boven naar beneden af: als een eenvoudige test faalt, heeft een regeltest geen zin.</p>
+<p>De tests zijn overgezet van het oude platform (Arduino DUE, Atmel Studio, C) naar de ESP32 met PlatformIO en C++. De opbouw van elk project is gelijk aan die van het voorbeeld <a class="reference internal" href="regelingen/controlloop_lastregeling_adjustablebw.html"><span class="std std-doc">ControlLoop_LastRegeling_AdjustableBW</span></a>.</p>
+<section id="overzicht">
+<h2>Overzicht<a class="headerlink" href="#overzicht" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Nr</p></th>
+<th class="head"><p>Map</p></th>
+<th class="head"><p>Wat wordt getest</p></th>
+<th class="head"><p>Motor draait</p></th>
+<th class="head"><p>Taken</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>001</p></td>
+<td><p><a class="reference internal" href="systeemtests/limitswitch_dac.html"><span class="std std-doc">LimitSwitch_DAC</span></a></p></td>
+<td><p>Statusingangen (eindschakelaars, overload) en de DAC-uitgangen</p></td>
+<td><p>Nee, ESCON wordt niet aangezet</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>002</p></td>
+<td><p><a class="reference internal" href="systeemtests/encoders.html"><span class="std std-doc">Encoders</span></a></p></td>
+<td><p>Quadratuurtellers LS7366, met en zonder indexpuls</p></td>
+<td><p>Nee, met de hand bewegen</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-even"><td><p>010</p></td>
+<td><p><a class="reference internal" href="systeemtests/pingpong.html"><span class="std std-doc">PingPong</span></a></p></td>
+<td><p>Heen en weer rijden tussen de eindschakelaars</p></td>
+<td><p>Ja, ±4 V</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-odd"><td><p>011</p></td>
+<td><p><a class="reference internal" href="systeemtests/pingpongencoders.html"><span class="std std-doc">PingPongEncoders</span></a></p></td>
+<td><p>Als 010, met homing en encoderstanden per slag</p></td>
+<td><p>Ja, −2,5 V / +3 V</p></td>
+<td><p>1</p></td>
+</tr>
+<tr class="row-even"><td><p>020</p></td>
+<td><p><a class="reference internal" href="systeemtests/controlloop.html"><span class="std std-doc">ControlLoop</span></a></p></td>
+<td><p>Positieregeling motorzijde, vaste bandbreedte</p></td>
+<td><p>Ja, geregeld</p></td>
+<td><p>1 + ISR</p></td>
+</tr>
+<tr class="row-odd"><td><p>021</p></td>
+<td><p><a class="reference internal" href="systeemtests/controlloop_adjustablebw.html"><span class="std std-doc">ControlLoop_AdjustableBW</span></a></p></td>
+<td><p>Als 020, bandbreedte instelbaar met potmeter, start/stop met SW1</p></td>
+<td><p>Ja, geregeld</p></td>
+<td><p>3 + ISR</p></td>
+</tr>
+<tr class="row-even"><td><p>025</p></td>
+<td><p><a class="reference internal" href="systeemtests/controlloop_lastregeling.html"><span class="std std-doc">ControlLoop_LastRegeling</span></a></p></td>
+<td><p>Positieregeling lastzijde met lineaire encoder, vaste bandbreedte</p></td>
+<td><p>Ja, geregeld</p></td>
+<td><p>1 + ISR</p></td>
+</tr>
+<tr class="row-odd"><td><p>028</p></td>
+<td><p><a class="reference internal" href="systeemtests/controlloop_lastregeling_adjustablebw.html"><span class="std std-doc">ControlLoop_LastRegeling_AdjustableBW</span></a></p></td>
+<td><p>Als 025, bandbreedte instelbaar, start/stop met SW1</p></td>
+<td><p>Ja, geregeld</p></td>
+<td><p>3 + ISR</p></td>
+</tr>
+<tr class="row-even"><td><p>030</p></td>
+<td><p><a class="reference internal" href="systeemtests/controlloopadjustable.html"><span class="std std-doc">ControlLoopAdjustable</span></a></p></td>
+<td><p>Vroege versie met twee taken en een parameterqueue</p></td>
+<td><p>Ja, <strong>zie waarschuwing</strong></p></td>
+<td><p>2 + ISR</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="gemeenschappelijke-opbouw">
+<h2>Gemeenschappelijke opbouw<a class="headerlink" href="#gemeenschappelijke-opbouw" title="Link to this heading"></a></h2>
+<p>Elk project heeft dezelfde indeling als de voorbeelden in <code class="docutils literal notranslate"><span class="pre">workspace/examples</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Bestand</p></th>
+<th class="head"><p>Inhoud</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">platformio.ini</span></code></p></td>
+<td><p>Board <code class="docutils literal notranslate"><span class="pre">esp32doit-devkit-v1</span></code>, eigen libraries via <code class="docutils literal notranslate"><span class="pre">lib_extra_dirs</span> <span class="pre">=</span> <span class="pre">../../libraries</span></code>, OLED-library als <code class="docutils literal notranslate"><span class="pre">lib_deps</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/main.cpp</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">setup()</span></code>: seriële poort, <code class="docutils literal notranslate"><span class="pre">ts_printf</span></code>-taak, OLED, heartbeat, <code class="docutils literal notranslate"><span class="pre">StartApplicationTasks()</span></code>, command console</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">src/hardware_config.{h,cpp}</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ConfigureHardware()</span></code>: één <code class="docutils literal notranslate"><span class="pre">HardwareConfig</span></code> met <code class="docutils literal notranslate"><span class="pre">dio</span></code>, <code class="docutils literal notranslate"><span class="pre">spi_bus</span></code>, <code class="docutils literal notranslate"><span class="pre">qc</span></code>, <code class="docutils literal notranslate"><span class="pre">dac</span></code>, <code class="docutils literal notranslate"><span class="pre">adc</span></code> en <code class="docutils literal notranslate"><span class="pre">buttons</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">src/application_tasks.{h,cpp}</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">StartApplicationTasks()</span></code>: maakt de RTOS-objecten en de taken aan; bij de eenvoudige tests staat de test zelf hier ook in</p></td>
+</tr>
+<tr class="row-even"><td><p>overige <code class="docutils literal notranslate"><span class="pre">src/*.cpp</span></code></p></td>
+<td><p>Bij de regeltests: <code class="docutils literal notranslate"><span class="pre">control_task</span></code>, <code class="docutils literal notranslate"><span class="pre">motor_control</span></code>, <code class="docutils literal notranslate"><span class="pre">position_controller</span></code>, enzovoort</p></td>
+</tr>
+</tbody>
+</table>
+<p>Alle eigen taken worden met <code class="docutils literal notranslate"><span class="pre">xTaskCreate</span></code> gestart op prioriteit 0, zonder core-pinning en met een stack van 4 × <code class="docutils literal notranslate"><span class="pre">configMINIMAL_STACK_SIZE</span></code>. Dat is gelijk aan het oude platform. De gevolgen voor de regeltests staan per project beschreven.</p>
+<section id="een-test-kiezen">
+<h3>Een test kiezen<a class="headerlink" href="#een-test-kiezen" title="Link to this heading"></a></h3>
+<p>In 001 en 002 staan meerdere tests in één project. Kies de test met <code class="docutils literal notranslate"><span class="pre">ACTIVE_TEST</span></code> bovenin <code class="docutils literal notranslate"><span class="pre">application_tasks.cpp</span></code>, of zonder de code te wijzigen via <code class="docutils literal notranslate"><span class="pre">platformio.ini</span></code>:</p>
+<div class="highlight-ini notranslate"><div class="highlight"><pre><span></span><span class="na">build_flags</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="na">-D CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS</span><span class="o">=</span><span class="s">1</span>
+<span class="w">    </span><span class="na">-D ACTIVE_TEST</span><span class="o">=</span><span class="s">2</span>
+</pre></div>
+</div>
+</section>
+<section id="verschillen-met-het-oude-platform">
+<h3>Verschillen met het oude platform<a class="headerlink" href="#verschillen-met-het-oude-platform" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Oud (Arduino DUE)</p></th>
+<th class="head"><p>Nieuw (ESP32)</p></th>
+<th class="head"><p>Gevolg voor de tests</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Ledbalk van 8 leds (<code class="docutils literal notranslate"><span class="pre">led_DisplayValue</span></code>)</p></td>
+<td><p>Bestaat niet meer</p></td>
+<td><p>Waarden worden alleen op de seriële monitor getoond</p></td>
+</tr>
+<tr class="row-odd"><td><p>4 schakelaars SW1..SW4</p></td>
+<td><p>3 knoppen (0, 1, 2)</p></td>
+<td><p>SW4 is knop 2 geworden. Een knoppenwaarde van 8 komt niet meer voor</p></td>
+</tr>
+<tr class="row-even"><td><p>Externe klok van 1 kHz op PIN_30</p></td>
+<td><p>Hardware-timer (<code class="docutils literal notranslate"><span class="pre">timerBegin</span></code>, <code class="docutils literal notranslate"><span class="pre">timerAlarm</span></code>)</p></td>
+<td><p>ISR geeft een binaire semafoor, zoals in het ControlLoop-voorbeeld</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">adc_StartConversion</span></code>, wachten, <code class="docutils literal notranslate"><span class="pre">adc_ReadData</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">hardwareConfig-&gt;adc.ReadRaw(kanaal)</span></code></p></td>
+<td><p>Geen wachtlus meer nodig</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">port_IsBitSet(bit)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">IsInputBitSet(bit)</span></code> op basis van <code class="docutils literal notranslate"><span class="pre">dio.GetInput()</span></code></p></td>
+<td><p>Zie de opmerking hieronder</p></td>
+</tr>
+<tr class="row-odd"><td><p>Lege wachtlussen</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">vTaskDelay(1)</span></code> in de lus</p></td>
+<td><p>Voorkomt dat de task watchdog afgaat</p></td>
+</tr>
+</tbody>
+</table>
+<div class="warning admonition">
+<p class="admonition-title">Bekende fout in de dio-library</p>
+<p><code class="docutils literal notranslate"><span class="pre">dio_device::IsBitSet()</span></code> leest <code class="docutils literal notranslate"><span class="pre">digitalRead(bitNumber)</span></code> in plaats van de pin uit <code class="docutils literal notranslate"><span class="pre">InputPins[bitNumber]</span></code>. De systeemtests gebruiken daarom een eigen <code class="docutils literal notranslate"><span class="pre">IsInputBitSet()</span></code>, die het bit uit <code class="docutils literal notranslate"><span class="pre">GetInput()</span></code> haalt. De library zelf is (nog) niet aangepast.</p>
+</div>
+</section>
+<section id="digitale-i-o-van-de-opstelling">
+<span id="digitale-io-van-de-opstelling"></span><h3>Digitale I/O van de opstelling<a class="headerlink" href="#digitale-i-o-van-de-opstelling" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Richting</p></th>
+<th class="head"><p>Bit</p></th>
+<th class="head"><p>Signaal</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>In</p></td>
+<td><p>1</p></td>
+<td><p>Eindschakelaar links</p></td>
+</tr>
+<tr class="row-odd"><td><p>In</p></td>
+<td><p>2</p></td>
+<td><p>Eindschakelaar rechts</p></td>
+</tr>
+<tr class="row-even"><td><p>In</p></td>
+<td><p>3</p></td>
+<td><p>Atom-fout</p></td>
+</tr>
+<tr class="row-odd"><td><p>In</p></td>
+<td><p>4</p></td>
+<td><p>ESCON-overload</p></td>
+</tr>
+<tr class="row-even"><td><p>Uit</p></td>
+<td><p>0</p></td>
+<td><p>ESCON enable</p></td>
+</tr>
+<tr class="row-odd"><td><p>Uit</p></td>
+<td><p>1</p></td>
+<td><p>ESCON power-on</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="escon-power-on">
+<h3>ESCON power-on<a class="headerlink" href="#escon-power-on" title="Link to this heading"></a></h3>
+<p>Na <code class="docutils literal notranslate"><span class="pre">dio.Init()</span></code> zijn alle uitgangen laag. Net als het ControlLoop-voorbeeld zetten de systeemtests vanaf 010 in <code class="docutils literal notranslate"><span class="pre">StartApplicationTasks()</span></code> uitgang 1 hoog (<code class="docutils literal notranslate"><span class="pre">BIT_ESCON_POWERON</span></code>), zodat de ESCON voeding krijgt. Op het oude platform gebeurde dat niet in de software. Uitgang 0 (enable) schakelt de motor daarna aan en uit. De tests 001 en 002 zetten de power-on niet.</p>
+</section>
+<section id="veiligheid">
+<h3>Veiligheid<a class="headerlink" href="#veiligheid" title="Link to this heading"></a></h3>
+<p>Vanaf test 010 beweegt de slede. Houd handen en kabels uit de buurt van de riem en de slede, en houd de noodstop of de voeding binnen bereik. De motortests vertrouwen op de eindschakelaars: test die eerst met 001.</p>
+</section>
+</section>
+<section id="projecten">
+<h2>Projecten<a class="headerlink" href="#projecten" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/limitswitch_dac.html">001 Eindschakelaars en DAC (LimitSwitch_DAC)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/encoders.html">002 Encoders (Encoders)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/pingpong.html">010 Heen en weer (PingPong)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/pingpongencoders.html">011 Heen en weer met encoders (PingPongEncoders)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/controlloop.html">020 Positieregeling motorzijde (ControlLoop)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/controlloop_adjustablebw.html">021 Positieregeling met instelbare bandbreedte (ControlLoop_AdjustableBW)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/controlloop_lastregeling.html">025 Positieregeling lastzijde (ControlLoop_LastRegeling)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/controlloop_lastregeling_adjustablebw.html">028 Lastregeling met instelbare bandbreedte (ControlLoop_LastRegeling_AdjustableBW)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests/controlloopadjustable.html">030 Instelbare regeling, vroege versie (ControlLoopAdjustable)</a></li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="regelingen/controlloop_lastregeling_adjustablebw.html" class="btn btn-neutral float-left" title="Positieregeling slede (ControlLoop_LastRegeling_AdjustableBW)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="systeemtests/limitswitch_dac.html" class="btn btn-neutral float-right" title="001 Eindschakelaars en DAC (LimitSwitch_DAC)" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

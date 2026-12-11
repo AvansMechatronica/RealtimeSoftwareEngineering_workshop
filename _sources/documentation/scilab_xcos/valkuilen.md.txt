@@ -1,0 +1,117 @@
+# Tips en valkuilen
+
+Deze pagina verzamelt de problemen die in de praktijk zijn tegengekomen, met de oorzaak en de oplossing.
+
+## Code genereren
+
+### Genereer nooit in de toolboxmap
+
+Xcos schrijft bij de codegeneratie altijd een `loader.sce`, `cleaner.sce` en `lib<naam>.so` in de gekozen map. Kies je `scilab/nodemcu_xcos` zelf, dan staan daar daarna bestanden die niets met de toolbox te maken hebben. Een `exec loader.sce` laadt dan het gegenereerde blok in plaats van de toolbox, met meldingen als:
+
+```text
+Link failed for dynamic library '.../libtestje.so'.
+undefined symbol: dsslti4
+```
+
+of zelfs een crash van Scilab (*Segmentation fault* in `dlopen`).
+
+**Oplossing:** genereer altijd in een eigen map, bijvoorbeeld `scilab/codegen/HIL` (die map wordt door git genegeerd). Gebruik voor de toolbox alleen `nodemcu_builder.sce` en `nodemcu_loader.sce`. Staan er toch vreemde `loader.sce`, `cleaner.sce` of `lib*.so` in de toolboxmap, gooi ze dan weg.
+
+### Map en naam moeten exact kloppen
+
+Tip: gebruik [`nodemcu_codegen`](workflow.md#stap-2-en-3-in-een-keer-zonder-dialoog), dan geef je map en naam maar één keer op.
+
+
+```text
+nodemcu_prepare_target: .../HIL.c of .../HIL_c.sci niet gevonden.
+Klopt de map en de naam uit de codegeneratie?
+```
+
+Het derde argument van `nodemcu_prepare_target` is het **begin van de bestandsnamen** in de codegeneratiemap. Heet het bestand `dac_dac_test.c`, dan is de naam `dac_dac_test`, niet `adc_dac_test`. Controleer met `ls` (of `dir`) wat er werkelijk in de map staat.
+
+Bestaat de map niet meer, dan moet je eerst opnieuw code genereren: `nodemcu_prepare_target` maakt zelf geen code, het pakt alleen op wat Xcos heeft gemaakt.
+
+### Sla het diagram niet op na de codegeneratie
+
+Xcos vervangt bij de codegeneratie de superblock door het gegenereerde blok. Sla je daarna op, dan is je bewerkbare superblock weg. Sluit het diagram zonder opslaan, of bewaar het onder een andere naam.
+
+### Simuleer vóór je code genereert
+
+Parameters die uit de context komen (`T`, `Kp`, ...) worden pas ingevuld als het diagram geëvalueerd is. Simuleer daarom één keer voordat je code genereert, anders staan er standaardwaarden in de gegenereerde code.
+
+### Na elke wijziging: stap 2, 3 en 4 opnieuw
+
+Het board draait de code die bij de laatste `nodemcu_prepare_target` is klaargezet. Pas je het diagram aan, dan moet je opnieuw code genereren, klaarzetten en flashen.
+
+## Mappen en bestanden
+
+| Map | Weggooien? |
+| --- | --- |
+| `scilab/codegen/<naam>/` | Ja, wordt opnieuw gemaakt bij de codegeneratie |
+| `target/esp32/generated/*.c` | Ja, wordt opnieuw gemaakt door `nodemcu_prepare_target` |
+| `target/esp32/generated/` zelf | **Nee**, laat de map (met `README.md`) staan; `nodemcu_prepare_target` schrijft erin |
+| `target/esp32/.pio/` | Ja, PlatformIO bouwt alles opnieuw |
+| `target/host_test/` | Nee, dit zijn de pc-tests |
+| `macros/*.bin`, `src/c/*.so`, `src/c/loader.sce` | Ja, worden opnieuw gemaakt door `nodemcu_builder.sce` |
+
+## Scilab
+
+### Scilab crasht na opnieuw bouwen
+
+Na een wijziging in `src/c/` bouw je opnieuw met `nodemcu_builder.sce`. Laad je daarna in **dezelfde sessie** opnieuw, dan kan het vervangen van een al geladen gedeelde bibliotheek Scilab laten crashen. **Herstart Scilab** na het bouwen.
+
+### "Wrong type ... %Block_o_s" of andere fouten in eigen scripts
+
+Een Xcos-blok (`Block`) kun je in Scilab niet vergelijken met `[]` (`if blk == [] then`). Houd in plaats daarvan een index of een vlag bij.
+
+### Vectoren en de juiste blokvariant
+
+Sommige oude blokken werken alleen op scalars. `GAINBLK_f` geeft bij een vector *"Block has connected output port with incompatible size"*; gebruik `GAINBLK`.
+
+### Scopes in de superblock
+
+Zet geen scopes ín de superblock: die worden meegegenereerd en hebben op de ESP32 geen betekenis. Geef de superblock een data-uitgang en zet de scope erbuiten.
+
+## Op het board
+
+### Interrupts blijven 0
+
+- Klokgenerator niet aangesloten of uit.
+- Verkeerde DI-bit in `NODEMCU_CLK` (de bit, niet het GPIO-nummer).
+- Spanningsniveau: de ESP32-ingang heeft een blokgolf van 0–3,3 V nodig. Een 5 V-signaal kan de ingang beschadigen.
+
+### Veel overruns
+
+De klok is te snel of het model te zwaar. Verlaag de klokfrequentie (en `T` in de context!), lees minder ADC-kanalen of vereenvoudig de regelaar. Zie [Timingbudget](realtime.md#timingbudget).
+
+### `undefined reference to <functie>` bij `pio run`
+
+Het diagram gebruikt een standaard Xcos-blok waarvoor nog geen ESP32-versie bestaat. Vervang het door een ondersteund blok (zie de [tabel](blokken.md#standaard-xcos-blokken-op-de-esp32)) of voeg een implementatie toe ([Uitbreiden](uitbreiden.md)).
+
+### `nodemcu_target_config.h: No such file` bij `pio run`
+
+`nodemcu_prepare_target` is nog niet (goed) uitgevoerd.
+
+### Geen grafieken in Teleplot
+
+De seriële monitor van PlatformIO heeft de poort nog open, of streamen staat uit (commando `p`). Kijk ook of de superblock wel data-uitgangen heeft.
+
+### Motor blijft draaien na stoppen
+
+Gebruik een `NODEMCU_DO` voor de ESCON-enable (bit 0): die gaat bij stoppen laag. Zet de klokgenerator uit en het model stopt níet; gebruik `q`.
+
+## Simulatie op de pc versus het board
+
+- Het simulatiemodel van de HAL is een **loopback**, geen echt proces: ADC k leest de vorige DAC k-waarde, de encoder integreert de DAC-spanning. Een regelaar die in de simulatie stabiel is, hoeft dat op de echte opstelling niet te zijn.
+- In de simulatie is de tijd exact; op het board bepaalt de klokgenerator de tijd. Een klokgenerator die 2 % te snel loopt, verandert de integrator- en differentiatorwerking met 2 %.
+- Alleen **discrete** blokken werken op het board. Continue blokken (integrator `1/s`, `CLR`, `PID` uit het standaardpalet) simuleren wel, maar geven geen bruikbare code. Discretiseer zelf (bijv. met de PID-formule in [Blokreferentie](blokken.md#discrete-pid-als-een-dlr-blok)).
+
+## Regelaars
+
+- **[Anti-windup](https://en.wikipedia.org/wiki/Integral_windup)**: een PID als één `DLR` heeft geen anti-windup. Loopt de stuurspanning in de begrenzer, dan blijft de integrator oplopen. Houd `Ki` bescheiden of bouw de integrator apart op met een `DLR` `1/(z-1)` en een terugkoppeling van het begrensde signaal.
+- **Teken van de terugkoppeling**: controleer in de simulatie en met de motor los of de regelaar de goede kant op stuurt.
+- **Begin voorzichtig**: lage versterkingen, kleine referentiestap, noodstop binnen handbereik.
+
+## Git
+
+De `.gitignore`-bestanden zorgen dat alleen broncode wordt gecommit. Gegenereerde bestanden (`scilab/codegen/`, `generated/*.c`, gekopieerde headers, `.pio/`, `macros/*.bin`) horen niet in git: ze worden steeds opnieuw gemaakt en verschillen per computer.

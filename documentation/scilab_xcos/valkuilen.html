@@ -1,0 +1,311 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tips en valkuilen &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Uitbreiden" href="uitbreiden.html" />
+    <link rel="prev" title="Live verbinding met Scilab" href="live.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installatie.html">Installatie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="blokken.html">Blokreferentie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="live.html">Live verbinding met Scilab</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Tips en valkuilen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#code-genereren">Code genereren</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#genereer-nooit-in-de-toolboxmap">Genereer nooit in de toolboxmap</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#map-en-naam-moeten-exact-kloppen">Map en naam moeten exact kloppen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#sla-het-diagram-niet-op-na-de-codegeneratie">Sla het diagram niet op na de codegeneratie</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#simuleer-voor-je-code-genereert">Simuleer vóór je code genereert</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#na-elke-wijziging-stap-2-3-en-4-opnieuw">Na elke wijziging: stap 2, 3 en 4 opnieuw</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#mappen-en-bestanden">Mappen en bestanden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scilab">Scilab</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#scilab-crasht-na-opnieuw-bouwen">Scilab crasht na opnieuw bouwen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#wrong-type-block-o-s-of-andere-fouten-in-eigen-scripts">“Wrong type … %Block_o_s” of andere fouten in eigen scripts</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#vectoren-en-de-juiste-blokvariant">Vectoren en de juiste blokvariant</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#scopes-in-de-superblock">Scopes in de superblock</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#op-het-board">Op het board</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#interrupts-blijven-0">Interrupts blijven 0</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#veel-overruns">Veel overruns</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#undefined-reference-to-functie-bij-pio-run"><code class="docutils literal notranslate"><span class="pre">undefined</span> <span class="pre">reference</span> <span class="pre">to</span> <span class="pre">&lt;functie&gt;</span></code> bij <code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-target-config-h-no-such-file-bij-pio-run"><code class="docutils literal notranslate"><span class="pre">nodemcu_target_config.h:</span> <span class="pre">No</span> <span class="pre">such</span> <span class="pre">file</span></code> bij <code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#geen-grafieken-in-teleplot">Geen grafieken in Teleplot</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#motor-blijft-draaien-na-stoppen">Motor blijft draaien na stoppen</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#simulatie-op-de-pc-versus-het-board">Simulatie op de pc versus het board</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#regelaars">Regelaars</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#git">Git</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="uitbreiden.html">Uitbreiden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="referenties.html">Referenties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../scilab_xcos.html#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+      <li class="breadcrumb-item active">Tips en valkuilen</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/scilab_xcos/valkuilen.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="tips-en-valkuilen">
+<h1>Tips en valkuilen<a class="headerlink" href="#tips-en-valkuilen" title="Link to this heading"></a></h1>
+<p>Deze pagina verzamelt de problemen die in de praktijk zijn tegengekomen, met de oorzaak en de oplossing.</p>
+<section id="code-genereren">
+<h2>Code genereren<a class="headerlink" href="#code-genereren" title="Link to this heading"></a></h2>
+<section id="genereer-nooit-in-de-toolboxmap">
+<h3>Genereer nooit in de toolboxmap<a class="headerlink" href="#genereer-nooit-in-de-toolboxmap" title="Link to this heading"></a></h3>
+<p>Xcos schrijft bij de codegeneratie altijd een <code class="docutils literal notranslate"><span class="pre">loader.sce</span></code>, <code class="docutils literal notranslate"><span class="pre">cleaner.sce</span></code> en <code class="docutils literal notranslate"><span class="pre">lib&lt;naam&gt;.so</span></code> in de gekozen map. Kies je <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos</span></code> zelf, dan staan daar daarna bestanden die niets met de toolbox te maken hebben. Een <code class="docutils literal notranslate"><span class="pre">exec</span> <span class="pre">loader.sce</span></code> laadt dan het gegenereerde blok in plaats van de toolbox, met meldingen als:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Link failed for dynamic library &#39;.../libtestje.so&#39;.
+undefined symbol: dsslti4
+</pre></div>
+</div>
+<p>of zelfs een crash van Scilab (<em>Segmentation fault</em> in <code class="docutils literal notranslate"><span class="pre">dlopen</span></code>).</p>
+<p><strong>Oplossing:</strong> genereer altijd in een eigen map, bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">scilab/codegen/HIL</span></code> (die map wordt door git genegeerd). Gebruik voor de toolbox alleen <code class="docutils literal notranslate"><span class="pre">nodemcu_builder.sce</span></code> en <code class="docutils literal notranslate"><span class="pre">nodemcu_loader.sce</span></code>. Staan er toch vreemde <code class="docutils literal notranslate"><span class="pre">loader.sce</span></code>, <code class="docutils literal notranslate"><span class="pre">cleaner.sce</span></code> of <code class="docutils literal notranslate"><span class="pre">lib*.so</span></code> in de toolboxmap, gooi ze dan weg.</p>
+</section>
+<section id="map-en-naam-moeten-exact-kloppen">
+<h3>Map en naam moeten exact kloppen<a class="headerlink" href="#map-en-naam-moeten-exact-kloppen" title="Link to this heading"></a></h3>
+<p>Tip: gebruik <a class="reference internal" href="workflow.html#stap-2-en-3-in-een-keer-zonder-dialoog"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">nodemcu_codegen</span></code></span></a>, dan geef je map en naam maar één keer op.</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>nodemcu_prepare_target: .../HIL.c of .../HIL_c.sci niet gevonden.
+Klopt de map en de naam uit de codegeneratie?
+</pre></div>
+</div>
+<p>Het derde argument van <code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code> is het <strong>begin van de bestandsnamen</strong> in de codegeneratiemap. Heet het bestand <code class="docutils literal notranslate"><span class="pre">dac_dac_test.c</span></code>, dan is de naam <code class="docutils literal notranslate"><span class="pre">dac_dac_test</span></code>, niet <code class="docutils literal notranslate"><span class="pre">adc_dac_test</span></code>. Controleer met <code class="docutils literal notranslate"><span class="pre">ls</span></code> (of <code class="docutils literal notranslate"><span class="pre">dir</span></code>) wat er werkelijk in de map staat.</p>
+<p>Bestaat de map niet meer, dan moet je eerst opnieuw code genereren: <code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code> maakt zelf geen code, het pakt alleen op wat Xcos heeft gemaakt.</p>
+</section>
+<section id="sla-het-diagram-niet-op-na-de-codegeneratie">
+<h3>Sla het diagram niet op na de codegeneratie<a class="headerlink" href="#sla-het-diagram-niet-op-na-de-codegeneratie" title="Link to this heading"></a></h3>
+<p>Xcos vervangt bij de codegeneratie de superblock door het gegenereerde blok. Sla je daarna op, dan is je bewerkbare superblock weg. Sluit het diagram zonder opslaan, of bewaar het onder een andere naam.</p>
+</section>
+<section id="simuleer-voor-je-code-genereert">
+<span id="simuleer-vóór-je-code-genereert"></span><h3>Simuleer vóór je code genereert<a class="headerlink" href="#simuleer-voor-je-code-genereert" title="Link to this heading"></a></h3>
+<p>Parameters die uit de context komen (<code class="docutils literal notranslate"><span class="pre">T</span></code>, <code class="docutils literal notranslate"><span class="pre">Kp</span></code>, …) worden pas ingevuld als het diagram geëvalueerd is. Simuleer daarom één keer voordat je code genereert, anders staan er standaardwaarden in de gegenereerde code.</p>
+</section>
+<section id="na-elke-wijziging-stap-2-3-en-4-opnieuw">
+<h3>Na elke wijziging: stap 2, 3 en 4 opnieuw<a class="headerlink" href="#na-elke-wijziging-stap-2-3-en-4-opnieuw" title="Link to this heading"></a></h3>
+<p>Het board draait de code die bij de laatste <code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code> is klaargezet. Pas je het diagram aan, dan moet je opnieuw code genereren, klaarzetten en flashen.</p>
+</section>
+</section>
+<section id="mappen-en-bestanden">
+<h2>Mappen en bestanden<a class="headerlink" href="#mappen-en-bestanden" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Map</p></th>
+<th class="head"><p>Weggooien?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">scilab/codegen/&lt;naam&gt;/</span></code></p></td>
+<td><p>Ja, wordt opnieuw gemaakt bij de codegeneratie</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">target/esp32/generated/*.c</span></code></p></td>
+<td><p>Ja, wordt opnieuw gemaakt door <code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">target/esp32/generated/</span></code> zelf</p></td>
+<td><p><strong>Nee</strong>, laat de map (met <code class="docutils literal notranslate"><span class="pre">README.md</span></code>) staan; <code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code> schrijft erin</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">target/esp32/.pio/</span></code></p></td>
+<td><p>Ja, PlatformIO bouwt alles opnieuw</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">target/host_test/</span></code></p></td>
+<td><p>Nee, dit zijn de pc-tests</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">macros/*.bin</span></code>, <code class="docutils literal notranslate"><span class="pre">src/c/*.so</span></code>, <code class="docutils literal notranslate"><span class="pre">src/c/loader.sce</span></code></p></td>
+<td><p>Ja, worden opnieuw gemaakt door <code class="docutils literal notranslate"><span class="pre">nodemcu_builder.sce</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="scilab">
+<h2>Scilab<a class="headerlink" href="#scilab" title="Link to this heading"></a></h2>
+<section id="scilab-crasht-na-opnieuw-bouwen">
+<h3>Scilab crasht na opnieuw bouwen<a class="headerlink" href="#scilab-crasht-na-opnieuw-bouwen" title="Link to this heading"></a></h3>
+<p>Na een wijziging in <code class="docutils literal notranslate"><span class="pre">src/c/</span></code> bouw je opnieuw met <code class="docutils literal notranslate"><span class="pre">nodemcu_builder.sce</span></code>. Laad je daarna in <strong>dezelfde sessie</strong> opnieuw, dan kan het vervangen van een al geladen gedeelde bibliotheek Scilab laten crashen. <strong>Herstart Scilab</strong> na het bouwen.</p>
+</section>
+<section id="wrong-type-block-o-s-of-andere-fouten-in-eigen-scripts">
+<span id="wrong-type--block_o_s-of-andere-fouten-in-eigen-scripts"></span><h3>“Wrong type … %Block_o_s” of andere fouten in eigen scripts<a class="headerlink" href="#wrong-type-block-o-s-of-andere-fouten-in-eigen-scripts" title="Link to this heading"></a></h3>
+<p>Een Xcos-blok (<code class="docutils literal notranslate"><span class="pre">Block</span></code>) kun je in Scilab niet vergelijken met <code class="docutils literal notranslate"><span class="pre">[]</span></code> (<code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">blk</span> <span class="pre">==</span> <span class="pre">[]</span> <span class="pre">then</span></code>). Houd in plaats daarvan een index of een vlag bij.</p>
+</section>
+<section id="vectoren-en-de-juiste-blokvariant">
+<h3>Vectoren en de juiste blokvariant<a class="headerlink" href="#vectoren-en-de-juiste-blokvariant" title="Link to this heading"></a></h3>
+<p>Sommige oude blokken werken alleen op scalars. <code class="docutils literal notranslate"><span class="pre">GAINBLK_f</span></code> geeft bij een vector <em>“Block has connected output port with incompatible size”</em>; gebruik <code class="docutils literal notranslate"><span class="pre">GAINBLK</span></code>.</p>
+</section>
+<section id="scopes-in-de-superblock">
+<h3>Scopes in de superblock<a class="headerlink" href="#scopes-in-de-superblock" title="Link to this heading"></a></h3>
+<p>Zet geen scopes ín de superblock: die worden meegegenereerd en hebben op de ESP32 geen betekenis. Geef de superblock een data-uitgang en zet de scope erbuiten.</p>
+</section>
+</section>
+<section id="op-het-board">
+<h2>Op het board<a class="headerlink" href="#op-het-board" title="Link to this heading"></a></h2>
+<section id="interrupts-blijven-0">
+<h3>Interrupts blijven 0<a class="headerlink" href="#interrupts-blijven-0" title="Link to this heading"></a></h3>
+<ul class="simple">
+<li><p>Klokgenerator niet aangesloten of uit.</p></li>
+<li><p>Verkeerde DI-bit in <code class="docutils literal notranslate"><span class="pre">NODEMCU_CLK</span></code> (de bit, niet het GPIO-nummer).</p></li>
+<li><p>Spanningsniveau: de ESP32-ingang heeft een blokgolf van 0–3,3 V nodig. Een 5 V-signaal kan de ingang beschadigen.</p></li>
+</ul>
+</section>
+<section id="veel-overruns">
+<h3>Veel overruns<a class="headerlink" href="#veel-overruns" title="Link to this heading"></a></h3>
+<p>De klok is te snel of het model te zwaar. Verlaag de klokfrequentie (en <code class="docutils literal notranslate"><span class="pre">T</span></code> in de context!), lees minder ADC-kanalen of vereenvoudig de regelaar. Zie <a class="reference internal" href="realtime.html#timingbudget"><span class="std std-ref">Timingbudget</span></a>.</p>
+</section>
+<section id="undefined-reference-to-functie-bij-pio-run">
+<h3><code class="docutils literal notranslate"><span class="pre">undefined</span> <span class="pre">reference</span> <span class="pre">to</span> <span class="pre">&lt;functie&gt;</span></code> bij <code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span></code><a class="headerlink" href="#undefined-reference-to-functie-bij-pio-run" title="Link to this heading"></a></h3>
+<p>Het diagram gebruikt een standaard Xcos-blok waarvoor nog geen ESP32-versie bestaat. Vervang het door een ondersteund blok (zie de <a class="reference internal" href="blokken.html#standaard-xcos-blokken-op-de-esp32"><span class="std std-ref">tabel</span></a>) of voeg een implementatie toe (<a class="reference internal" href="uitbreiden.html"><span class="std std-doc">Uitbreiden</span></a>).</p>
+</section>
+<section id="nodemcu-target-config-h-no-such-file-bij-pio-run">
+<span id="nodemcu_target_configh-no-such-file-bij-pio-run"></span><h3><code class="docutils literal notranslate"><span class="pre">nodemcu_target_config.h:</span> <span class="pre">No</span> <span class="pre">such</span> <span class="pre">file</span></code> bij <code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span></code><a class="headerlink" href="#nodemcu-target-config-h-no-such-file-bij-pio-run" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code> is nog niet (goed) uitgevoerd.</p>
+</section>
+<section id="geen-grafieken-in-teleplot">
+<h3>Geen grafieken in Teleplot<a class="headerlink" href="#geen-grafieken-in-teleplot" title="Link to this heading"></a></h3>
+<p>De seriële monitor van PlatformIO heeft de poort nog open, of streamen staat uit (commando <code class="docutils literal notranslate"><span class="pre">p</span></code>). Kijk ook of de superblock wel data-uitgangen heeft.</p>
+</section>
+<section id="motor-blijft-draaien-na-stoppen">
+<h3>Motor blijft draaien na stoppen<a class="headerlink" href="#motor-blijft-draaien-na-stoppen" title="Link to this heading"></a></h3>
+<p>Gebruik een <code class="docutils literal notranslate"><span class="pre">NODEMCU_DO</span></code> voor de ESCON-enable (bit 0): die gaat bij stoppen laag. Zet de klokgenerator uit en het model stopt níet; gebruik <code class="docutils literal notranslate"><span class="pre">q</span></code>.</p>
+</section>
+</section>
+<section id="simulatie-op-de-pc-versus-het-board">
+<h2>Simulatie op de pc versus het board<a class="headerlink" href="#simulatie-op-de-pc-versus-het-board" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Het simulatiemodel van de HAL is een <strong>loopback</strong>, geen echt proces: ADC k leest de vorige DAC k-waarde, de encoder integreert de DAC-spanning. Een regelaar die in de simulatie stabiel is, hoeft dat op de echte opstelling niet te zijn.</p></li>
+<li><p>In de simulatie is de tijd exact; op het board bepaalt de klokgenerator de tijd. Een klokgenerator die 2 % te snel loopt, verandert de integrator- en differentiatorwerking met 2 %.</p></li>
+<li><p>Alleen <strong>discrete</strong> blokken werken op het board. Continue blokken (integrator <code class="docutils literal notranslate"><span class="pre">1/s</span></code>, <code class="docutils literal notranslate"><span class="pre">CLR</span></code>, <code class="docutils literal notranslate"><span class="pre">PID</span></code> uit het standaardpalet) simuleren wel, maar geven geen bruikbare code. Discretiseer zelf (bijv. met de PID-formule in <a class="reference internal" href="blokken.html#discrete-pid-als-een-dlr-blok"><span class="std std-ref">Blokreferentie</span></a>).</p></li>
+</ul>
+</section>
+<section id="regelaars">
+<h2>Regelaars<a class="headerlink" href="#regelaars" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong><a class="reference external" href="https://en.wikipedia.org/wiki/Integral_windup">Anti-windup</a></strong>: een PID als één <code class="docutils literal notranslate"><span class="pre">DLR</span></code> heeft geen anti-windup. Loopt de stuurspanning in de begrenzer, dan blijft de integrator oplopen. Houd <code class="docutils literal notranslate"><span class="pre">Ki</span></code> bescheiden of bouw de integrator apart op met een <code class="docutils literal notranslate"><span class="pre">DLR</span></code> <code class="docutils literal notranslate"><span class="pre">1/(z-1)</span></code> en een terugkoppeling van het begrensde signaal.</p></li>
+<li><p><strong>Teken van de terugkoppeling</strong>: controleer in de simulatie en met de motor los of de regelaar de goede kant op stuurt.</p></li>
+<li><p><strong>Begin voorzichtig</strong>: lage versterkingen, kleine referentiestap, noodstop binnen handbereik.</p></li>
+</ul>
+</section>
+<section id="git">
+<h2>Git<a class="headerlink" href="#git" title="Link to this heading"></a></h2>
+<p>De <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>-bestanden zorgen dat alleen broncode wordt gecommit. Gegenereerde bestanden (<code class="docutils literal notranslate"><span class="pre">scilab/codegen/</span></code>, <code class="docutils literal notranslate"><span class="pre">generated/*.c</span></code>, gekopieerde headers, <code class="docutils literal notranslate"><span class="pre">.pio/</span></code>, <code class="docutils literal notranslate"><span class="pre">macros/*.bin</span></code>) horen niet in git: ze worden steeds opnieuw gemaakt en verschillen per computer.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="live.html" class="btn btn-neutral float-left" title="Live verbinding met Scilab" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="uitbreiden.html" class="btn btn-neutral float-right" title="Uitbreiden" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

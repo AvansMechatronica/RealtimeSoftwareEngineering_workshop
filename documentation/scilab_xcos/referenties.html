@@ -1,0 +1,303 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Referenties &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Veelgestelde vragen" href="../faq.html" />
+    <link rel="prev" title="Uitbreiden" href="uitbreiden.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installatie.html">Installatie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="blokken.html">Blokreferentie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="live.html">Live verbinding met Scilab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="valkuilen.html">Tips en valkuilen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uitbreiden.html">Uitbreiden</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Referenties</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#scilab-en-xcos">Scilab en Xcos</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#gebruikte-standaardblokken">Gebruikte standaardblokken</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#esp32-freertos-en-platformio">ESP32, FreeRTOS en PlatformIO</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hardware-op-het-rtsw-board">Hardware op het RTSW-board</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hulpmiddelen">Hulpmiddelen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#achtergrond">Achtergrond</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../scilab_xcos.html#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+      <li class="breadcrumb-item active">Referenties</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/scilab_xcos/referenties.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="referenties">
+<h1>Referenties<a class="headerlink" href="#referenties" title="Link to this heading"></a></h1>
+<p>Alle links zijn gecontroleerd op 11 december 2026.</p>
+<section id="scilab-en-xcos">
+<h2>Scilab en Xcos<a class="headerlink" href="#scilab-en-xcos" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Onderwerp</p></th>
+<th class="head"><p>Link</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Scilab, website en download</p></td>
+<td><p><a class="reference external" href="https://www.scilab.org/">scilab.org</a>, <a class="reference external" href="https://www.scilab.org/download">scilab.org/download</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Online help van Scilab</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/">help.scilab.org</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Xcos, de blokschema-editor</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/xcos">xcos</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Blokstructuur van een C computational function</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/C_struct">C_struct</a></p></td>
+</tr>
+<tr class="row-even"><td><p>C-blok in Xcos</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/c_block">c_block</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Diagram als Scilab-variabele</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/scicos_diagram">scicos_diagram</a>, <a class="reference external" href="https://help.scilab.org/importXcosDiagram">importXcosDiagram</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Simuleren vanuit een script</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/scicos_simulate">scicos_simulate</a>, <a class="reference external" href="https://help.scilab.org/xcos_simulate">xcos_simulate</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Interface functions schrijven</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/scicos_model">scicos_model</a>, <a class="reference external" href="https://help.scilab.org/scicos_getvalue">scicos_getvalue</a>, <a class="reference external" href="https://help.scilab.org/standard_define">standard_define</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Bibliotheken bouwen</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/genlib">genlib</a>, <a class="reference external" href="https://help.scilab.org/ilib_for_link">ilib_for_link</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Eigen palet</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/xcosPal">xcosPal</a>, <a class="reference external" href="https://help.scilab.org/xcosPalAddBlock">xcosPalAddBlock</a></p></td>
+</tr>
+</tbody>
+</table>
+<section id="gebruikte-standaardblokken">
+<h3>Gebruikte standaardblokken<a class="headerlink" href="#gebruikte-standaardblokken" title="Link to this heading"></a></h3>
+<p><a class="reference external" href="https://help.scilab.org/SUPER_f">SUPER_f</a> · <a class="reference external" href="https://help.scilab.org/CLKINV_f">CLKINV_f</a> · <a class="reference external" href="https://help.scilab.org/SampleCLK">SampleCLK</a> · <a class="reference external" href="https://help.scilab.org/CSCOPE">CSCOPE</a> · <a class="reference external" href="https://help.scilab.org/CONST_m">CONST_m</a> · <a class="reference external" href="https://help.scilab.org/BIGSOM_f">BIGSOM_f</a> · <a class="reference external" href="https://help.scilab.org/SUMMATION">SUMMATION</a> · <a class="reference external" href="https://help.scilab.org/GAINBLK_f">GAINBLK_f</a> · <a class="reference external" href="https://help.scilab.org/DLR">DLR</a> · <a class="reference external" href="https://help.scilab.org/SATURATION">SATURATION</a> · <a class="reference external" href="https://help.scilab.org/MUX">MUX</a> · <a class="reference external" href="https://help.scilab.org/Counter">Counter</a></p>
+</section>
+</section>
+<section id="esp32-freertos-en-platformio">
+<h2>ESP32, FreeRTOS en PlatformIO<a class="headerlink" href="#esp32-freertos-en-platformio" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Onderwerp</p></th>
+<th class="head"><p>Link</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>GPIO en <code class="docutils literal notranslate"><span class="pre">attachInterrupt()</span></code> in Arduino-ESP32</p></td>
+<td><p><a class="reference external" href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html">GPIO</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Interrupt uitstellen naar een taak</p></td>
+<td><p><a class="reference external" href="https://www.freertos.org/Documentation/02-Kernel/02-Kernel-features/11-Deferred-interrupt-handling">Deferred Interrupt Handling</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Semafoor vrijgeven vanuit een ISR</p></td>
+<td><p><a class="reference external" href="https://www.freertos.org/a00124.html">xSemaphoreGiveFromISR</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>PlatformIO-projectinstellingen</p></td>
+<td><p><a class="reference external" href="https://docs.platformio.org/en/latest/projectconf/index.html">platformio.ini</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Het gebruikte ESP32-platform</p></td>
+<td><p><a class="reference external" href="https://github.com/pioarduino/platform-espressif32">pioarduino/platform-espressif32</a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="hardware-op-het-rtsw-board">
+<h2>Hardware op het RTSW-board<a class="headerlink" href="#hardware-op-het-rtsw-board" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Component</p></th>
+<th class="head"><p>Datasheet</p></th>
+<th class="head"><p>Library in deze workshop</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>MCP3208, 8-kanaals 12-bit ADC</p></td>
+<td><p><a class="reference external" href="https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf">Microchip</a></p></td>
+<td><p><a class="reference internal" href="../libraries/adc_3208_lib.html"><span class="std std-doc">adc_3208_lib</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>MCP4922, 2-kanaals 12-bit DAC</p></td>
+<td><p><a class="reference external" href="https://ww1.microchip.com/downloads/en/DeviceDoc/22250A.pdf">Microchip</a></p></td>
+<td><p><a class="reference internal" href="../libraries/dac_4922_lib.html"><span class="std std-doc">dac_4922_lib</span></a></p></td>
+</tr>
+<tr class="row-even"><td><p>LS7366R, quadratuurteller</p></td>
+<td><p><a class="reference external" href="https://lsicsi.com/datasheets/LS7366R.pdf">LSI/CSI</a></p></td>
+<td><p><a class="reference internal" href="../libraries/qc_7366_lib.html"><span class="std std-doc">qc_7366_lib</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Schema NodeMCU-shield</p></td>
+<td><p><a class="reference download internal" download="" href="../../_downloads/e55f678aba168722c6f5aa58c83b1b1a/NodeMCU32SPlatform_v2.pdf"><span class="xref download myst">NodeMCU32SPlatform_v2.pdf</span></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="hulpmiddelen">
+<h2>Hulpmiddelen<a class="headerlink" href="#hulpmiddelen" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Onderwerp</p></th>
+<th class="head"><p>Link</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Seriële poort in Python (bridge)</p></td>
+<td><p><a class="reference external" href="https://pyserial.readthedocs.io/en/latest/">pyserial</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Java vanuit Scilab</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/jimport">jimport (JIMS)</a>, <a class="reference external" href="https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/Socket.html">java.net.Socket</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Knoppen en schuifregelaars in Scilab</p></td>
+<td><p><a class="reference external" href="https://help.scilab.org/uicontrol">uicontrol</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Teleplot (VS Code-extensie)</p></td>
+<td><p><a class="reference external" href="https://marketplace.visualstudio.com/items?itemName=alexnesnes.teleplot">Visual Studio Marketplace</a>, <a class="reference external" href="https://github.com/nesnes/teleplot">broncode en dataformaat</a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="achtergrond">
+<h2>Achtergrond<a class="headerlink" href="#achtergrond" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Onderwerp</p></th>
+<th class="head"><p>Link</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Hardware-in-the-loop</p></td>
+<td><p><a class="reference external" href="https://en.wikipedia.org/wiki/Hardware-in-the-loop_simulation">Wikipedia</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>PID-regelaar</p></td>
+<td><p><a class="reference external" href="https://nl.wikipedia.org/wiki/PID-regelaar">Wikipedia (nl)</a>, <a class="reference external" href="https://en.wikipedia.org/wiki/Proportional%E2%80%93integral%E2%80%93derivative_controller">Wikipedia (en)</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Integrator-windup en anti-windup</p></td>
+<td><p><a class="reference external" href="https://en.wikipedia.org/wiki/Integral_windup">Wikipedia</a></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="uitbreiden.html" class="btn btn-neutral float-left" title="Uitbreiden" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="../faq.html" class="btn btn-neutral float-right" title="Veelgestelde vragen" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

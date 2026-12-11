@@ -1,0 +1,272 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scilab/Xcos: realtime HIL met de NodeMCU &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+      <script src="../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Zoeken" href="../search.html" />
+    <link rel="next" title="Overzicht en architectuur" href="scilab_xcos/overzicht.html" />
+    <link rel="prev" title="030 Instelbare regeling, vroege versie (ControlLoopAdjustable)" href="systeemtests/controlloopadjustable.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/installatie.html">Installatie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/blokken.html">Blokreferentie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/live.html">Live verbinding met Scilab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/valkuilen.html">Tips en valkuilen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/uitbreiden.html">Uitbreiden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/referenties.html">Referenties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Scilab/Xcos: realtime HIL met de NodeMCU</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/documentation/scilab_xcos.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="scilab-xcos-realtime-hil-met-de-nodemcu">
+<span id="scilabxcos-realtime-hil-met-de-nodemcu"></span><h1>Scilab/Xcos: realtime HIL met de NodeMCU<a class="headerlink" href="#scilab-xcos-realtime-hil-met-de-nodemcu" title="Link to this heading"></a></h1>
+<p>In dit hoofdstuk staat hoe je een regeling tekent in <strong>Xcos</strong> (de blokschema-omgeving van Scilab), die eerst op de pc simuleert en haar daarna als C-code op de <strong>ESP32 (NodeMCU)</strong> van het RTSW-board laat draaien. Het board voert het model realtime uit: elke flank van een externe klokgenerator geeft een hardware-interrupt, en per interrupt wordt één stap van het model berekend. Dit heet <em><a class="reference external" href="https://en.wikipedia.org/wiki/Hardware-in-the-loop_simulation">hardware-in-the-loop</a></em> (HIL).</p>
+<p>Je gebruikt daarvoor het Xcos-palet <strong>NodeMCU HIL</strong> met blokken voor de ADC, de DAC, de encoder (quadratuurteller), de digitale ingangen en uitgangen, en een klokblok. Achter die blokken zitten dezelfde libraries als in de rest van de workshop (<code class="docutils literal notranslate"><span class="pre">workspace/libraries</span></code>).</p>
+<p>De toolbox staat in de repository in <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos</span></code>.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/overzicht.html">Overzicht en architectuur</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/overzicht.html#het-idee">Het idee</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/overzicht.html#drie-lagen">Drie lagen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/overzicht.html#van-interrupt-naar-xcos-event">Van interrupt naar Xcos-event</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/overzicht.html#waarom-code-genereren-en-geen-hil-via-de-seriele-poort">Waarom code genereren, en geen HIL via de seriële poort?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/overzicht.html#mappen-in-de-toolbox">Mappen in de toolbox</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/installatie.html">Installatie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/installatie.html#benodigde-software">Benodigde software</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/installatie.html#de-bibliotheek-bouwen">De bibliotheek bouwen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/installatie.html#de-bibliotheek-laden">De bibliotheek laden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/installatie.html#controleren-of-het-werkt">Controleren of het werkt</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/workflow.html">Werkwijze: van diagram tot board</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/workflow.html#stap-1-diagram-tekenen-en-simuleren">Stap 1: diagram tekenen en simuleren</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/workflow.html#stap-2-code-genereren">Stap 2: code genereren</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/workflow.html#stap-3-target-klaarzetten">Stap 3: target klaarzetten</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/workflow.html#stap-4-bouwen-en-flashen">Stap 4: bouwen en flashen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/workflow.html#stap-5-draaien">Stap 5: draaien</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/workflow.html#testen-op-de-pc-zonder-board">Testen op de pc zonder board</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/blokken.html">Blokreferentie</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/blokken.html#nodemcu-blokken">NodeMCU-blokken</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/blokken.html#standaard-xcos-blokken-op-de-esp32">Standaard Xcos-blokken op de ESP32</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/blokken.html#discrete-pid-als-een-dlr-blok">Discrete PID als één DLR-blok</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/voorbeelden.html">Voorbeelden</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html#voorbeeld-1-i-o-test">Voorbeeld 1: I/O-test</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html#voorbeeld-2-pid-regelaar-adc-regelaar-dac">Voorbeeld 2: PID-regelaar ADC → regelaar → DAC</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html#voorbeeld-3-positieregeling-met-encoder">Voorbeeld 3: positieregeling met encoder</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html#voorbeeld-4-klokcontrole">Voorbeeld 4: klokcontrole</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html#voorbeeld-5-scope-meter">Voorbeeld 5: scope-meter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html#voorbeeld-6-signaalgenerator">Voorbeeld 6: signaalgenerator</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html#voorbeeld-7-pid-met-live-parameters">Voorbeeld 7: PID met live parameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/voorbeelden.html#eigen-diagrammen-via-een-script">Eigen diagrammen via een script</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/realtime.html">Realtime-gedrag en scopes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/realtime.html#wat-er-per-klokflank-gebeurt">Wat er per klokflank gebeurt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/realtime.html#status-op-het-oled-display">Status op het OLED-display</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/realtime.html#overruns">Overruns</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/realtime.html#timingbudget">Timingbudget</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/realtime.html#scopes-op-het-board-teleplot">Scopes op het board (Teleplot)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/realtime.html#veilige-toestand">Veilige toestand</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/live.html">Live verbinding met Scilab</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/live.html#hoe-het-werkt">Hoe het werkt</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/live.html#live-parameters-in-je-model-nodemcu-param">Live parameters in je model: NODEMCU_PARAM</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/live.html#stap-voor-stap">Stap voor stap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/live.html#testen-zonder-board-demo-modus">Testen zonder board: demo-modus</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/live.html#functies-in-scilab">Functies in Scilab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/live.html#protocol">Protocol</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/live.html#valkuilen">Valkuilen</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/valkuilen.html">Tips en valkuilen</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/valkuilen.html#code-genereren">Code genereren</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/valkuilen.html#mappen-en-bestanden">Mappen en bestanden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/valkuilen.html#scilab">Scilab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/valkuilen.html#op-het-board">Op het board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/valkuilen.html#simulatie-op-de-pc-versus-het-board">Simulatie op de pc versus het board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/valkuilen.html#regelaars">Regelaars</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/valkuilen.html#git">Git</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/uitbreiden.html">Uitbreiden</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/uitbreiden.html#een-standaard-xcos-blok-toevoegen-voor-de-esp32">Een standaard Xcos-blok toevoegen voor de ESP32</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/uitbreiden.html#een-nieuw-nodemcu-blok-toevoegen">Een nieuw NodeMCU-blok toevoegen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/uitbreiden.html#hoe-de-koppeling-met-de-gegenereerde-code-werkt">Hoe de koppeling met de gegenereerde code werkt</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scilab_xcos/referenties.html">Referenties</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/referenties.html#scilab-en-xcos">Scilab en Xcos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/referenties.html#esp32-freertos-en-platformio">ESP32, FreeRTOS en PlatformIO</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/referenties.html#hardware-op-het-rtsw-board">Hardware op het RTSW-board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/referenties.html#hulpmiddelen">Hulpmiddelen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="scilab_xcos/referenties.html#achtergrond">Achtergrond</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<section id="in-het-kort">
+<h2>In het kort<a class="headerlink" href="#in-het-kort" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Stap</p></th>
+<th class="head"><p>Waar</p></th>
+<th class="head"><p>Wat</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Xcos</p></td>
+<td><p>Diagram tekenen met <code class="docutils literal notranslate"><span class="pre">NODEMCU_CLK</span></code> en één superblock met de I/O-blokken en de regelaar; simuleren op de pc</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Xcos</p></td>
+<td><p>Rechtsklik op de superblock → <em>Code generation</em>, in een eigen map, bijv. <code class="docutils literal notranslate"><span class="pre">scilab/codegen/HIL</span></code> met naam <code class="docutils literal notranslate"><span class="pre">HIL</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>Scilab-console</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target(scs_m,</span> <span class="pre">&quot;&lt;map&gt;&quot;,</span> <span class="pre">&quot;&lt;naam&gt;&quot;)</span></code> zet de code klaar voor het board (of stap 2 en 3 samen: <code class="docutils literal notranslate"><span class="pre">nodemcu_codegen(scs_m,</span> <span class="pre">&quot;&lt;map&gt;&quot;,</span> <span class="pre">&quot;&lt;naam&gt;&quot;)</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>PlatformIO</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span> <span class="pre">-t</span> <span class="pre">upload</span></code> in <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos/target/esp32</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>Seriële monitor of Scilab</p></td>
+<td><p>Klokgenerator aan; <code class="docutils literal notranslate"><span class="pre">s</span></code> toont de timing; scope-signalen naar Teleplot, of <a class="reference internal" href="scilab_xcos/live.html"><span class="std std-doc">live in Scilab</span></a> met <code class="docutils literal notranslate"><span class="pre">nodemcu_live()</span></code> inclusief live instelbare parameters</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition important">
+<p class="admonition-title">Belangrijk</p>
+<p>De meeste problemen ontstaan doordat de map en de naam in stap 3 niet precies overeenkomen met stap 2, of doordat code in de toolboxmap zelf wordt gegenereerd. Lees <a class="reference internal" href="scilab_xcos/valkuilen.html"><span class="std std-doc">Tips en valkuilen</span></a> voordat je begint.</p>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="systeemtests/controlloopadjustable.html" class="btn btn-neutral float-left" title="030 Instelbare regeling, vroege versie (ControlLoopAdjustable)" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="scilab_xcos/overzicht.html" class="btn btn-neutral float-right" title="Overzicht en architectuur" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

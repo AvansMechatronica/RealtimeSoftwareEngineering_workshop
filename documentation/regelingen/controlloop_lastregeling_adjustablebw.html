@@ -1,0 +1,429 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Positieregeling slede (ControlLoop_LastRegeling_AdjustableBW) &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Systeemtests" href="../systeemtests.html" />
+    <link rel="prev" title="Regelingen" href="../regelingen.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../regelingen.html">Regelingen</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Positieregeling slede (ControlLoop_LastRegeling_AdjustableBW)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#kernpunten">Kernpunten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#architectuur-en-taken">Architectuur en taken</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#synchronisatie-objecten">Synchronisatie-objecten</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#regellus">Regellus</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hardware-aansturing">Hardware-aansturing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#realtime-aspecten">Realtime-aspecten</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#regeltechnische-en-veiligheidsrisico-s">Regeltechnische en veiligheidsrisico’s</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#aanbevelingen">Aanbevelingen</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../regelingen.html">Regelingen</a></li>
+      <li class="breadcrumb-item active">Positieregeling slede (ControlLoop_LastRegeling_AdjustableBW)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/regelingen/controlloop_lastregeling_adjustablebw.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="positieregeling-slede-controlloop-lastregeling-adjustablebw">
+<span id="positieregeling-slede-controlloop_lastregeling_adjustablebw"></span><h1>Positieregeling slede (ControlLoop_LastRegeling_AdjustableBW)<a class="headerlink" href="#positieregeling-slede-controlloop-lastregeling-adjustablebw" title="Link to this heading"></a></h1>
+<p>Analyse van <code class="docutils literal notranslate"><span class="pre">workspace/examples/ControlLoop_LastRegeling_AdjustableBW</span></code> (ESP32, PlatformIO, ESP32-framework met FreeRTOS), inclusief de gebruikte bibliotheken in <code class="docutils literal notranslate"><span class="pre">workspace/libraries</span></code>. Zie ook de projectbeschrijving onder <a class="reference internal" href="../examples/ControlLoop_LastRegeling_AdjustableBW.html"><span class="std std-doc">Voorbeeldprogramma’s</span></a>.</p>
+<section id="kernpunten">
+<h2>Kernpunten<a class="headerlink" href="#kernpunten" title="Link to this heading"></a></h2>
+<p><strong>Wat het project doet.</strong> Het project regelt de positie van een slede die via een tandriem wordt aangedreven. Mechanisch is dat een tweemassasysteem: motor + poelie 1 + slede 1, dan de riem, dan poelie 2 + slede 2. De slede volgt een vast, jerk-begrensd bewegingsprofiel over 0,15 m.</p>
+<p><strong>De naam dekt de lading niet helemaal.</strong> “LastRegeling” suggereert regeling op de lastkant, maar de code regelt de motorkant (<code class="docutils literal notranslate"><span class="pre">PosctrlRunControllerMotorSide</span></code>, encoderkanaal 1). Encoderkanaal 0 wordt alleen op nul gezet en nooit gelezen. De lastbandbreedte <code class="docutils literal notranslate"><span class="pre">wbl</span></code> wordt berekend, maar nergens gebruikt.</p>
+<p><strong>De realtime-structuur is didactisch sterk.</strong> Een hardware-timer van 1 kHz laat een ISR een binaire semafoor geven, en een taak doet daarna het werk (deferred interrupt processing). Daarnaast komen een queue (als mailbox), een event group, een mutex en een spinlock voor. Vrijwel alle FreeRTOS-primitieven van de module zitten in dit ene project.</p>
+<p><strong>De belangrijkste risico’s:</strong></p>
+<ol class="arabic simple">
+<li><p>De regeltaak draait op prioriteit 0, de laagste van het hele systeem.</p></li>
+<li><p>Volgens de modelparameters in de code vraagt het bewegingsprofiel 4 tot 65 keer meer stuurspanning dan de DAC kan leveren (±10 V). De regelaar zit dus in verzadiging, zonder anti-windup.</p></li>
+<li><p>Bij een bandbreedtefactor van 0,4 ligt de bandbreedte (128 Hz) te dicht bij de samplefrequentie (1 kHz). Daarbij geeft één encodertel al ongeveer 4 V stuurspanning.</p></li>
+<li><p>Tijdens het regelen worden de eindschakelaars en de ESCON-overload niet bewaakt.</p></li>
+<li><p>Bij een herstart wordt de toestand van de regelaar niet gereset. Elke nieuwe run begint daardoor met een sprong.</p></li>
+</ol>
+</section>
+<section id="architectuur-en-taken">
+<h2>Architectuur en taken<a class="headerlink" href="#architectuur-en-taken" title="Link to this heading"></a></h2>
+<p>De applicatie bestaat uit drie eigen taken, plus vier taken uit de bibliotheken en het ESP32-framework. Alle eigen taken worden met <code class="docutils literal notranslate"><span class="pre">xTaskCreate</span></code> gestart, dus zonder vaste core.</p>
+<p><img alt="Taken, ISR en RTOS-objecten van het project" src="../../_images/controlloop_taken_relaties.png" /></p>
+<p>Lees het diagram van boven naar beneden. De ISR en de twee hulptaken geven signalen en data via vier RTOS-objecten door aan <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code>. Die taak bereikt de hardware via de SPI-mutex. De taken links gaan allemaal vóór de regeltaak.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Taak</p></th>
+<th class="head"><p>Prioriteit</p></th>
+<th class="head"><p>Stack</p></th>
+<th class="head"><p>Activering</p></th>
+<th class="head"><p>Functie</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tsk_Printf</span></code> (ts_printf-lib)</p></td>
+<td><p>configMAX_PRIORITIES − 2 (23)</p></td>
+<td><p>2 × min</p></td>
+<td><p>queue met berichten</p></td>
+<td><p>Thread-safe printen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tsk_Heartbeat</span></code></p></td>
+<td><p>1</p></td>
+<td><p>2 × min</p></td>
+<td><p>periodiek</p></td>
+<td><p>Blauwe led laten knipperen</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">CommandConsole</span></code></p></td>
+<td><p>1</p></td>
+<td><p>4096 B</p></td>
+<td><p>seriële invoer</p></td>
+<td><p>Commando’s, waaronder <code class="docutils literal notranslate"><span class="pre">controlloopstats</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">loopTask</span></code> (ESP32)</p></td>
+<td><p>1</p></td>
+<td><p>standaard</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">delay(500)</span></code></p></td>
+<td><p>Doet niets</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code></p></td>
+<td><p><strong>0</strong></p></td>
+<td><p>4 × min</p></td>
+<td><p>timersemafoor, 1 ms</p></td>
+<td><p>Homing, regellus, herstart</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tsk_Button</span></code></p></td>
+<td><p>0</p></td>
+<td><p>4 × min</p></td>
+<td><p>polling, 10 ms</p></td>
+<td><p>Knop SW1 → herstartsemafoor</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tsk_ParamHandler</span></code></p></td>
+<td><p>0</p></td>
+<td><p>4 × min</p></td>
+<td><p>polling, 10 ms</p></td>
+<td><p>Potmeter (ADC 0) → bandbreedtefactor; knop 2 toont de waarde</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Verloop.</strong> Na het opstarten wacht <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code> via de event group tot beide hulptaken draaien. Daarna zet hij de ESCON aan, doet homing naar links, zet de encoders op nul en wacht op SW1. Elke run begint opnieuw met homing en een reset van de encoders. Daarna leest de taak de bandbreedtefactor (<code class="docutils literal notranslate"><span class="pre">xQueuePeek</span></code>), berekent de regelaarparameters en draait de 1 ms-lus tot SW1 opnieuw wordt ingedrukt.</p>
+<section id="synchronisatie-objecten">
+<h3>Synchronisatie-objecten<a class="headerlink" href="#synchronisatie-objecten" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Object</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Van → naar</p></th>
+<th class="head"><p>Doel</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TimerInterruptSemaphore</span></code></p></td>
+<td><p>binaire semafoor</p></td>
+<td><p>ISR → <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code></p></td>
+<td><p>1 ms-tik doorgeven</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">handle_RestartSemaphore</span></code></p></td>
+<td><p>binaire semafoor</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tsk_Button</span></code> → <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code></p></td>
+<td><p>Start en stop van een run</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">handle_ParameterQueue</span></code></p></td>
+<td><p>queue, lengte 1</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tsk_ParamHandler</span></code> → <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code></p></td>
+<td><p>Mailbox: <code class="docutils literal notranslate"><span class="pre">xQueueOverwrite</span></code> + <code class="docutils literal notranslate"><span class="pre">xQueuePeek</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">handle_ThreadEventGroup</span></code></p></td>
+<td><p>event group, BIT_0 en BIT_1</p></td>
+<td><p>hulptaken → <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code></p></td>
+<td><p>Opstart-rendez-vous</p></td>
+</tr>
+<tr class="row-even"><td><p>SPI-mutex (spi_lib)</p></td>
+<td><p>mutex</p></td>
+<td><p>alle SPI-gebruikers</p></td>
+<td><p>Gedeelde bus voor QC, DAC en ADC</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">controlLoopStatsLock</span></code></p></td>
+<td><p>spinlock (portMUX)</p></td>
+<td><p>ISR, <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code>, console</p></td>
+<td><p>Tellers voor statistiek</p></td>
+</tr>
+</tbody>
+</table>
+<p>De mailbox (lengte 1, overschrijven en peeken) is een goed voorbeeld van “de laatste waarde telt”. De event group garandeert dat de queue gevuld is voordat de regeltaak hem leest. Die volgorde staat alleen impliciet in de code (zie ook punt 8 in <code class="docutils literal notranslate"><span class="pre">FREERTOS_ISSUES.md</span></code> in de projectmap).</p>
+</section>
+</section>
+<section id="regellus">
+<h2>Regellus<a class="headerlink" href="#regellus" title="Link to this heading"></a></h2>
+<p>De regelaar is een PID in serievorm met gefilterde D-actie (lead-lag met integrator). Hij is ingesteld volgens de stijfheidsregel en met Tustin gediscretiseerd. Daarbij komen een derdegraads bewegingsprofiel en versnellings-feedforward. Alles staat in <code class="docutils literal notranslate"><span class="pre">position_controller_motor.cpp</span></code>.</p>
+<p><strong>Model.</strong> Het model is een tweemassasysteem met riemstijfheid K12 = 1525 Nm/rad. Je1 ≈ 9,2·10⁻⁴ kgm² (motor via de 6,6:1-vertraging, poelie 1, slede 1) en Je2 ≈ 6,5·10⁻⁴ kgm² (slede 2, poelie 2). De resonantie ligt op ωr ≈ 2005 rad/s (319 Hz), de antiresonantie op ongeveer 245 Hz. De vraag in de code (“is this correct???? Hans???”) over <code class="docutils literal notranslate"><span class="pre">Je1m</span></code>/<code class="docutils literal notranslate"><span class="pre">Je2m</span></code> is met ja te beantwoorden. Delen door i0² rekent de traagheid aan de lastzijde terug naar de motoras, en dat klopt met de eenheden van de encoderhoek en <code class="docutils literal notranslate"><span class="pre">fiemax</span></code>.</p>
+<p><strong>Regelaar.</strong></p>
+<div class="math notranslate nohighlight">
+\[C(s) = K_p \frac{(1 + s\tau_d)(1 + s\tau_i)}{s\tau_i (1 + s\tau_f)}, \quad \tau_d = \frac{3}{\omega_b},\; \tau_i = \frac{10}{\omega_b},\; \tau_f = \frac{1}{3\omega_b},\; K_p = \frac{\omega_b^2 (J_{e1m}+J_{e2m})}{K_a K_t}\]</div>
+<p>De coëfficiënten p0..p2 en q0..q2 zijn een correcte Tustin-omzetting (s = 2/Ts · (1−z⁻¹)/(1+z⁻¹)); dat is nagerekend. De uitgang is een spanning naar de ESCON in stroommodus (Ka = 0,2 A/V, Kt = 0,0435 Nm/A).</p>
+<p><strong>Sample-tijd.</strong> Ts = 1 ms staat twee keer in de code: als <code class="docutils literal notranslate"><span class="pre">const</span> <span class="pre">double</span> <span class="pre">Ts</span> <span class="pre">=</span> <span class="pre">0.001</span></code> en als <code class="docutils literal notranslate"><span class="pre">InitializePeriodicTimer(1000)</span></code>. Die twee zijn niet aan elkaar gekoppeld (“must match external clock!!”). De tijd van het profiel loopt via <code class="docutils literal notranslate"><span class="pre">tickCount</span></code>, dus via het aantal doorlopen lussen en niet via de werkelijke tijd.</p>
+<p><strong>Instelbare bandbreedte.</strong> De potmeter op ADC-kanaal 0 geeft een factor tussen 0,1 en 0,4, en ωb = factor · ωr. Een nieuwe waarde gaat pas in bij de volgende start met SW1, niet tijdens een run. Dat is veilig. De profielduur <code class="docutils literal notranslate"><span class="pre">tmax</span> <span class="pre">=</span> <span class="pre">5·2π/ωb</span></code> schaalt mee, dus een hogere bandbreedte betekent ook een sneller (zwaarder) profiel. In de code staat dit gemarkeerd als “TEST”; het origineel gebruikte 0,3·ωr.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Factor</p></th>
+<th class="head"><p>ωb</p></th>
+<th class="head"><p>Kp</p></th>
+<th class="head"><p>Profielduur</p></th>
+<th class="head"><p>fs / fb</p></th>
+<th class="head"><p>Stuurspanning per encodertel (P / hoogfrequent)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0,1</p></td>
+<td><p>200 rad/s (32 Hz)</p></td>
+<td><p>166 V/rad</p></td>
+<td><p>157 ms</p></td>
+<td><p>31</p></td>
+<td><p>0,25 V / 2,3 V</p></td>
+</tr>
+<tr class="row-odd"><td><p>0,4</p></td>
+<td><p>802 rad/s (128 Hz)</p></td>
+<td><p>2657 V/rad</p></td>
+<td><p>39 ms</p></td>
+<td><p>7,8</p></td>
+<td><p>4,1 V / 37 V</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Setpoint en feedforward.</strong> Het setpoint is een jerk-begrensd derdegraads profiel over xmax = 0,15 m. Dat is 30 rad motorhoek, ongeveer 19.600 encodertellen bij de 4096 tellen per omwenteling die de code aanneemt. Het profiel start na 0,1 s. De feedforward is <code class="docutils literal notranslate"><span class="pre">ffdM</span> <span class="pre">=</span> <span class="pre">J·α/C2</span></code>.</p>
+<p><strong>Meetuitgangen.</strong> DAC-kanaal 2 geeft het setpoint en kanaal 3 de regelfout. Daarmee is de regeling direct op een scope te volgen.</p>
+</section>
+<section id="hardware-aansturing">
+<h2>Hardware-aansturing<a class="headerlink" href="#hardware-aansturing" title="Link to this heading"></a></h2>
+<p>Alle randapparatuur behalve de digitale I/O en knop 0 hangt aan één VSPI-bus met een chip-select-decoder van 3 bits. <code class="docutils literal notranslate"><span class="pre">ConfigureHardware()</span></code> initialiseert alles in één statische <code class="docutils literal notranslate"><span class="pre">HardwareConfig</span></code>, die als taakparameter wordt doorgegeven.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Onderdeel</p></th>
+<th class="head"><p>Chip</p></th>
+<th class="head"><p>Gebruik in dit project</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Quadratuurteller</p></td>
+<td><p>LS7366 (2 kanalen)</p></td>
+<td><p>Kanaal 1 = motorencoder (teken omgekeerd); kanaal 0 wordt alleen gereset</p></td>
+</tr>
+<tr class="row-odd"><td><p>DAC</p></td>
+<td><p>MCP4922, ±10 V</p></td>
+<td><p>Kanaal 0 = motorspanning naar ESCON; 2 = setpoint; 3 = fout</p></td>
+</tr>
+<tr class="row-even"><td><p>ADC</p></td>
+<td><p>MCP3208</p></td>
+<td><p>Kanaal 0 = potmeter bandbreedte; 6 en 7 = knoppen 1 en 2</p></td>
+</tr>
+<tr class="row-odd"><td><p>Digitale I/O</p></td>
+<td><p>dio_lib</p></td>
+<td><p>In: eindschakelaar links/rechts, Atom-fout, ESCON-overload. Uit: ESCON enable, power-on</p></td>
+</tr>
+<tr class="row-even"><td><p>Knop SW1</p></td>
+<td><p>GPIO</p></td>
+<td><p>Start en herstart (knop 0, <code class="docutils literal notranslate"><span class="pre">digitalRead</span></code>)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Motor + versterker</p></td>
+<td><p>Faulhaber + ESCON</p></td>
+<td><p>Stroomgestuurd, 6,6:1-vertraging, poelie R = 33 mm</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Homing.</strong> <code class="docutils literal notranslate"><span class="pre">MotorGotoHomePosition</span></code> zet een vaste spanning op de motor (−4 V links, +6 V rechts) en pollt de eindschakelaar in een busy-wait zonder time-out. Daarna wacht de taak 1 s.</p>
+<p><strong>Opvallend.</strong> De DAC-bibliotheek begrenst de spanning op ±10 V (<code class="docutils literal notranslate"><span class="pre">constrain</span></code>). Dat is de enige begrenzing in de stuurketen. <code class="docutils literal notranslate"><span class="pre">dio.SetBit(1)</span></code> in <code class="docutils literal notranslate"><span class="pre">StartApplicationTasks</span></code> zet de ESCON aan (power-on), maar staat er als magisch getal in plaats van <code class="docutils literal notranslate"><span class="pre">BIT_ESCON_POWERON</span></code>.</p>
+<p>De herstartknop gebruikt een eigen globaal object <code class="docutils literal notranslate"><span class="pre">button</span> <span class="pre">restartButton</span></code>, en dat wordt nooit geïnitialiseerd. Het werkt toevallig, omdat knop 0 alleen <code class="docutils literal notranslate"><span class="pre">digitalRead</span></code> doet en de pin al door <code class="docutils literal notranslate"><span class="pre">hardwareConfig-&gt;buttons.Init</span></code> is ingesteld. Wordt de herstartknop ooit verplaatst naar knop 1 of 2, dan volgt een null-pointer (<code class="docutils literal notranslate"><span class="pre">m_adc</span></code>).</p>
+</section>
+<section id="realtime-aspecten">
+<h2>Realtime-aspecten<a class="headerlink" href="#realtime-aspecten" title="Link to this heading"></a></h2>
+<p>De triggering is goed opgezet, maar de regeltaak heeft geen enkele voorrang en de rekentijd per cyclus is nooit gemeten.</p>
+<ul class="simple">
+<li><p><strong>Prioriteit.</strong> <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code> draait op prioriteit 0, gelijk aan de idle-taak. De printf-taak (23) en de console-, heartbeat- en ESP32-looptaak (1) gaan allemaal voor. Vooral <code class="docutils literal notranslate"><span class="pre">tsk_Printf</span></code> veroorzaakt jitter: elke <code class="docutils literal notranslate"><span class="pre">ts_printf</span></code> uit een andere taak onderbreekt de regellus voor seriële uitvoer op 115200 baud.</p></li>
+<li><p><strong>Gemiste tikken.</strong> Omdat de semafoor binair is, smelten twee tikken samen tot één als de lus te laat is. De ISR telt dat netjes (<code class="docutils literal notranslate"><span class="pre">missedTimerInterruptCount</span></code>). Regelaar en profiel nemen echter aan dat er precies 1 ms verstreken is. Een gemiste tik maakt het profiel trager, en de discrete regelaar klopt dan niet meer.</p></li>
+<li><p><strong>Statistiek.</strong> <code class="docutils literal notranslate"><span class="pre">controlloopstats</span></code> deelt het aantal doorlopen lussen door de tijd sinds de start van de timer. Die tijd omvat ook homing en het wachten op SW1, dus de getoonde lusfrequentie is te laag en zegt weinig.</p></li>
+<li><p><strong>Core-affiniteit.</strong> Er is geen pinning, dus de regeltaak kan tussen core 0 en 1 wisselen (punt 6 in <code class="docutils literal notranslate"><span class="pre">FREERTOS_ISSUES.md</span></code>).</p></li>
+<li><p><strong>Gedeelde SPI-bus.</strong> De regeltaak deelt de SPI-mutex met <code class="docutils literal notranslate"><span class="pre">tsk_ParamHandler</span></code> (potmeter en knop 2 via de ADC). Nu is dat onschuldig, omdat beide op prioriteit 0 staan. Zodra de regeltaak een hogere prioriteit krijgt, ontstaat het klassieke patroon van prioriteitsinversie. De FreeRTOS-mutex vangt dat op met priority inheritance, en de blokkeertijd is één ADC-transactie. Dit is een mooi lesvoorbeeld.</p></li>
+<li><p><strong>Rekentijd.</strong> Per cyclus doet de taak één LS7366-uitlezing en drie DAC-transacties over SPI. Daarnaast rekent hij in <code class="docutils literal notranslate"><span class="pre">double</span></code> met tot zes <code class="docutils literal notranslate"><span class="pre">pow()</span></code>-aanroepen. De FPU van de ESP32 doet alleen single precision, dus <code class="docutils literal notranslate"><span class="pre">double</span></code> wordt in software uitgerekend. De uitvoertijd wordt nergens gemeten, ook niet met een GPIO-toggle of <code class="docutils literal notranslate"><span class="pre">micros()</span></code>.</p></li>
+<li><p><strong>Overbodig.</strong> <code class="docutils literal notranslate"><span class="pre">vTaskDelay(0)</span></code> aan het eind van de lus doet niets nuttigs, want de taak blokkeert toch al op de semafoor.</p></li>
+<li><p><strong>Busy-waits.</strong> De homing en het wachten tot een knop wordt losgelaten zijn lege lussen zonder <code class="docutils literal notranslate"><span class="pre">vTaskDelay</span></code>. Op prioriteit 0 valt dat mee, maar na een prioriteitsverhoging kan de task watchdog afgaan (punt 2 in <code class="docutils literal notranslate"><span class="pre">FREERTOS_ISSUES.md</span></code>).</p></li>
+<li><p><strong>ts_printf.</strong> De bibliotheek roept <code class="docutils literal notranslate"><span class="pre">pvPortMalloc</span></code> aan binnen een kritieke sectie (spinlock). Op de ESP32 is dat af te raden, omdat de interrupts op die core al die tijd uit staan.</p></li>
+</ul>
+</section>
+<section id="regeltechnische-en-veiligheidsrisico-s">
+<span id="regeltechnische-en-veiligheidsrisicos"></span><h2>Regeltechnische en veiligheidsrisico’s<a class="headerlink" href="#regeltechnische-en-veiligheidsrisico-s" title="Link to this heading"></a></h2>
+<p>De cijfers hieronder volgen uit de modelparameters in de code (sledemassa’s van 0,5 kg, Ka = 0,2 A/V). Wijkt de opstelling daarvan af, dan verschuiven de getallen, maar de orde van grootte blijft gelijk.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Risico</p></th>
+<th class="head"><p>Waar</p></th>
+<th class="head"><p>Gevolg</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Profiel vraagt meer dan de versterker kan leveren</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PosctrlInitParameters</span></code></p></td>
+<td><p>Alleen de feedforward vraagt al 40 V (factor 0,1) tot 646 V (factor 0,4), terwijl de DAC maximaal 10 V geeft. De piekversnelling van de slede is 49 tot 782 m/s². De regelaar zit dus grotendeels in verzadiging.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Geen anti-windup</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uth1_window</span></code></p></td>
+<td><p>Tijdens verzadiging blijft de integrator oplopen. Daarna volgt overshoot.</p></td>
+</tr>
+<tr class="row-even"><td><p>Bandbreedte te dicht bij Ts</p></td>
+<td><p>factor 0,3 tot 0,4</p></td>
+<td><p>fs/fb = 7,8 bij factor 0,4. Een halve sample vertraging (ZOH) kost bij ωb ongeveer 23° fasemarge. De filterpool (3ωb = 2406 rad/s) ligt dicht bij Nyquist (3142 rad/s).</p></td>
+</tr>
+<tr class="row-odd"><td><p>Encoderkwantisatie</p></td>
+<td><p>Kp bij factor 0,4</p></td>
+<td><p>Eén tel geeft ongeveer 4 V (P-actie), hoogfrequent ongeveer 37 V. Dat leidt tot limit cycling en hoorbare ruis.</p></td>
+</tr>
+<tr class="row-even"><td><p>Geen bewaking tijdens het regelen</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ControlLoop</span></code></p></td>
+<td><p>Eindschakelaars en ESCON-overload worden niet gelezen. Bij een instabiele instelling rijdt de slede tegen de aanslag.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Toestand niet gereset bij herstart</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PosctrlInitParameters</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">uth1_window</span></code>, <code class="docutils literal notranslate"><span class="pre">error_th1_window</span></code> en <code class="docutils literal notranslate"><span class="pre">elapsedTimeSec</span></code> houden de waarden van de vorige run vast. De eerste cyclus rekent zelfs met de oude tijd, dus met setpoint = <code class="docutils literal notranslate"><span class="pre">fiemax</span></code>. Het gevolg is een sprong bij de start.</p></td>
+</tr>
+<tr class="row-even"><td><p>Herstartsemafoor kan al gezet zijn</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">handle_RestartSemaphore</span></code></p></td>
+<td><p>Wie tijdens de homing op SW1 drukt, stopt de volgende run al na 1 ms.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Homing zonder time-out</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">MotorGotoHomePosition</span></code></p></td>
+<td><p>Bij een defecte eindschakelaar blijft de motor eindeloos doordraaien.</p></td>
+</tr>
+<tr class="row-even"><td><p>Lege foutafhandeling</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">StartApplicationTasks</span></code></p></td>
+<td><p>Als het aanmaken van een queue, semafoor of taak mislukt, valt dat niet op (punt 7 in <code class="docutils literal notranslate"><span class="pre">FREERTOS_ISSUES.md</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+<p>Kleinere punten: <code class="docutils literal notranslate"><span class="pre">pi</span> <span class="pre">=</span> <span class="pre">3.14159</span></code> in plaats van <code class="docutils literal notranslate"><span class="pre">M_PI</span></code>, de ongebruikte variabelen <code class="docutils literal notranslate"><span class="pre">Jstar</span></code> en <code class="docutils literal notranslate"><span class="pre">wbl</span></code>, de schaduwvariabele <code class="docutils literal notranslate"><span class="pre">hardwareConfig</span></code> in <code class="docutils literal notranslate"><span class="pre">control_task.cpp</span></code>, en de stack-overflow-hooks die met <code class="docutils literal notranslate"><span class="pre">#if</span> <span class="pre">0</span></code> uitgeschakeld zijn.</p>
+</section>
+<section id="aanbevelingen">
+<h2>Aanbevelingen<a class="headerlink" href="#aanbevelingen" title="Link to this heading"></a></h2>
+<p>De eerste vier punten zijn kleine aanpassingen die het project direct veiliger en beter meetbaar maken. Punt 5 en 6 vragen een inhoudelijke keuze.</p>
+<ol class="arabic simple">
+<li><p><strong>Prioriteit en core.</strong> Start <code class="docutils literal notranslate"><span class="pre">tsk_Control</span></code> met <code class="docutils literal notranslate"><span class="pre">xTaskCreatePinnedToCore</span></code> op core 1, met een hoge prioriteit boven die van <code class="docutils literal notranslate"><span class="pre">tsk_Printf</span></code> (of verlaag <code class="docutils literal notranslate"><span class="pre">tsk_Printf</span></code>). Geef de hulptaken prioriteit 1 of 2, en voeg daarna <code class="docutils literal notranslate"><span class="pre">vTaskDelay(1)</span></code> toe in de busy-waits.</p></li>
+<li><p><strong>Reset bij herstart.</strong> Zet in <code class="docutils literal notranslate"><span class="pre">PosctrlInitParameters</span></code> ook <code class="docutils literal notranslate"><span class="pre">uth1_window</span></code>, <code class="docutils literal notranslate"><span class="pre">error_th1_window</span></code> en <code class="docutils literal notranslate"><span class="pre">elapsedTimeSec</span></code> op nul. Leeg de herstartsemafoor (<code class="docutils literal notranslate"><span class="pre">xSemaphoreTake(...,</span> <span class="pre">0)</span></code>) vóór elke run.</p></li>
+<li><p><strong>Bewaking in de lus.</strong> Controleer elke cyclus de eindschakelaars en <code class="docutils literal notranslate"><span class="pre">MotorHasOverload()</span></code>. Stop bij een melding de motor en verlaat de lus. Geef de homing een time-out.</p></li>
+<li><p><strong>Meten.</strong> Zet een GPIO hoog en weer laag rond <code class="docutils literal notranslate"><span class="pre">PosctrlRunControllerMotorSide</span></code> en bekijk dat op een scope, of log de maximale uitvoertijd met <code class="docutils literal notranslate"><span class="pre">micros()</span></code>. Laat de statistiek alleen tellen tijdens de regellus. Koppel <code class="docutils literal notranslate"><span class="pre">Ts</span></code> en het timerinterval aan één constante.</p></li>
+<li><p><strong>Regelaar en profiel.</strong> Maak <code class="docutils literal notranslate"><span class="pre">tmax</span></code> onafhankelijk van ωb, of begrens het profiel op wat de versterker kan leveren. Voeg anti-windup toe en beperk de factor tot ongeveer 0,25 (fs/fb ≥ 12). Overweeg <code class="docutils literal notranslate"><span class="pre">float</span></code> in plaats van <code class="docutils literal notranslate"><span class="pre">double</span></code> te gebruiken, zodat de hardware-FPU het rekenwerk doet.</p></li>
+<li><p><strong>Naam en doel.</strong> Hernoem het project, of maak er echt een lastregeling van (encoderkanaal 0, lastzijde).</p></li>
+</ol>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="../regelingen.html" class="btn btn-neutral float-left" title="Regelingen" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="../systeemtests.html" class="btn btn-neutral float-right" title="Systeemtests" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
