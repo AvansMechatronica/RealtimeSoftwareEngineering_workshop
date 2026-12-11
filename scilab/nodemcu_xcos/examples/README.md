@@ -31,7 +31,7 @@ instellen*). Pas ze daar aan; alle blokken gebruiken die namen.
 ## Gebruik
 
 ```scilab
-exec("<pad>/scilab/nodemcu_xcos/loader.sce", -1);
+exec("<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce", -1);
 exec("<pad>/scilab/nodemcu_xcos/examples/voorbeeld2_pid_adc_dac.sce", -1);
 ```
 

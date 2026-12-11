@@ -113,9 +113,9 @@ function blk = nmv_const(expr, value)
     blk.model.out2 = size(value, 2);
 endfunction
 
-// versterking (GAINBLK_f)
+// versterking (GAINBLK, werkt ook op vectoren)
 function blk = nmv_gain(expr, value)
-    blk = GAINBLK_f("define");
+    blk = GAINBLK("define");
     blk.graphics.exprs = expr;
     blk.model.rpar = value;
 endfunction
@@ -177,6 +177,13 @@ function sb = nmv_superblock(inner, title, outsizes)
     sb.model.out2 = ones(outsizes(:));
     sb.model.outtyp = ones(outsizes(:));
     sb.model.evtin = 1;
+    n = size(outsizes, "*");
+    sb.graphics.pin = [];
+    sb.graphics.pout = zeros(n, 1);
+    sb.graphics.pein = 0;
+    sb.graphics.peout = [];
+    sb.graphics.in_implicit = [];
+    sb.graphics.out_implicit = emptystr(n, 1) + "E";
     sb.graphics.sz = [100, 80];
     sb.graphics.style = "SUPER_f;displayedLabel=" + title;
 endfunction

@@ -4,19 +4,20 @@
 //
 // Roept de door Xcos gegenereerde superblock-functie aan.
 //
-// De Xcos-codegeneratie ("Code generation" op een superblock) vervangt de
-// superblock door een type-4 blok met computational function
-// HIL_MODEL_NAME(scicos_block *, int flag). Wij roepen die hier aan met de
-// standaard scicos-flags:
+// De Xcos-codegeneratie ("Code generation" op een superblock) maakt een
+// type-4 blok met computational function
+//     int HIL_MODEL_NAME(scicos_block *block, int flag)
+// (in generated/<naam>.c). Die functie haalt ALLES uit zijn eigen
+// blokstructuur: parameters (rpar, ipar, opar), discrete toestand en
+// werkruimte (z), de buffers van alle interne links (oz) en de uitgangen.
+// Die waarden staan in <naam>_c.sci en worden door nodemcu_prepare_target()
+// naar generated/hil_model_data.c geschreven. Hier zetten we de blokstructuur
+// op en roepen we de functie aan met de standaard scicos-flags:
 //   init : flag 4 (Initialization)
 //   stap : flag 1 (OutputUpdate), daarna flag 2 (StateUpdate)
 //   einde: flag 5 (Ending)
 //
-// TODO (bij eerste echte codegeneratie): controleer naam en signatuur van de
-// gegenereerde functie en welke velden van scicos_block hij gebruikt
-// (nevprt, work, ...). Pas dit bestand zo nodig aan; main.cpp blijft gelijk.
-//
-// Revision: V0.1 (opzet)
+// Revision: V0.2
 // Modified: 11-12-2026
 //
 ///////////////////////////////////////////////////////////////////////////////
@@ -25,6 +26,7 @@
 
 #include "scicos_block4.h"
 #include "nodemcu_target_config.h"
+#include "hil_model_data.h"
 #include "xcos_model_glue.h"
 
 // De superblock heeft één activatie-ingang en geen data-ingangen: alle I/O
@@ -50,6 +52,9 @@ double nodemcu_current_time = 0.0;
 
 static scicos_block modelBlock;
 static void        *modelWork = NULL;
+static double       dummyZero = 0.0;
+static double       dummyXd[1];
+static int          dummyMode[1];
 
 static int call_model(int flag)
 {
@@ -71,11 +76,42 @@ int xcos_model_init(void)
         outSz[2 * HIL_N_OUT_PORTS + i] = 10;        // SCSREAL_N (double)
         offset += sizes[i];
     }
-    modelBlock.nout   = HIL_N_OUT_PORTS;
-    modelBlock.outsz  = outSz;
-    modelBlock.outptr = outPtrs;
-    modelBlock.nevprt = 1;          // geactiveerd via activatie-ingang 1
-    modelBlock.work   = &modelWork;
+
+    modelBlock.type    = 4;
+    modelBlock.nevprt  = 1;          // geactiveerd via activatie-ingang 1
+
+    modelBlock.nz      = HIL_NZ;
+    modelBlock.z       = HIL_Z;
+    modelBlock.noz     = HIL_OZ_N;
+    modelBlock.ozptr   = HIL_OZ_PTR;
+    modelBlock.ozsz    = HIL_OZ_SZ;
+    modelBlock.oztyp   = HIL_OZ_TYP;
+
+    modelBlock.nrpar   = HIL_NRPAR;
+    modelBlock.rpar    = HIL_RPAR;
+    modelBlock.nipar   = HIL_NIPAR;
+    modelBlock.ipar    = HIL_IPAR;
+    modelBlock.nopar   = HIL_OPAR_N;
+    modelBlock.oparptr = HIL_OPAR_PTR;
+    modelBlock.oparsz  = HIL_OPAR_SZ;
+    modelBlock.opartyp = HIL_OPAR_TYP;
+
+    modelBlock.nin     = 0;
+    modelBlock.nout    = HIL_N_OUT_PORTS;
+    modelBlock.outsz   = outSz;
+    modelBlock.outptr  = outPtrs;
+
+    modelBlock.nx      = 0;
+    modelBlock.x       = &dummyZero;
+    modelBlock.xd      = dummyXd;
+    modelBlock.res     = dummyXd;
+    modelBlock.ng      = 0;
+    modelBlock.g       = &dummyZero;
+    modelBlock.nmode   = 0;
+    modelBlock.mode    = dummyMode;
+
+    modelBlock.work    = &modelWork;
+
     nodemcu_current_time = 0.0;
     return call_model(4);
 }

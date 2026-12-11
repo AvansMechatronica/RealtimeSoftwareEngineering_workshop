@@ -11,10 +11,10 @@
 // met een oscilloscoop; de vertraging is maximaal één klokperiode.
 // DO bit 0 en 1 (ESCON enable/power-on) worden bewust NIET gebruikt.
 //
-// Gebruik: exec loader.sce; daarna exec dit script.
+// Gebruik: exec nodemcu_loader.sce; daarna exec dit script.
 
 if ~exists("NODEMCU_ADC") then
-    error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/loader.sce"", -1)");
+    error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
 here = get_absolute_file_path("voorbeeld1_io_test.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);

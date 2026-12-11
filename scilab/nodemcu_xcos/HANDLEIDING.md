@@ -46,15 +46,15 @@ Start Scilab, ga naar de map van de toolbox en voer uit:
 
 ```scilab
 cd("<pad-naar-repo>/scilab/nodemcu_xcos");
-exec builder.sce, -1;   // alleen de eerste keer, of na wijzigingen in macros/ of src/c/
-exec loader.sce, -1;    // elke nieuwe Scilab-sessie
+exec nodemcu_builder.sce, -1;   // alleen de eerste keer, of na wijzigingen in macros/ of src/c/
+exec nodemcu_loader.sce, -1;    // elke nieuwe Scilab-sessie
 xcos();
 ```
 
 In de palettenbrowser van Xcos (*Weergave > Palettenbrowser*) staat nu het palet
 **NodeMCU HIL** met zes blokken.
 
-Tip: zet de `exec loader.sce` in je `~/.scilab` (of `SCIHOME/scilab.ini`) zodat
+Tip: zet de `exec nodemcu_loader.sce` in je `~/.scilab` (of `SCIHOME/scilab.ini`) zodat
 het palet altijd geladen is.
 
 ---
@@ -177,7 +177,7 @@ hardware; de blokken gebruiken een eenvoudig testmodel:
 
 Zo kun je controleren of het diagram compileert, of de dimensies kloppen en of
 de regelaar in grote lijnen doet wat je verwacht. Wil je een realistischer
-procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en voer `builder.sce`
+procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en voer `nodemcu_builder.sce`
 opnieuw uit.
 
 Sla het diagram op, bijv. als `mijn_regeling.zcos`.
@@ -187,26 +187,72 @@ Sla het diagram op, bijv. als `mijn_regeling.zcos`.
 ## 6. Code genereren en op het board zetten
 
 ### 6.1 Code genereren in Xcos
-1. Rechtsklik op de superblock > **Superblock mask** / **Code generation**
-   (afhankelijk van je Scilab-versie heet het menu-item *Code generation*).
-2. Kies een map voor de uitvoer, bijv. `<repo>/scilab/codegen/HIL`, en laat de
-   naam staan op de naam van je superblock (`HIL`).
-3. Xcos maakt in die map onder andere `HIL.c`.
+1. Simuleer het diagram eerst één keer, zodat alle parameters uit de context
+   zijn ingevuld.
+2. Rechtsklik op de superblock > **Superblock mask** > **Code generation**.
+3. Kies als map een **eigen, lege map**, bijv. `<repo>/scilab/codegen/HIL`,
+   en kies een naam (bijv. `HIL`).
+   **Niet** de map `scilab/nodemcu_xcos` zelf: Xcos schrijft daar dan een eigen
+   `loader.sce`, `cleaner.sce` en `lib<naam>.so` neer.
+4. Xcos maakt in die map onder andere `HIL.c`, `HIL_c.sci` en `HIL_void_io.c`,
+   en vervangt in het diagram de superblock door het gegenereerde blok.
+   Sla het diagram daarna **niet** over je origineel op (of bewaar het onder een
+   andere naam), anders ben je de bewerkbare superblock kwijt.
 
 ### 6.2 Target klaarzetten
-In de Scilab-console (met het palet geladen):
+In de Scilab-console (met het palet geladen), met het **originele** diagram:
 
 ```scilab
 importXcosDiagram("mijn_regeling.zcos");   // geeft de variabele scs_m
 nodemcu_prepare_target(scs_m, "<repo>/scilab/codegen/HIL", "HIL");
 ```
 
+Het derde argument is de naam uit stap 6.1.3. Optioneel kun je als vierde
+argument de streamfrequentie van de scope-signalen in Hz meegeven (standaard
+100).
+
 Dit:
 - schrijft `target/esp32/include/nodemcu_target_config.h` met ingangsbit, flank
-  en periode uit je NODEMCU_CLK;
+  en periode uit je NODEMCU_CLK en de groottes van de superblock-uitgangen;
+- leest `HIL_c.sci` en schrijft de parameters en begintoestand van het
+  gegenereerde blok naar `target/esp32/generated/hil_model_data.c`;
 - kopieert de scicos-headers uit je Scilab-installatie naar
   `target/esp32/include`;
-- kopieert de gegenereerde `.c`-bestanden naar `target/esp32/generated`.
+- kopieert `HIL.c`, `HIL_Cblocks.c` en `HIL_void_io.c` naar
+  `target/esp32/generated`.
+
+### Standaardblokken op de ESP32
+De gegenereerde code roept naast de NODEMCU-blokken ook de functies van de
+standaard Xcos-blokken aan. Die zitten op de pc in Scilab; voor de ESP32 staan
+eigen versies in `target/esp32/src/scicos_std_blocks.c`. Ondersteund:
+
+| Xcos-blok | functie |
+|-----------|---------|
+| CONST_m, CONST, CONST_f | `cstblk4_m` |
+| BIGSOM_f | `sum` |
+| SUMMATION | `summation` |
+| GAINBLK, GAIN_f | `gainblk` |
+| DLR, DLSS | `dsslti4` |
+| SATURATION (zero-crossing uit) | `satur` |
+| MUX, DEMUX | `multiplex` |
+| Counter | `counter` |
+
+Deze functies zijn op de pc vergeleken met de originele Scilab-functies
+(`target/host_test/run_tests.sh`). Gebruik je een ander blok, dan meldt
+`pio run` *undefined reference to `<functie>`*: voeg dan een implementatie toe
+aan `scicos_std_blocks.c` en breid de vergelijkingstest uit.
+
+### Testen op de pc (zonder board)
+Na `nodemcu_prepare_target()` kun je het gegenereerde model op de pc draaien,
+met de simulatie-HAL (loopback):
+
+```bash
+cd scilab/nodemcu_xcos/target/host_test
+SCILAB=~/scilab ./run_tests.sh
+```
+
+Dit vergelijkt eerst de standaardblokken met Scilab en draait daarna 3000
+stappen van je model en print de superblock-uitgangen.
 
 ### 6.3 Bouwen en flashen
 Open `scilab/nodemcu_xcos/target/esp32` in VS Code/PlatformIO, of:
@@ -257,14 +303,13 @@ pio device monitor
 
 ## 8. Bekende beperkingen
 
-- De Scilab-kant (builder, palet, interface functions) is nog niet in Scilab
-  getest.
-- De koppeling met de gegenereerde code (`target/esp32/src/xcos_model_glue.c`)
-  gaat uit van een type-4 functie `HIL(scicos_block*, int flag)`. Controleer dit
-  bij de eerste echte codegeneratie; krijg je bij het bouwen
-  `undefined reference to ...`, voeg die functie dan toe aan
-  `target/esp32/src/scicos_rt_shim.c`.
-- Alleen discrete blokken in de superblock; geen zero-crossings.
+- Getest met Scilab 2027.0.0: de vier voorbeelden bouwen en simuleren, en
+  voorbeeld 2 (PID) is via codegeneratie, `nodemcu_prepare_target()` en de
+  pc-test end-to-end gecontroleerd; het ESP32-project bouwt met die code.
+  Nog niet op het echte board gedraaid.
+- Alleen discrete blokken in de superblock; geen continue blokken en geen
+  zero-crossings.
+- Alleen de standaardblokken uit de tabel in hoofdstuk 6 werken op de ESP32.
 - Eén klok per model (geen multirate).
 - De telmodus van de encoder is (nog) geen blokparameter.
 
@@ -274,10 +319,13 @@ pio device monitor
 
 | Probleem | Oorzaak / oplossing |
 |----------|---------------------|
-| Palet niet zichtbaar | `exec loader.sce, -1;` niet uitgevoerd, of `builder.sce` niet gedraaid. |
-| *"function nodemcu_adc not found"* bij simuleren | De C-bibliotheek is niet gelinkt: `exec builder.sce` opnieuw, daarna `loader.sce`. |
+| Palet niet zichtbaar | `exec nodemcu_loader.sce, -1;` niet uitgevoerd, of `nodemcu_builder.sce` niet gedraaid. |
+| *"function nodemcu_adc not found"* bij simuleren | De C-bibliotheek is niet gelinkt: `exec nodemcu_builder.sce` opnieuw, daarna `nodemcu_loader.sce`. |
 | *"geen NODEMCU_CLK gevonden"* | Het klokblok staat in een superblock; zet het op het hoogste niveau. |
 | `nodemcu_target_config.h: No such file` bij `pio run` | `nodemcu_prepare_target()` is nog niet uitgevoerd. |
 | Geen stappen, interrupts blijven 0 | Klokgenerator niet aangesloten, verkeerde DI-bit of verkeerd spanningsniveau. |
 | Veel overruns | Klok te snel of model te zwaar: verlaag de frequentie, gebruik minder ADC-kanalen. |
 | Motor blijft draaien na stoppen | Gebruik een NODEMCU_DO voor de ESCON-enable; die gaat bij stoppen laag. |
+| Scilab crasht bij `exec ... loader.sce` (Segmentation fault in `dlopen`) | Code is gegenereerd in de toolboxmap en heeft een vreemde `loader.sce`/`lib<naam>.so` achtergelaten, of de bibliotheek is opnieuw gebouwd terwijl de oude nog geladen was. Gebruik `nodemcu_loader.sce`, genereer code in een eigen map, en herstart Scilab na het opnieuw bouwen. |
+| `undefined reference to <functie>` bij `pio run` | Een standaardblok zonder ESP32-versie; zie de tabel in hoofdstuk 6. |
+| *"... _c.sci niet gevonden"* | Verkeerde map of naam in `nodemcu_prepare_target()`; gebruik de map en naam uit de codegeneratie. |

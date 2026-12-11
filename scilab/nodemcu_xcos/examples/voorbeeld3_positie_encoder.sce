@@ -18,10 +18,10 @@
 // Let op: ppr hangt af van de encoder en de telmodus in qc_7366_lib.cpp
 // (standaard MODE_QC_1).
 //
-// Gebruik: exec loader.sce; daarna exec dit script.
+// Gebruik: exec nodemcu_loader.sce; daarna exec dit script.
 
 if ~exists("NODEMCU_ENC") then
-    error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/loader.sce"", -1)");
+    error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
 here = get_absolute_file_path("voorbeeld3_positie_encoder.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);

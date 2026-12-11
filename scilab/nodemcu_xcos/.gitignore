@@ -23,5 +23,12 @@ target/esp32/.vscode/ipch
 target/esp32/generated/*.c
 target/esp32/include/nodemcu_target_config.h
 target/esp32/include/scicos*.h
+target/esp32/include/import.h
 target/esp32/include/dynlib_*.h
 target/esp32/include/machine.h
+
+# uitvoer van Xcos-codegeneratie als die per ongeluk hier terechtkomt
+/loader.sce
+/cleaner.sce
+/*.so
+examples/*.zcos

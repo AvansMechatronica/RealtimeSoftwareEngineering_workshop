@@ -81,15 +81,16 @@ Voor een uitgebreide stap-voor-stap uitleg zie [HANDLEIDING.md](HANDLEIDING.md).
 
 1. In Scilab, vanuit deze map:
    ```
-   exec builder.sce, -1;
-   exec loader.sce, -1;
+   exec nodemcu_builder.sce, -1;
+   exec nodemcu_loader.sce, -1;
    xcos();
    ```
    Het palet **NodeMCU HIL** verschijnt in de palettenbrowser.
 2. Teken het diagram: `NODEMCU_CLK` op het hoogste niveau, alle I/O-blokken en
    de regelaar in één superblock (alleen een activatie-ingang, geen
    datapoorten). Simuleer op de pc.
-3. Rechtsklik op de superblock → **Code generation**. Noteer de map en de naam.
+3. Rechtsklik op de superblock → **Code generation**, in een eigen map (niet
+   deze toolboxmap). Noteer de map en de naam.
 4. In Scilab:
    ```
    importXcosDiagram("mijn_regeling.zcos");
@@ -101,30 +102,29 @@ Voor een uitgebreide stap-voor-stap uitleg zie [HANDLEIDING.md](HANDLEIDING.md).
    pio run -t upload && pio device monitor
    ```
 
-## Status van deze opzet
+## Status
 
-Getest:
-- `target/esp32` bouwt met PlatformIO (pioarduino, `esp32doit-devkit-v1`) tegen
-  `workspace/libraries`, met een tijdelijke stub voor `scicos_block4.h` en een
-  handgeschreven dummy-model (ADC 0 → DAC 0).
-- Alle C-bestanden compileren zonder waarschuwingen (`-Wall -Wextra`).
+Getest met Scilab 2027.0.0 en PlatformIO (pioarduino, `esp32doit-devkit-v1`):
+- de bibliotheek bouwt en laadt, de vier voorbeelden bouwen en simuleren;
+- codegeneratie van voorbeeld 2 (PID) → `nodemcu_prepare_target()` → het model
+  draait op de pc met de simulatie-HAL en regelt naar de referentie
+  (`target/host_test/run_tests.sh`), en het ESP32-project bouwt ermee;
+- de ESP32-versies van de standaardblokken geven dezelfde uitkomsten als die
+  van Scilab (6000 vergelijkingen).
 
-Nog niet getest (geen Scilab op deze machine):
-- `builder.sce` / `loader.sce` en de interface functions in Xcos.
-- Echte codegeneratie: naam/signatuur van de gegenereerde functie en welke
-  scicos-runtimefuncties nodig zijn. Aanpassen in
-  `target/esp32/src/xcos_model_glue.c` en `scicos_rt_shim.c` (zie TODO's).
+Nog niet gedaan: draaien op het echte board met de klokgenerator.
 
 TODO:
 - Iconen in `images/` en help-pagina's per blok.
-- Voorbeelddiagram (bijv. positieregeling uit `ControlLoop_LastRegeling`).
 - Telmodus van de encoder (`MODE_QC_1/2/4`) als blokparameter.
 - Bewaking van de echte klokperiode (afwijking t.o.v. nominaal melden).
+- Meer standaardblokken voor de ESP32 (bijv. DOLLAR, LOGICAL_OP, RELATIONALOP).
 
 ## Mappen
 
 ```
-builder.sce, loader.sce      bouwen/laden in Scilab
+nodemcu_builder.sce,
+nodemcu_loader.sce           bouwen/laden in Scilab
 macros/                      interface functions + nodemcu_prepare_target()
 src/c/                       computational functions, HAL-interface, host-HAL
 etc/nodemcu_palette.sce      palet "NodeMCU HIL"
@@ -134,5 +134,7 @@ target/esp32/                PlatformIO-project voor het board
   src/nodemcu_hal_esp32.cpp  HAL op workspace/libraries
   src/xcos_model_glue.c      brug naar de gegenereerde superblock-functie
   src/scicos_rt_shim.c       minimale scicos-runtime voor de ESP32
+  src/scicos_std_blocks.c    standaard Xcos-blokken voor de ESP32
   include/, generated/       gevuld door nodemcu_prepare_target()
+target/host_test/            pc-tests (standaardblokken vs. Scilab, model-harness)
 ```

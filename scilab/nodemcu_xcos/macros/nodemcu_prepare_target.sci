@@ -5,22 +5,28 @@
 //
 // Gebruik:
 //   importXcosDiagram("mijn_regeling.zcos");        // geeft scs_m
-//   // genereer eerst code van de superblock (rechtsklik > Code generation)
+//   // genereer eerst code van de superblock (rechtsklik > Code generation),
+//   // in een EIGEN map (niet de toolbox-map), bijv. scilab/codegen/HIL
 //   nodemcu_prepare_target(scs_m, "pad/naar/codegen/map", "HIL")
-//   nodemcu_prepare_target(scs_m, "pad/naar/codegen/map", "HIL", 100)  // stream 100 Hz
+//   nodemcu_prepare_target(scs_m, "pad/naar/codegen/map", "HIL", 50)  // stream 50 Hz
+//
+// "HIL" is de naam die je in de codegeneratie-dialoog hebt gekozen
+// (bestanden HIL.c, HIL_c.sci, ...).
 //
 // Wat het doet:
 //   1. zoekt het NODEMCU_CLK-blok in het diagram en schrijft
 //      target/esp32/include/nodemcu_target_config.h (ingangsbit, flank,
-//      nominale periode, modelnaam) en de groottes van de superblock-
-//      uitgangen (die op het board via de seriële poort worden gestreamd);
-//   2. kopieert de benodigde scicos-headers uit de Scilab-installatie naar
-//      target/esp32/include;
-//   3. kopieert de gegenereerde .c-bestanden (behalve *_standalone.c en
-//      *_void_io.c, die vervangen we door main.cpp) naar
-//      target/esp32/generated.
+//      nominale periode, modelnaam, uitgangen voor de scopes);
+//   2. leest <naam>_c.sci (gegenereerd blok) en schrijft de parameters
+//      (rpar, ipar, opar, toestand z en oz) naar
+//      target/esp32/generated/hil_model_data.c;
+//   3. kopieert de benodigde scicos-headers uit de Scilab-installatie;
+//   4. kopieert <naam>.c, <naam>_Cblocks.c en <naam>_void_io.c (lege
+//      actuator/sensor-functies) naar target/esp32/generated.
+//      (*_standalone.c en *_act_sens_events.c zijn niet nodig: main.cpp
+//      neemt hun rol over.)
 //
-// Revision: V0.1 (opzet)
+// Revision: V0.2
 // Modified: 11-12-2026
 
 function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
@@ -61,32 +67,29 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
         edge_str = "FALLING";
     end
 
-    // ---- superblock-uitgangen (scope-signalen) ---------------------------
-    ksb = 0;
-    for i = 1:size(scs_m.objs)
-        o = scs_m.objs(i);
-        if typeof(o) == "Block" then
-            if typeof(o.model.sim) == "string" then
-                if o.model.sim == "super" then
-                    if ksb <> 0 then
-                        error("nodemcu_prepare_target: meer dan één superblock op het hoogste niveau.");
-                    end
-                    ksb = i;
-                end
-            end
-        end
+    // ---- 2. gegenereerd blok inlezen ---------------------------------------
+    main_c = fullfile(codegen_dir, model_name + ".c");
+    sci_c  = fullfile(codegen_dir, model_name + "_c.sci");
+    if ~isfile(main_c) | ~isfile(sci_c) then
+        error(msprintf("nodemcu_prepare_target: %s of %s niet gevonden. Klopt de map en de naam uit de codegeneratie?", main_c, sci_c));
     end
-    if ksb == 0 then
-        error("nodemcu_prepare_target: geen superblock gevonden op het hoogste niveau.");
+    exec(sci_c, -1);
+    execstr("gblk = " + model_name + "_c(""define"");");
+    m = gblk.model;
+
+    if size(m.in, "*") > 0 then
+        error("nodemcu_prepare_target: de superblock mag geen data-ingangen hebben; alle ingangen lopen via NODEMCU-blokken.");
     end
-    sb = scs_m.objs(ksb);
-    outsz = sb.model.out(:)';
-    out2  = sb.model.out2(:)';
-    if size(out2, "*") == size(outsz, "*") then
-        outsz = outsz .* out2;
+    if size(m.evtin, "*") <> 1 then
+        error("nodemcu_prepare_target: de superblock moet precies één activatie-ingang hebben.");
     end
+
+    outsz = m.out(:)' .* m.out2(:)';
     if or(outsz <= 0) then
-        error("nodemcu_prepare_target: grootte van de superblock-uitgangen onbekend; simuleer het diagram eerst één keer.");
+        error("nodemcu_prepare_target: grootte van de superblock-uitgangen onbekend.");
+    end
+    if or(m.outtyp(:) <> 1) then
+        error("nodemcu_prepare_target: alleen uitgangen van type double worden ondersteund.");
     end
     nout = size(outsz, "*");
     decim = max(1, round(1 / (stream_hz * period)));
@@ -119,20 +122,46 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
     ];
     mputl(hdr, fullfile(incdir, "nodemcu_target_config.h"));
 
-    // ---- 2. scicos-headers kopiëren --------------------------------------
+    // ---- modelparameters naar C ------------------------------------------
+    old = findfiles(gendir, "*.c");
+    for f = old'
+        deletefile(fullfile(gendir, f));
+    end
+    src = [
+        "// hil_model_data.c"
+        "// AUTOMATISCH GEGENEREERD door nodemcu_prepare_target() uit " + model_name + "_c.sci"
+        "// Parameters en begintoestand van het gegenereerde superblock-blok."
+        ""
+        "#include <math.h>"
+        "#include ""hil_model_data.h"""
+        ""
+        nm_c_array("double", "HIL_RPAR", m.rpar, %f)
+        nm_c_array("int",    "HIL_IPAR", m.ipar, %f)
+        nm_c_array("double", "HIL_Z",    m.dstate, %f)
+        msprintf("const int HIL_NRPAR = %d;", size(m.rpar, "*"))
+        msprintf("const int HIL_NIPAR = %d;", size(m.ipar, "*"))
+        msprintf("const int HIL_NZ    = %d;", size(m.dstate, "*"))
+        ""
+        nm_c_objlist("HIL_OZ",   m.odstate, %f)
+        nm_c_objlist("HIL_OPAR", m.opar, %t)
+    ];
+    mputl(src, fullfile(gendir, "hil_model_data.c"));
+
+    // ---- 3. scicos-headers kopiëren --------------------------------------
     // Binaire installatie: SCI/../../include/scilab; broninstallatie: modules/...
     candidates = [fullfile(SCI, "..", "..", "include", "scilab")
                   fullfile(SCI, "modules", "scicos_blocks", "includes")
-                  fullfile(SCI, "modules", "scicos", "includes")];
-    headers = ["scicos_block4.h", "scicos_block.h", "scicos.h", "scicos_math.h", ..
-               "scicos_print.h", "scicos_malloc.h", "scicos_free.h", ..
-               "dynlib_scicos_blocks.h", "dynlib_scicos.h", "machine.h"];
+                  fullfile(SCI, "modules", "scicos", "includes")
+                  fullfile(SCI, "modules", "core", "includes")];
+    headers = ["scicos_block4.h", "scicos_block.h", "scicos.h", "import.h", ..
+               "machine.h", "scicos_malloc.h", "scicos_free.h", ..
+               "dynlib_scicos.h", "scicos_math.h"];
     for h = headers
         copied = %f;
         for c = candidates'
-            src = fullfile(c, h);
-            if isfile(src) then
-                copyfile(src, fullfile(incdir, h));
+            hsrc = fullfile(c, h);
+            if isfile(hsrc) then
+                copyfile(hsrc, fullfile(incdir, h));
                 copied = %t;
                 break
             end
@@ -142,18 +171,12 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
         end
     end
 
-    // ---- 3. gegenereerde bronbestanden kopiëren ---------------------------
-    old = findfiles(gendir, "*.c");
-    for f = old'
-        deletefile(fullfile(gendir, f));
-    end
-    files = findfiles(codegen_dir, "*.c");
-    for f = files'
-        if strindex(f, "_standalone.c") <> [] | strindex(f, "_void_io.c") <> [] then
-            continue
+    // ---- 4. gegenereerde bronbestanden kopiëren ---------------------------
+    for f = [model_name + ".c", model_name + "_Cblocks.c", model_name + "_void_io.c"]
+        if isfile(fullfile(codegen_dir, f)) then
+            copyfile(fullfile(codegen_dir, f), fullfile(gendir, f));
+            mprintf("  gekopieerd: %s\n", f);
         end
-        copyfile(fullfile(codegen_dir, f), fullfile(gendir, f));
-        mprintf("  gekopieerd: %s\n", f);
     end
 
     mprintf("Target klaar: %s\n", target);
@@ -162,8 +185,95 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
     mprintf("Bouwen en flashen: cd %s && pio run -t upload\n", target);
 endfunction
 
+// ---------------------------------------------------------------------------
+// hulpfuncties
+
 function root = nodemcu_toolbox_root()
     // De macros-map ligt direct onder de toolbox-root.
     [m, p] = libraryinfo("nodemcu_xcoslib");
     root = fullpath(fullfile(p, ".."));
+endfunction
+
+function s = nm_c_num(v)
+    if isnan(v) then
+        s = "NAN";
+    elseif v == %inf then
+        s = "HUGE_VAL";
+    elseif v == -%inf then
+        s = "-HUGE_VAL";
+    else
+        s = msprintf("%.17g", v);
+    end
+endfunction
+
+// "type naam[] = {...};" (kolomsgewijs, zoals Scilab); lege array -> {0}
+function lines = nm_c_array(ctype, name, v, isconst)
+    v = double(v(:));
+    if isconst then
+        q = "const ";
+    else
+        q = "";
+    end
+    if size(v, "*") == 0 then
+        lines = msprintf("%s%s %s[1] = {0};", q, ctype, name);
+        return
+    end
+    vals = [];
+    for k = 1:size(v, "*")
+        vals = [vals, nm_c_num(v(k))];
+    end
+    lines = msprintf("%s%s %s[] = {", q, ctype, name);
+    nv = size(vals, "*");
+    for k = 1:8:nv
+        lines = [lines; "    " + strcat(vals(k:min(k + 7, nv)), ", ") + ","];
+    end
+    lines = [lines; "};"];
+endfunction
+
+// lijst met objecten (odstate of opar) -> arrays + ptr/sz/typ-tabellen
+// scicos-typecodes: 10 double, 81 int8, 82 int16, 84 int32,
+//                   811 uint8, 812 uint16, 814 uint32
+function lines = nm_c_objlist(name, l, isconst)
+    n = size(l);
+    lines = [];
+    rows = []; cols = []; typs = [];
+    for i = 1:n
+        v = l(i);
+        select inttype(v)
+        case 0 then
+            if typeof(v) <> "constant" | ~isreal(v) then
+                error(msprintf("nodemcu_prepare_target: %s(%d) heeft een niet-ondersteund type (%s).", name, i, typeof(v)));
+            end
+            ct = "double"; tc = 10;
+        case 1 then ct = "signed char";    tc = 81;
+        case 2 then ct = "short";          tc = 82;
+        case 4 then ct = "int";            tc = 84;
+        case 11 then ct = "unsigned char";  tc = 811;
+        case 12 then ct = "unsigned short"; tc = 812;
+        case 14 then ct = "unsigned int";   tc = 814;
+        else
+            error(msprintf("nodemcu_prepare_target: %s(%d) heeft een niet-ondersteund type.", name, i));
+        end
+        lines = [lines; nm_c_array(ct, msprintf("%s_%d", name, i - 1), v, isconst)];
+        rows = [rows, size(v, 1)];
+        cols = [cols, size(v, 2)];
+        typs = [typs, tc];
+    end
+    lines = [lines; msprintf("const int %s_N = %d;", name, n)];
+    if n == 0 then
+        lines = [lines
+                 msprintf("void *%s_PTR[1] = {0};", name)
+                 msprintf("int %s_SZ[2] = {0, 0};", name)
+                 msprintf("int %s_TYP[1] = {0};", name)];
+    else
+        ptrs = [];
+        for i = 1:n
+            ptrs = [ptrs, msprintf("(void *)%s_%d", name, i - 1)];
+        end
+        lines = [lines
+                 msprintf("void *%s_PTR[] = {%s};", name, strcat(ptrs, ", "))
+                 msprintf("int %s_SZ[] = {%s};", name, strcat(string([rows, cols]), ", "))
+                 msprintf("int %s_TYP[] = {%s};", name, strcat(string(typs), ", "))];
+    end
+    lines = [lines; ""];
 endfunction

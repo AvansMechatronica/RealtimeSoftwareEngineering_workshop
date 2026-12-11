@@ -12,10 +12,10 @@
 // oscilloscoop: wijkt de frequentie af, dan klopt de klokgenerator niet met T
 // of worden er interrupts gemist (bekijk dan 's' in de seriële monitor).
 //
-// Gebruik: exec loader.sce; daarna exec dit script.
+// Gebruik: exec nodemcu_loader.sce; daarna exec dit script.
 
 if ~exists("NODEMCU_DO") then
-    error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/loader.sce"", -1)");
+    error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
 here = get_absolute_file_path("voorbeeld4_klokcontrole.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
