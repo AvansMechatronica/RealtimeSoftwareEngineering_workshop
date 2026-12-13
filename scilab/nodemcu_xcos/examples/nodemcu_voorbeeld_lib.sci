@@ -443,6 +443,8 @@ function nmv_finish(scs_m, filename)
     if ~ok then
         mprintf("Open het diagram en kies Simulatie > Context instellen > OK om de parameters te evalueren.\n");
     end
+    global NMV_EVAL_OK
+    NMV_EVAL_OK = ok;
     xcosDiagramToScilab(filename, scs_m);
     mprintf("Opgeslagen: %s\n", filename);
 endfunction
