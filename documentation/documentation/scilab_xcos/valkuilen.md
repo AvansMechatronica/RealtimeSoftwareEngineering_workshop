@@ -84,6 +84,8 @@ Dit kan alleen bij klokbron 0 (digitale ingang); met klokbron 1 (interne timer) 
 
 ### Interrupts blijven 0
 
+Herkenbaar aan het snel knipperende ledje op de ESP32 en "geen klok!" op het display.
+
 - Klokgenerator niet aangesloten of uit.
 - Verkeerde DI-bit in `NODEMCU_CLK` (de bit, niet het GPIO-nummer).
 - Verkeerde pin: de klok moet op de J11-pin van de gekozen DI-bit staan (DI-bit 0 = J11 pin 1), zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten).

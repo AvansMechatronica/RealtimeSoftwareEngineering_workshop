@@ -339,6 +339,13 @@ pio device monitor
 
 ---
 
+### Heartbeat-led
+
+Het blauwe ledje op de ESP32 laat zien of het systeem live is: rustig
+knipperen (1× per seconde) = model draait en krijgt klokpulsen; snel
+knipperen = geen klokpulsen; kort flitsje elke 2 s = gestopt; continu aan =
+opstarten.
+
 ### OLED-display
 
 Het display op het shield toont de status: "HIL draait" met de gemeten

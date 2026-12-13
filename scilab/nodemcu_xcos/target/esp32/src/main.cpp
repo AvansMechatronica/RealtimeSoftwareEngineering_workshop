@@ -42,6 +42,13 @@
 // HIL_TCP_PORT en spreekt hij hetzelfde protocol als de bridge (H/D-regels,
 // #param, ...), zodat Scilab direct kan verbinden: nodemcu_connect("<ip>").
 //
+// Heartbeat-led (LED_PIN_ESP32_BOARD, het blauwe ledje op de ESP32):
+//   knippert 1x per seconde   model draait en krijgt klokpulsen (live)
+//   knippert snel (5 Hz)       model wacht op klokpulsen (geen klok)
+//   kort flitsje elke 2 s      model gestopt (q, overruns, fout)
+//   brandt continu             opstarten
+// Wordt bijgewerkt vanuit loop() (lage prioriteit), net als het OLED-display.
+//
 // OLED-display (als INCLUDE_OLED_DISPLAY gedefinieerd is, zie platformio.ini):
 // status van het model, gemeten klokfrequentie, langste staptijd, overruns en
 // de laatst veranderde parameter. Het display wordt alleen vanuit loop()
@@ -669,6 +676,54 @@ static void UpdateOled(void)
 }
 #endif
 
+///////////////////////////////////////////////////////////////////////////////
+// Heartbeat-led: laat met een knipperpatroon zien of het model live draait.
+// (Bewust niet de heartbeat-library: die gebruikt ts_printf met een eigen
+// taak; hier is alles een paar regels in loop().)
+
+#ifdef LED_PIN_ESP32_BOARD
+static void UpdateHeartbeat(void)
+{
+    static bool     init = false;
+    static uint32_t lastCheckMs = 0, lastIsr = 0;
+    static bool     clockAlive = false;
+    uint32_t now = millis();
+
+    if (!init)
+    {
+        pinMode(LED_PIN_ESP32_BOARD, OUTPUT);
+        init = true;
+    }
+
+    // komen er klokpulsen binnen? (elke 500 ms bekijken)
+    if (now - lastCheckMs >= 500)
+    {
+        portENTER_CRITICAL(&statsLock);
+        uint32_t isr = isrCount;
+        portEXIT_CRITICAL(&statsLock);
+        clockAlive = (isr != lastIsr);
+        lastIsr = isr;
+        lastCheckMs = now;
+    }
+
+    bool on;
+    switch (hilState)
+    {
+        case HIL_RUNNING:
+            on = clockAlive ? ((now / 500) % 2 == 0)      // 1 Hz: live
+                            : ((now / 100) % 2 == 0);     // 5 Hz: geen klok
+            break;
+        case HIL_STOPPED:
+            on = (now % 2000) < 100;                      // kort flitsje
+            break;
+        default:
+            on = true;                                    // opstarten
+            break;
+    }
+    digitalWrite(LED_PIN_ESP32_BOARD, on ? HIGH : LOW);
+}
+#endif
+
 void loop()
 {
     static char cmdBuf[64];
@@ -695,6 +750,9 @@ void loop()
     }
 #ifdef INCLUDE_OLED_DISPLAY
     UpdateOled();
+#endif
+#ifdef LED_PIN_ESP32_BOARD
+    UpdateHeartbeat();
 #endif
     delay(20);
 }

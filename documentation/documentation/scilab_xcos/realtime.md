@@ -9,6 +9,19 @@ De interrupt komt van een digitale ingang (klokbron 0, met `attachInterrupt()`, 
 - De **modeltijd** is `k × T`. De echte tijdbasis is de klok. Bij klokbron 1 (timer) is dat precies `T`; bij klokbron 0 gaat het model ervan uit dat de klok op de ingang precies periode `T` heeft. Controleer dat met de gemeten frequentie op het OLED-display.
 - Het printen van scope-signalen gebeurt in een aparte taak met lage prioriteit op de andere core. Als de seriële poort het niet bijhoudt, vallen er samples weg, maar de regeling wordt niet vertraagd.
 
+## Heartbeat-led
+
+Het blauwe ledje op de ESP32 (GPIO 2) laat met een knipperpatroon zien of het systeem live is, ook zonder display of pc:
+
+| Led | Betekenis |
+| --- | --- |
+| knippert rustig, 1× per seconde | **live**: het model draait en krijgt klokpulsen |
+| knippert snel (5× per seconde) | het model wacht op klokpulsen: klok niet aangesloten of uit (klokbron 0) |
+| kort flitsje elke 2 seconden | model gestopt (`q`, te veel overruns of een fout); uitgangen in veilige toestand |
+| brandt continu | opstarten |
+
+Net als het display wordt de led bijgewerkt vanuit `loop()`, met lage prioriteit, dus de regellus merkt er niets van. De pin staat in `target/esp32/platformio.ini` (`-D LED_PIN_ESP32_BOARD=2`).
+
 ## Status op het OLED-display
 
 Het OLED-display van het NodeMCU-Shield laat zien wat het model doet, zonder pc. Het wordt elke 0,5 s bijgewerkt vanuit `loop()`, een taak met lage prioriteit; de realtime-taak merkt er dus niets van.
