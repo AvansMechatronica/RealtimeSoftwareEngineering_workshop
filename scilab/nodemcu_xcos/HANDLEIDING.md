@@ -28,19 +28,24 @@ Voor de achtergrond (architectuur, ontwerpkeuzes) zie [README.md](README.md).
 
 **Hardware**
 - RTSW-board met ESP32, via USB aan de pc.
-- Klokgenerator (functiegenerator met blokgolf, 0–3,3 V!) aangesloten op een
-  digitale ingang van het board:
+- Een klok op een digitale ingang. Het shield heeft zelf een **klokgenerator
+  op connector J6** (DE9-bus) met vaste frequenties:
 
-  | DI-bit | GPIO |
-  |--------|------|
-  | 0      | 36   |
-  | 1      | 39   |
-  | 2      | 34   |
-  | 3      | 35   |
-  | 4      | 32   |
-  | 5      | 33   |
+  | J6 pin | 1 | 6 | 2 | 7 | 3 | 8 | 4 | 5, 9 |
+  |--------|---|---|---|---|---|---|---|------|
+  | Frequentie | 1 MHz | 100 kHz | 10 kHz | **1 kHz** | 100 Hz | 10 Hz | 1 Hz | GND |
 
-  Let op: deze GPIO's verdragen **geen 5 V**. Gebruik een 3,3 V-signaal.
+  De digitale ingangen op **connector J11** (DE9-stekker) zijn gebufferd
+  (74LVC245, 5 V → 3,3 V, pull-down 4,7 kΩ); 0–5 V is dus goed.
+
+  | DI-bit | 0 | 1 | 2 | 3 | 4 | 5 |
+  |--------|---|---|---|---|---|---|
+  | J11 pin | 1 | 6 | 2 | 7 | 3 | 8 |
+  | GPIO | 36 | 39 | 34 | 35 | 32 | 33 |
+
+  Aanbevolen: **J6 pin 7 (1 kHz) → J11 pin 1 (DI-bit 0)**, GND J6 pin 5 →
+  J11 pin 5, en in het model `T = 0.001`. Kies je een andere frequentie, pas
+  `T` dan aan (100 Hz → `T = 0.01`, enz.).
 
 ---
 
@@ -347,7 +352,7 @@ veranderde parameter), "geen klok!" als er geen klokpulsen binnenkomen, en
 | *"function nodemcu_adc not found"* bij simuleren | De C-bibliotheek is niet gelinkt: `exec nodemcu_builder.sce` opnieuw, daarna `nodemcu_loader.sce`. |
 | *"geen NODEMCU_CLK gevonden"* | Het klokblok staat in een superblock; zet het op het hoogste niveau. |
 | `nodemcu_target_config.h: No such file` bij `pio run` | `nodemcu_prepare_target()` is nog niet uitgevoerd. |
-| Geen stappen, interrupts blijven 0 | Klokgenerator niet aangesloten, verkeerde DI-bit of verkeerd spanningsniveau. |
+| Geen stappen, interrupts blijven 0 | Klok niet aangesloten of op de verkeerde pin (DI-bit 0 = J11 pin 1), of verkeerde DI-bit in NODEMCU_CLK. |
 | Veel overruns | Klok te snel of model te zwaar: verlaag de frequentie, gebruik minder ADC-kanalen. |
 | Motor blijft draaien na stoppen | Gebruik een NODEMCU_DO voor de ESCON-enable; die gaat bij stoppen laag. |
 | Scilab crasht bij `exec ... loader.sce` (Segmentation fault in `dlopen`) | Code is gegenereerd in de toolboxmap en heeft een vreemde `loader.sce`/`lib<naam>.so` achtergelaten, of de bibliotheek is opnieuw gebouwd terwijl de oude nog geladen was. Gebruik `nodemcu_loader.sce`, genereer code in een eigen map, en herstart Scilab na het opnieuw bouwen. |

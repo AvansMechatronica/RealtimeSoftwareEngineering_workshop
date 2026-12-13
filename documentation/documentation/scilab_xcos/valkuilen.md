@@ -74,11 +74,17 @@ Zet geen scopes ín de superblock: die worden meegegenereerd en hebben op de ESP
 
 ## Op het board
 
+### Klokfrequentie past niet bij T
+
+Het OLED-display (en `s` in de seriële monitor) toont de gemeten klokfrequentie. Die moet gelijk zijn aan `1/T` uit je context: 1 kHz bij `T = 0.001`. Staat de kabel op een andere pin van J6, pas dan `T` aan en genereer opnieuw.
+
 ### Interrupts blijven 0
 
 - Klokgenerator niet aangesloten of uit.
 - Verkeerde DI-bit in `NODEMCU_CLK` (de bit, niet het GPIO-nummer).
-- Spanningsniveau: de ESP32-ingang heeft een blokgolf van 0–3,3 V nodig. Een 5 V-signaal kan de ingang beschadigen.
+- Verkeerde pin: de klok moet op de J11-pin van de gekozen DI-bit staan (DI-bit 0 = J11 pin 1), zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten).
+- Bij de interne klokgenerator: zit de kabel op de goede pin van J6 (1 kHz = pin 7)? Een open ingang leest door de pull-down altijd 0.
+- Externe functiegenerator: een blokgolf van 0–5 V of 0–3,3 V; geen negatieve spanningen.
 
 ### Veel overruns
 

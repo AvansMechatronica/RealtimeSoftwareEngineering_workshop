@@ -14,13 +14,42 @@ De activatiebron van het model. Precies **één** per diagram, op het **hoogste 
 | Ingangsbit | Op welke digitale ingang (0..5) de klokgenerator zit. |
 | Flank | `1` = stijgende flank, `0` = dalende flank. |
 
-| DI-bit | 0 | 1 | 2 | 3 | 4 | 5 |
-| --- | --- | --- | --- | --- | --- | --- |
-| GPIO | 36 | 39 | 34 | 35 | 32 | 33 |
+### Klokbron aansluiten
 
-:::{warning}
-De ingangen verdragen **geen 5 V**. Gebruik een blokgolf van 0–3,3 V.
+Het NodeMCU-Shield heeft zelf een **klokgenerator** op connector **J6** (DE9-bus) met vaste frequenties. Die kun je direct als klok voor het model gebruiken; een externe functiegenerator is niet nodig.
+
+![Klokgenerator op connector J6](../../images/xcos_j6_klokgenerator.png)
+
+| J6 pin | Frequentie | Bijbehorende `T` | Bruikbaar als modelklok? |
+| --- | --- | --- | --- |
+| 1 | 1 MHz | – | nee, veel te snel |
+| 6 | 100 kHz | – | nee, veel te snel |
+| 2 | 10 kHz | `0.0001` | alleen voor heel kleine modellen (budget 100 µs) |
+| **7** | **1 kHz** | **`0.001`** | **ja, aanbevolen (standaard in de voorbeelden)** |
+| 3 | 100 Hz | `0.01` | ja, voor trage processen of veel rekenwerk |
+| 8 | 10 Hz | `0.1` | ja, handig om stap voor stap te volgen |
+| 4 | 1 Hz | `1` | ja, voor demonstraties |
+| 5, 9 | GND | | |
+
+De klok gaat naar een **digitale ingang op connector J11** (DE9-stekker). Die ingangen zijn op het shield **gebufferd** met een 74LVC245 (5 V → 3,3 V) en hebben een pull-down van 4,7 kΩ. Je kunt er dus een signaal van **0–5 V** (of 0–3,3 V) op zetten; een open ingang leest 0.
+
+![Gebufferde digitale ingangen op connector J11](../../images/xcos_j11_digitale_ingangen.png)
+
+| DI-bit (`NODEMCU_CLK`, `NODEMCU_DI`) | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Signaal | IN_0 | IN_1 | IN_2 | IN_3 | IN_4 | IN_5 |
+| J11 pin | 1 | 6 | 2 | 7 | 3 | 8 |
+| GPIO op de ESP32 | 36 | 39 | 34 | 35 | 32 | 33 |
+
+J11 pin 4, 5 en 9 zijn GND.
+
+**Aanbevolen aansluiting:** verbind **J6 pin 7 (1 kHz)** met **J11 pin 1 (IN_0)** en verbind de GND-pinnen (J6 pin 5 met J11 pin 5). Stel in `NODEMCU_CLK` ingangsbit `0` in en zet in de context `T = 0.001`. Wil je een andere frequentie, kies dan een andere pin van J6 en pas `T` aan volgens de tabel.
+
+:::{important}
+`T` in je model moet passen bij de gekozen pin van J6. Rekent het model met `T = 0.001` terwijl de klok op 100 Hz staat, dan loopt alle tijd in je regelaar (integrator, differentiator, signaalgenerator) een factor 10 verkeerd. Het OLED-display toont de gemeten klokfrequentie, zodat je dit direct kunt controleren.
 :::
+
+Gebruik je toch een externe functiegenerator: een blokgolf van 0–5 V (of 0–3,3 V) op een pin van J11 werkt ook. Geen negatieve spanningen en niet meer dan 5 V.
 
 ### NODEMCU_ADC: analoge ingangen (MCP3208)
 
@@ -44,7 +73,7 @@ Datasheet: [LS7366R](https://lsicsi.com/datasheets/LS7366R.pdf). Library: [qc_73
 
 ### NODEMCU_DI: digitale ingangen
 
-Library: [dio_lib](../libraries/dio_lib.md).
+Library: [dio_lib](../libraries/dio_lib.md). De ingangen zitten op connector J11 en zijn gebufferd voor 0–5 V; zie de tabel bij [Klokbron aansluiten](#klokbron-aansluiten) voor de pinnen.
 
 | Parameter | Betekenis |
 | --- | --- |

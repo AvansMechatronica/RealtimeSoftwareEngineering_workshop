@@ -165,12 +165,12 @@ Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *B
 
 ## Stap 5: draaien
 
-1. Zet de klokgenerator **uit**, flash, en open de seriële monitor (115200 baud):
+1. Sluit de klok aan: de interne klokgenerator op **J6 pin 7 (1 kHz)** naar **J11 pin 1 (DI-bit 0)**, zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten). Laat de kabel nog los (of zet de externe klokgenerator **uit**), flash, en open de seriële monitor (115200 baud):
    ```text
    > NodeMCU HIL runtime (Xcos)
    > klok-interrupt op DI bit 0 (GPIO 36), nominaal 1000 us
    ```
-2. Zet de klokgenerator **aan**. Elke flank voert nu één modelstap uit.
+2. Sluit de klok aan (of zet de klokgenerator **aan**). Elke flank voert nu één modelstap uit. Het OLED-display toont de gemeten frequentie; die moet `1/T` zijn.
 3. Commando's in de seriële monitor (typ het commando en druk op Enter):
 
    | Commando (+ Enter) | Actie |

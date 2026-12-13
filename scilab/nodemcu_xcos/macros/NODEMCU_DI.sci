@@ -18,7 +18,7 @@ function [x, y, typ] = NODEMCU_DI(job, arg1, arg2)
         while %t do
             [ok, bits, exprs] = scicos_getvalue( ..
                 ["NodeMCU digitale ingang"; ..
-                 "bit 0..5 = GPIO 36, 39, 34, 35, 32, 33"], ..
+                 "bit 0..5 = J11 pin 1, 6, 2, 7, 3, 8 (gebufferd, 0-5 V)"], ..
                 ["Bits (vector, 0..5)"], ..
                 list("vec", -1), exprs);
             if ~ok then

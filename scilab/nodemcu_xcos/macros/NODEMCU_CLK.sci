@@ -27,10 +27,10 @@ function [x, y, typ] = NODEMCU_CLK(job, arg1, arg2)
         while %t do
             [ok, period, dibit, edge, exprs] = scicos_getvalue( ..
                 ["NodeMCU klok-interrupt"; ..
-                 "Target: interrupt op digitale ingang (klokgenerator)"; ..
+                 "Target: interrupt op digitale ingang (klokgenerator J6 -> J11)"; ..
                  "Simulatie: periodieke klok met nominale periode"], ..
                 ["Nominale periode [s]"; ..
-                 "Ingangsbit klokgenerator (0..5 = GPIO 36,39,34,35,32,33)"; ..
+                 "Ingangsbit klok (0..5 = J11 pin 1,6,2,7,3,8)"; ..
                  "Flank (1 = stijgend, 0 = dalend)"], ..
                 list("vec", 1, "vec", 1, "vec", 1), exprs);
             if ~ok then
