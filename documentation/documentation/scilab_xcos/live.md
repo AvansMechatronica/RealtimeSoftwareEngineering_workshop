@@ -42,9 +42,9 @@ Verbinden: start `nodemcu_bridge.py` (zie [Stap voor stap](#stap-voor-stap)) en 
 :::{tab-item} WiFi-netwerk
 :sync: netwerk
 
-:::{warning}
+```{warning}
 **Niet met eduroam.** eduroam gebruikt een persoonlijke login (WPA2-Enterprise), waar de firmware niet mee kan verbinden, en laat bovendien geen verkeer tussen apparaten toe. Ook veel andere school- en bedrijfsnetwerken blokkeren dat verkeer. Gebruik op school de **hotspot** van de ESP32, of een eigen router of de hotspot van je telefoon. Het blok NODEMCU_COMM en `nodemcu_wifi` weigeren een netwerknaam met "eduroam".
-:::
+```
 
 ```scilab
 nodemcu_wifi("netwerk", "MijnWiFi", "wachtwoord")

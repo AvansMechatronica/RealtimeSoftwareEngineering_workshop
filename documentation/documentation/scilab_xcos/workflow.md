@@ -24,7 +24,39 @@ De opbouw is altijd hetzelfde:
 3. Verbind de activatie-ingang met de activatie-ingang (bovenkant) van elk blok dat er een heeft: alle NODEMCU-blokken, `DLR`, `Counter`, ... Gebruik `CLKSPLIT_f` om een activatie te splitsen. Blokken zonder activatie-ingang (Gain, Sum, Saturation, Mux) erven de activatie vanzelf.
 4. De superblock krijgt **geen data-ingangen**: alle metingen komen uit NODEMCU-blokken.
 5. Wil je een signaal zien, geef de superblock dan een **data-uitgang** (`OUT_f`) en verbind die buiten de superblock met een `CSCOPE`. Activeer de scope ([`CSCOPE`](https://help.scilab.org/CSCOPE)) met dezelfde klok.
-6. Zet parameters (periode `T`, `Kp`, `Ki`, ...) in de **context** van het diagram (*Simulatie → Context instellen*) en gebruik die namen in de blokken.
+6. Zet parameters (periode `T`, `Kp`, `Ki`, ...) in de **context** van het diagram (*Simulatie → Context instellen*) en gebruik die namen in de blokken; zie [De context](#de-context-parameters-op-een-plek).
+
+### De context: parameters op één plek
+
+De **context** is een klein Scilab-script dat bij het diagram hoort. Je opent het via *Simulatie → Context instellen* (Engelse versie: *Simulation → Set Context*). Elke variabele die je daar maakt, kun je in elk blokdialoog als waarde gebruiken, ook in de blokken binnen de superblock.
+
+Zo ziet de context van voorbeeld 2 eruit:
+
+```scilab
+T        = 0.002;   // klokperiode [s] (500 Hz)
+clk_bit  = 0;       // DI-bit van de klokgenerator
+clk_bron = 1;       // klokbron: 1 = interne timer, 0 = J11-ingang
+verbinding = 0;     // live verbinding: 0 = USB, 1 = WiFi-netwerk, 2 = hotspot
+Kp       = 0.2;
+Ki       = 100;     // [1/s]
+Kd       = 0;       // [s]
+ref_test = 2;       // [V] testreferentie
+```
+
+In het dialoog van `NODEMCU_CLK` staat dan bij *Periode* gewoon `T`, en in het PID-blok staan formules met `Kp`, `Ki`, `Kd` en `T`. Het dialoog toont dus de **naam**, niet het getal; de waarde zie je in de context.
+
+Waarom zo?
+
+- **Eén plek om te wijzigen.** `T` wordt gebruikt door de klok, de PID-regelaar, de signaalgenerator en de teller van voorbeeld 4. Verander je `T` in de context, dan klopt alles in één keer. Vul je de periode los in het klokblok in, dan vergeet je makkelijk een van de andere blokken.
+- **Rekenen mag.** De context is gewoon Scilab: `N = round(1/(2*f_blink*T));` (voorbeeld 4) of `w = 2*%pi*f;` mag allemaal.
+- **Ook in een blokdialoog mag je rekenen**, bijv. `Kp + Ki*T` als parameter.
+
+:::{tip}
+- Na *OK* in de context rekent Xcos alle blokken opnieuw uit. Een fout in de context (typfout, onbekende variabele) geeft een melding bij de blokken die de variabele gebruiken.
+- De waarden worden bij de codegeneratie als **getallen** in de C-code gezet. Wijzig je de context, genereer dan opnieuw code, zet het target opnieuw klaar en flash opnieuw. Wil je een waarde tijdens het draaien veranderen, gebruik dan een [NODEMCU_PARAM](blokken.md#nodemcu-param-live-instelbare-parameter)-blok.
+- Een superblock kan een eigen context hebben (rechtermuisknop op de geopende superblock → *Context*), maar ziet ook de variabelen van het hoogste niveau. Zet alles bij voorkeur in de context van het hoogste niveau, zoals in de voorbeelden.
+- Meer over Xcos: [Xcos-help](https://help.scilab.org/xcos).
+:::
 
 Simuleer daarna gewoon in Xcos. Er is dan geen hardware; de blokken gebruiken een eenvoudig model:
 
