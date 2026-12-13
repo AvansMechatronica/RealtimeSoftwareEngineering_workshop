@@ -100,6 +100,30 @@ De seriële monitor van PlatformIO heeft de poort nog open, of streamen staat ui
 
 Gebruik een `NODEMCU_DO` voor de ESCON-enable (bit 0): die gaat bij stoppen laag. Zet de klokgenerator uit en het model stopt níet; gebruik `q`.
 
+## Linux en Windows
+
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
+- **Geen toegang tot `/dev/ttyUSB0`** (*Permission denied* bij flashen of in de bridge): voeg jezelf toe aan de groep `dialout` en meld opnieuw aan (`sudo usermod -a -G dialout $USER`).
+- **De poort verdwijnt direct na het aansluiten**: het pakket `brltty` claimt CH340-chips; verwijder het met `sudo apt remove brltty`.
+- **`haveacompiler()` geeft `F`**: installeer `build-essential`.
+- **Paden**: `~` werkt in Scilab-paden, bijv. `exec("~/RealtimeSoftwareEngineering_workshop/...")`.
+:::
+:::{tab-item} Windows
+:sync: windows
+
+- **Geen COM-poort zichtbaar**: installeer het stuurprogramma van de USB-chip op het board (CP210x of CH340).
+- **`haveacompiler()` geeft `F`**: installeer Visual Studio (C++) of de MinGW-toolbox, zie [Installatie](installatie.md#c-compiler).
+- **Paden in Scilab**: gebruik gewone schuine strepen, `"C:/Users/<jij>/..."`. Backslashes werken ook, maar zijn foutgevoeliger.
+- **Paden met spaties of OneDrive**: kunnen het bouwen van de bibliotheek of de codegeneratie laten mislukken. Zet de repository bijvoorbeeld in `C:\Users\<jij>\RealtimeSoftwareEngineering_workshop`.
+- **Bouwen mislukt met "permission denied" op `libnodemcu_xcos.dll`**: de bibliotheek is nog geladen in Scilab. Herstart Scilab en bouw opnieuw.
+- **Bridge**: als de Windows-firewall vraagt of Python netwerktoegang mag hebben, sta *privé-netwerken* toe; de bridge luistert alleen op `127.0.0.1`.
+- **`run_tests.sh`**: draai het in Git Bash of MSYS2; de vergelijking met de Scilab-blokken (deel 1) wordt op Windows overgeslagen.
+:::
+::::
+
 ## Simulatie op de pc versus het board
 
 - Het simulatiemodel van de HAL is een **loopback**, geen echt proces: ADC k leest de vorige DAC k-waarde, de encoder integreert de DAC-spanning. Een regelaar die in de simulatie stabiel is, hoeft dat op de echte opstelling niet te zijn.

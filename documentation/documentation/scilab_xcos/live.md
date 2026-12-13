@@ -38,19 +38,30 @@ Een PID in één `DLR`-blok (zoals voorbeeld 2) kun je niet live afstemmen, omda
 2. **Sluit de seriële monitor en Teleplot.** De COM-poort kan maar door één programma tegelijk geopend zijn.
 3. **Start de bridge** in een terminal:
 
+   ::::{tab-set}
+   :::{tab-item} Linux (Ubuntu)
+   :sync: linux
+
    ```bash
    cd ~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/tools
    ~/.platformio/penv/bin/python nodemcu_bridge.py
    ```
 
-   Op Windows:
+   De bridge zoekt de ESP32 zelf. Vindt hij er geen of meer dan één, geef dan de poort op, bijv. `--port /dev/ttyUSB0`. Krijg je *Permission denied*, voeg jezelf dan toe aan de groep `dialout` (zie [Installatie](installatie.md#usb-verbinding-met-het-board)).
+   :::
+   :::{tab-item} Windows
+   :sync: windows
 
    ```bat
    cd %USERPROFILE%\RealtimeSoftwareEngineering_workshop\scilab\nodemcu_xcos\tools
    %USERPROFILE%\.platformio\penv\Scripts\python.exe nodemcu_bridge.py
    ```
 
-   De bridge zoekt de ESP32 zelf. Vindt hij er geen of meer dan één, geef dan de poort op: `--port /dev/ttyUSB0` of `--port COM5`. Laat de terminal open; daar zie je ook de berichten van het board.
+   De bridge zoekt de ESP32 zelf. Vindt hij er geen of meer dan één, geef dan de poort op, bijv. `--port COM5` (het nummer zie je in *Apparaatbeheer*). Windows kan bij de eerste start vragen of Python netwerktoegang mag hebben: sta *privé-netwerken* toe (de bridge luistert alleen op `127.0.0.1`).
+   :::
+   ::::
+
+   Laat de terminal open; daar zie je ook de berichten van het board.
 
 4. **In Scilab** (met de bibliotheek geladen):
 
@@ -76,9 +87,25 @@ Een PID in één `DLR`-blok (zoals voorbeeld 2) kun je niet live afstemmen, omda
 
 Met `--demo` doet de bridge zich voor als een board met drie testsignalen en twee parameters, `A` (amplitude) en `f` (frequentie):
 
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
 ```bash
+cd ~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/tools
 ~/.platformio/penv/bin/python nodemcu_bridge.py --demo
 ```
+:::
+:::{tab-item} Windows
+:sync: windows
+
+```bat
+cd %USERPROFILE%\RealtimeSoftwareEngineering_workshop\scilab\nodemcu_xcos\tools
+%USERPROFILE%\.platformio\penv\Scripts\python.exe nodemcu_bridge.py --demo
+```
+:::
+::::
+
 
 In Scilab werkt dan alles precies zoals met een echt board: `nodemcu_live()` toont een sinus, blokgolf en driehoek, en met de schuifregelaars voor `A` en `f` verander je ze. Handig om de opstelling op de pc te testen of om te oefenen.
 

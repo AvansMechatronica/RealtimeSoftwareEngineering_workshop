@@ -20,10 +20,10 @@ Krijg je bij `pio run` *undefined reference to `<functie>`*, dan gebruikt je dia
    Werk per flag: 1 (uitgangen), 2 (toestand), 4 (initialisatie), 5 (einde). Gebruik dezelfde indeling van `rpar`, `ipar` en `z` als Scilab. De blokstructuur en de macro's (`GetRealInPortPtrs`, ...) staan in [C_struct](https://help.scilab.org/C_struct); de parameterindeling van een standaardblok vind je op zijn helppagina (bijv. [DLR](https://help.scilab.org/DLR)) onder *Default properties*.
 3. **Vergelijk met Scilab.** Voeg in `target/host_test/compare_std_blocks.c` een test toe die jouw versie (`nm_<naam>`) en de Scilab-versie (`<naam>`) met dezelfde willekeurige invoer aanroept, en draai:
    ```bash
-   cd scilab/nodemcu_xcos/target/host_test
+   cd ~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/target/host_test
    SCILAB=~/scilab ./run_tests.sh
    ```
-   De test linkt tegen `libsciscicos_blocks-cli.so` van je Scilab-installatie. De uitkomst moet `0 verschillen` zijn.
+   De test linkt tegen `libsciscicos_blocks-cli.so` van je Scilab-installatie. De uitkomst moet `0 verschillen` zijn. Deze vergelijking werkt alleen op **Linux**; op Windows slaat `run_tests.sh` hem over. Ontwikkel nieuwe standaardblokken dus op Linux (of in WSL met de Linux-versie van Scilab).
 4. Zet het blok in de tabel in [Blokreferentie](blokken.md#standaard-xcos-blokken-op-de-esp32) en in de kop van `scicos_std_blocks.c`.
 
 :::{tip}

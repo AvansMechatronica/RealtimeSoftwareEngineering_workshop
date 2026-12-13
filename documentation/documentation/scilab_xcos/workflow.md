@@ -39,14 +39,30 @@ Wil je een realistischer procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en b
 
 ## Stap 2: code genereren
 
+Maak eerst een lege map voor de uitvoer van de codegeneratie:
+
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
+```bash
+mkdir -p ~/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL
+```
+:::
+:::{tab-item} Windows
+:sync: windows
+
+```bat
+mkdir %USERPROFILE%\RealtimeSoftwareEngineering_workshop\scilab\codegen\HIL
+```
+:::
+::::
+
 1. Simuleer eerst één keer, zodat alle parameters uit de context zijn ingevuld.
-2. Maak een lege map aan, bijvoorbeeld:
-   ```bash
-   mkdir -p ~/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL
-   ```
+2. Controleer dat de lege map uit het tabblad hierboven bestaat.
 3. Rechtsklik op de superblock → *Superblock mask* → **Code generation**. In het venster:
    - **Name**: `HIL`
-   - **Created files Path**: de map uit stap 2.
+   - **Created files Path**: de map van hierboven (op Windows mag `C:/Users/<jij>/...` met gewone schuine strepen).
 4. Na OK maakt Xcos in die map onder andere:
 
    | Bestand | Inhoud | Gebruikt? |
@@ -56,7 +72,7 @@ Wil je een realistischer procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en b
    | `HIL_void_io.c` | lege actuator/sensor-functies | ja |
    | `HIL_Cblocks.c` | eigen C-blokken (meestal leeg) | ja |
    | `HIL_standalone.c`, `HIL_act_sens_events.c` | een pc-programma met eigen hoofdlus | nee, `main.cpp` neemt dit over |
-   | `loader.sce`, `cleaner.sce`, `libHIL.so` | het gegenereerde blok voor Xcos op de pc | nee |
+   | `loader.sce`, `cleaner.sce`, `libHIL.so` (Windows: `libHIL.dll`) | het gegenereerde blok voor Xcos op de pc | nee |
 
 5. Xcos vervangt in het open diagram de superblock door het gegenereerde blok. **Sla het diagram daarna niet op** over je origineel, anders ben je de bewerkbare superblock kwijt.
 
@@ -64,10 +80,25 @@ Wil je een realistischer procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en b
 
 Met `nodemcu_codegen` doe je de codegeneratie én het klaarzetten in één commando, zonder het venster van Xcos. De kans op een verkeerde map of naam is dan kleiner:
 
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
 ```scilab
 importXcosDiagram("mijn_regeling.zcos");
-nodemcu_codegen(scs_m, "/home/<jij>/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
+nodemcu_codegen(scs_m, "~/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
 ```
+:::
+:::{tab-item} Windows
+:sync: windows
+
+```scilab
+importXcosDiagram("mijn_regeling.zcos");
+nodemcu_codegen(scs_m, "C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
+```
+:::
+::::
+
 
 Het diagram zelf blijft daarbij ongewijzigd (de superblock wordt niet vervangen). Ga daarna direct naar stap 4.
 
@@ -75,10 +106,25 @@ Het diagram zelf blijft daarbij ongewijzigd (de superblock wordt niet vervangen)
 
 Met het **originele** diagram, in de Scilab-console:
 
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
 ```scilab
 importXcosDiagram("mijn_regeling.zcos");     // maakt de variabele scs_m
-nodemcu_prepare_target(scs_m, "/home/<jij>/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
+nodemcu_prepare_target(scs_m, "~/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
 ```
+:::
+:::{tab-item} Windows
+:sync: windows
+
+```scilab
+importXcosDiagram("mijn_regeling.zcos");     // maakt de variabele scs_m
+nodemcu_prepare_target(scs_m, "C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
+```
+:::
+::::
+
 
 - Het tweede argument is de map uit stap 2, het derde de naam uit stap 2. Die moeten **exact** overeenkomen met de bestandsnamen (`HIL.c`, `HIL_c.sci`).
 - Optioneel vierde argument: de streamfrequentie van de scope-signalen in Hz (standaard 100).
@@ -92,11 +138,28 @@ nodemcu_prepare_target(scs_m, "/home/<jij>/RealtimeSoftwareEngineering_workshop/
 
 ## Stap 4: bouwen en flashen
 
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
 ```bash
 cd ~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/target/esp32
-pio run -t upload
-pio device monitor
+~/.platformio/penv/bin/pio run -t upload
+~/.platformio/penv/bin/pio device monitor
 ```
+:::
+:::{tab-item} Windows
+:sync: windows
+
+```bat
+cd %USERPROFILE%\RealtimeSoftwareEngineering_workshop\scilab\nodemcu_xcos\target\esp32
+%USERPROFILE%\.platformio\penv\Scripts\pio.exe run -t upload
+%USERPROFILE%\.platformio\penv\Scripts\pio.exe device monitor
+```
+
+In de terminal van VS Code (met PlatformIO) is `pio` meestal al bekend; dan volstaat `pio run -t upload`.
+:::
+::::
 
 Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *Build* en *Upload*. Het project gebruikt het platform [pioarduino](https://github.com/pioarduino/platform-espressif32); de instellingen staan in `platformio.ini` (zie de [PlatformIO-documentatie](https://docs.platformio.org/en/latest/projectconf/index.html)).
 
@@ -125,9 +188,29 @@ Meer over timing, overruns en het bekijken van signalen staat in [Realtime-gedra
 
 Na stap 3 kun je het gegenereerde model op de pc draaien, met de simulatie-HAL:
 
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
 ```bash
 cd ~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/target/host_test
 SCILAB=~/scilab ./run_tests.sh
 ```
 
-Dit vergelijkt eerst de standaardblokken voor de ESP32 met die van Scilab, en draait daarna 3000 stappen van je model en print de superblock-uitgangen. Zo zie je of de gegenereerde code en de koppeling werken voordat je flasht.
+Dit vergelijkt eerst de standaardblokken voor de ESP32 met die van Scilab, en draait daarna 3000 stappen van je model en print de superblock-uitgangen.
+:::
+:::{tab-item} Windows
+:sync: windows
+
+Het testscript is een bash-script dat met `gcc` compileert. Gebruik daarvoor **Git Bash** ([git-scm.com](https://git-scm.com/download/win)) of **MSYS2** ([msys2.org](https://www.msys2.org/)) met gcc in het `PATH`:
+
+```bash
+cd ~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/target/host_test
+./run_tests.sh
+```
+
+Op Windows wordt alleen het tweede deel uitgevoerd: 3000 stappen van je model met de uitgangen. De vergelijking van de standaardblokken met Scilab (deel 1) gebruikt de Linux-bibliotheken van Scilab en wordt overgeslagen.
+:::
+::::
+
+Zo zie je of de gegenereerde code en de koppeling werken voordat je flasht.

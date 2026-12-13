@@ -2,10 +2,28 @@
 
 In `scilab/nodemcu_xcos/examples` staan vier voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos.
 
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
 ```scilab
-exec("<repo>/scilab/nodemcu_xcos/nodemcu_loader.sce", -1);
-exec("<repo>/scilab/nodemcu_xcos/examples/voorbeeld2_pid_adc_dac.sce", -1);
+r = "~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos";
+exec(r + "/nodemcu_loader.sce", -1);
+exec(r + "/examples/voorbeeld2_pid_adc_dac.sce", -1);
 ```
+:::
+:::{tab-item} Windows
+:sync: windows
+
+```scilab
+r = "C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos";
+exec(r + "/nodemcu_loader.sce", -1);
+exec(r + "/examples/voorbeeld2_pid_adc_dac.sce", -1);
+```
+:::
+::::
+
+Vervang `voorbeeld2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen.
 
 In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in de context (*Simulatie → Context instellen*).
 

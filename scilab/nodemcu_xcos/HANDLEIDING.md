@@ -5,9 +5,13 @@ een regeling tekent in Xcos, die op de pc simuleert en daarna op de ESP32
 (NodeMCU) van het RTSW-board laat draaien, getriggerd door de klokgenerator.
 Voor de achtergrond (architectuur, ontwerpkeuzes) zie [README.md](README.md).
 
-> **Status:** dit is een eerste opzet (V0.1). Het ESP32-project bouwt; de
-> Scilab-kant en de koppeling met de echte codegeneratie zijn nog niet getest.
-> Zie [Bekende beperkingen](#8-bekende-beperkingen).
+> **Status:** getest op Ubuntu met Scilab 2027.0.0 (simulatie, codegeneratie,
+> pc-test en ESP32-build); nog niet op het echte board. Zie
+> [Bekende beperkingen](#8-bekende-beperkingen).
+>
+> **Windows:** de paden en commando's hieronder zijn voor Linux (Ubuntu). De
+> uitgebreide documentatie op de workshopsite (hoofdstuk *Scilab/Xcos*) heeft
+> voor elke stap een tabblad *Linux (Ubuntu)* en *Windows*.
 
 ---
 
