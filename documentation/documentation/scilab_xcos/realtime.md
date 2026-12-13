@@ -4,9 +4,9 @@
 
 ![Timing: klokflank, interrupt, modelstap en streaming](../../images/xcos_timing.svg)
 
-De interrupt wordt met `attachInterrupt()` aan de GPIO gekoppeld (zie [GPIO in Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html)); de ISR geeft met [`xSemaphoreGiveFromISR()`](https://www.freertos.org/a00124.html) een binaire semafoor vrij waar `ModelTask` op wacht. Per stap roept `ModelTask` het gegenereerde model aan met flag 1 (meten, rekenen, sturen) en flag 2 (toestanden bijwerken); elke N-de stap gaat een scope-sample via een queue naar `StreamTask`.
+De interrupt komt van een digitale ingang (klokbron 0, met `attachInterrupt()`, zie [GPIO in Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html)) of van een hardware-timer van de ESP32 (klokbron 1, `timerBegin`/`timerAlarm`); de ISR geeft met [`xSemaphoreGiveFromISR()`](https://www.freertos.org/a00124.html) een binaire semafoor vrij waar `ModelTask` op wacht. Per stap roept `ModelTask` het gegenereerde model aan met flag 1 (meten, rekenen, sturen) en flag 2 (toestanden bijwerken); elke N-de stap gaat een scope-sample via een queue naar `StreamTask`.
 
-- De **modeltijd** is `k × nominale periode`. De echte tijdbasis is de klokgenerator; het model gaat ervan uit dat die precies de nominale periode heeft. Stel de klokgenerator dus nauwkeurig in.
+- De **modeltijd** is `k × T`. De echte tijdbasis is de klok. Bij klokbron 1 (timer) is dat precies `T`; bij klokbron 0 gaat het model ervan uit dat de klok op de ingang precies periode `T` heeft. Controleer dat met de gemeten frequentie op het OLED-display.
 - Het printen van scope-signalen gebeurt in een aparte taak met lage prioriteit op de andere core. Als de seriële poort het niet bijhoudt, vallen er samples weg, maar de regeling wordt niet vertraagd.
 
 ## Status op het OLED-display
@@ -67,7 +67,7 @@ Bekijken:
    Liever in Scilab kijken, met schuifregelaars voor parameters? Zie [Live verbinding met Scilab](live.md).
 3. Open Teleplot, kies de COM-poort en 115200 baud. Elk signaal verschijnt als grafiek.
 
-De streamfrequentie is standaard **100 Hz**. Kies een andere met het vierde argument van `nodemcu_prepare_target(scs_m, map, "HIL", 50)`. Met 115200 baud passen ongeveer 500 waarden per seconde; bij veel signalen moet de frequentie dus omlaag.
+De streamfrequentie is standaard **100 Hz**. Kies een andere in het blok NODEMCU_COMM, of met het vierde argument van `nodemcu_prepare_target(scs_m, map, "HIL", 50)`. Met 115200 baud passen ongeveer 500 waarden per seconde; bij veel signalen moet de frequentie dus omlaag.
 
 ## Veilige toestand
 
@@ -78,4 +78,4 @@ In deze situaties gaan alle DAC-uitgangen naar 0 V en alle digitale uitgangen la
 - een fout in een modelstap;
 - het einde van een simulatie op de pc (flag 5 van de DAC- en DO-blokken).
 
-Zet de klokgenerator uit en het model stopt niet, maar doet ook niets meer: de uitgangen houden hun laatste waarde. Gebruik `q` om echt te stoppen.
+Haal je de klok weg (klokbron 0), dan stopt het model niet, maar doet het ook niets meer: de uitgangen houden hun laatste waarde. Gebruik `q` om echt te stoppen.

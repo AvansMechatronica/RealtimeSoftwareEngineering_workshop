@@ -65,6 +65,10 @@ J11 pin 4, 5 en 9 zijn GND.
 
 Gebruik je toch een externe functiegenerator: een blokgolf van 0–5 V (of 0–3,3 V) op een pin van J11 werkt ook. Geen negatieve spanningen en niet meer dan 5 V.
 
+:::{note}
+Staat de [WiFi-verbinding](live.md#wifi-instellen) aan, gebruik dan niet DI-bit 0 of 1 (GPIO 36/39) als klokingang: die kunnen met WiFi valse pulsen krijgen. Kies DI-bit 2..5 of klokbron 1 (interne timer).
+:::
+
 ### NODEMCU_ADC: analoge ingangen (MCP3208)
 
 Datasheet: [MCP3208](https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf). Library: [adc_3208_lib](../libraries/adc_3208_lib.md).
@@ -162,17 +166,20 @@ De gegenereerde code roept ook de functies van standaard Xcos-blokken aan. Op de
 
 | Xcos-blok | Functie | Opmerking |
 | --- | --- | --- |
-| [`CONST_m`](https://help.scilab.org/CONST_m), `CONST`, `CONST_f` | `cstblk4_m` | |
+| [`CONST_m`](https://help.scilab.org/CONST_m) | `cstblk4_m` | |
+| `CONST` | `cstblk4` | |
 | [`BIGSOM_f`](https://help.scilab.org/BIGSOM_f) | `sum` | `y = Σ rpar(k)·u_k` |
 | [`SUMMATION`](https://help.scilab.org/SUMMATION) | `summation` | alleen datatype double |
-| `GAINBLK`, `GAIN_f` ([gain](https://help.scilab.org/GAINBLK_f)) | `gainblk` | scalair of matrix; `GAINBLK_f` werkt alleen op scalars |
+| `GAINBLK` | `gainblk` | scalair of matrix |
 | [`DLR`](https://help.scilab.org/DLR), `DLSS` | `dsslti4` | discrete overdrachtsfunctie / toestandsmodel |
 | [`SATURATION`](https://help.scilab.org/SATURATION) | `satur` | zet *zero crossing* op 0 |
 | [`MUX`](https://help.scilab.org/MUX), `DEMUX` | `multiplex` | |
 | [`Counter`](https://help.scilab.org/Counter) | `counter` | |
 | `SPLIT_f`, `CLKSPLIT_f`, `CLKINV_f`, `OUT_f` | – | verdwijnen bij de codegeneratie |
 
-Deze functies zijn op de pc vergeleken met de originele Scilab-functies (6000 vergelijkingen op willekeurige invoer, geen verschillen).
+Deze functies zijn op de pc vergeleken met de originele Scilab-functies (6150 vergelijkingen op willekeurige invoer, geen verschillen).
+
+Let op de variant: de oudere blokken `CONST_f`, `GAIN_f`, `GAINBLK_f` en `SUM_f` gebruiken andere functies en werken (nog) **niet** op de ESP32. Gebruik `CONST_m`, `GAINBLK` en `SUMMATION` of `BIGSOM_f`.
 
 :::{note}
 Gebruik je een blok dat niet in de tabel staat, dan meldt `pio run` *undefined reference to `<functie>`*. Zie [Uitbreiden](uitbreiden.md) om er een toe te voegen.

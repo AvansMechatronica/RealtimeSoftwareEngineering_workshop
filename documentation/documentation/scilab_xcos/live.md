@@ -90,8 +90,8 @@ De WiFi-radio draait op core 0, de modeltaak op core 1. De regellus merkt dus we
 
 | Onderdeel | Taak |
 | --- | --- |
-| **ESP32** | Stuurt de scope-signalen als regels `>p1_1:tijd_ms:waarde` (zie [Realtime-gedrag en scopes](realtime.md)) en verwerkt commando's als `set Kp 0.5`. Live parameters staan in een tabel die de modeltaak bij elke stap leest. |
-| **nodemcu_bridge.py** | Scilab kan zelf geen seriële poort openen. Deze kleine brug opent de COM-poort en zet alles door naar een TCP-poort op je pc (`127.0.0.1:47270`). Hij draait met de Python van PlatformIO, waar [pyserial](https://pyserial.readthedocs.io/en/latest/) al in zit. |
+| **ESP32** | Stuurt de scope-signalen als regels `>p1_1:tijd_ms:waarde` over USB (zie [Realtime-gedrag en scopes](realtime.md)) en verwerkt commando's als `set Kp 0.5`. Live parameters staan in een tabel die de modeltaak bij elke stap leest. Bij WiFi is de ESP32 zelf een TCP-server (poort 47270) en stuurt hij de signalen direct in het formaat van de bridge. |
+| **nodemcu_bridge.py** (alleen bij USB) | Scilab kan zelf geen seriële poort openen. Deze kleine brug opent de COM-poort en zet alles door naar een TCP-poort op je pc (`127.0.0.1:47270`). Hij draait met de Python van PlatformIO, waar [pyserial](https://pyserial.readthedocs.io/en/latest/) al in zit. |
 | **Scilab** | Maakt via Java ([JIMS](https://help.scilab.org/jimport), een [`java.net.Socket`](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/net/Socket.html)) verbinding met de bridge. `nodemcu_live()` toont grafieken en schuifregelaars; `nodemcu_set()` verandert een parameter vanuit de console. |
 
 Er is niets extra te installeren: Scilab heeft Java aan boord en PlatformIO heeft Python met pyserial.
@@ -111,7 +111,9 @@ Een PID in één `DLR`-blok (zoals voorbeeld 2) kun je niet live afstemmen, omda
 
 ## Stap voor stap
 
-1. **Model op het board.** Genereer en flash je model zoals in [Werkwijze](workflow.md). Zet de klokgenerator aan.
+Hieronder de stappen voor **USB**. Bij WiFi sla je stap 2 en 3 over en verbind je in Scilab eerst met `nodemcu_connect("<ip>")` (zie [WiFi instellen](#wifi-instellen)); daarna werkt alles hetzelfde.
+
+1. **Model op het board.** Genereer en flash je model zoals in [Werkwijze](workflow.md). Sluit de klok aan of gebruik klokbron 1 (interne timer).
 2. **Sluit de seriële monitor en Teleplot.** De COM-poort kan maar door één programma tegelijk geopend zijn.
 3. **Start de bridge** in een terminal:
 
@@ -154,7 +156,7 @@ Een PID in één `DLR`-blok (zoals voorbeeld 2) kun je niet live afstemmen, omda
    nodemcu_params()          // lijst met parameters, waarde en bereik
    nodemcu_set("Kp", 0.5)    // geeft de toegepaste (begrensde) waarde terug
    v = nodemcu_get("Ki")
-   nodemcu_send("s")         // statistieken (antwoord verschijnt in de bridge-terminal)
+   nodemcu_send("s")         // statistieken (antwoord in de bridge-terminal, of in nodemcu_live)
    nodemcu_disconnect()
    ```
 
@@ -213,7 +215,7 @@ Voor wie het wil uitbreiden of met een ander programma wil koppelen.
 | `set <naam> <waarde>` | `#param ...` met de toegepaste (begrensde) waarde, of `#error ...` |
 | `s`, `p`, `q` | statistieken, streamen aan/uit, stoppen |
 
-**Van de bridge naar Scilab** worden de scope-regels per tijdstip samengevoegd:
+**Naar Scilab** (van de bridge, of bij WiFi direct van de ESP32) gaan de scope-signalen per tijdstip samengevoegd:
 
 ```text
 H p1_1 p1_2 p2_1              namen van de signalen (bij verandering en elke seconde)
@@ -227,7 +229,6 @@ Andere regels van het board (`#param`, `#end`, `#error`, `> ...`) gaan ongewijzi
 - **WiFi-netwerk: geen verbinding** terwijl het IP klopt: veel school- en bedrijfsnetwerken (zoals eduroam) staan geen verkeer tussen apparaten toe. Gebruik dan de hotspot.
 - **Hotspot: geen verbinding**: zit je pc wel op het WiFi-netwerk van de ESP32 (en niet meer op je gewone netwerk)?
 - **Valse of extra stappen met WiFi aan**: zie de waarschuwing over GPIO 36/39 hierboven; gebruik de interne timer of DI-bit 2..5.
-
 - **"geen verbinding op poort 47270"**: de bridge draait niet, of op een andere poort (`--tcp`).
 - **De bridge kan de COM-poort niet openen**: de seriële monitor van PlatformIO of Teleplot heeft hem nog open. Sluit die eerst. Tijdens het flashen moet de bridge ook gestopt zijn.
 - **Geen grafieken in `nodemcu_live()`**: streamt het board (commando `p` zet het uit en aan)? Heeft de superblock data-uitgangen?

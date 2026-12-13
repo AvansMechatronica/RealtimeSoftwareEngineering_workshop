@@ -1,6 +1,6 @@
 # Voorbeelden
 
-In `scilab/nodemcu_xcos/examples` staan vier voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos.
+In `scilab/nodemcu_xcos/examples` staan zeven voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos. Met `alle_voorbeelden.sce` maak je ze allemaal in één keer (zie hieronder).
 
 ::::{tab-set}
 :::{tab-item} Linux (Ubuntu)

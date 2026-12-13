@@ -8,10 +8,11 @@
 // target/host_test/), met dezelfde parameterindeling.
 //
 // Ondersteund (blok in Xcos -> computational function):
-//   CONST_m, CONST, CONST_f   -> cstblk4_m
+//   CONST_m                   -> cstblk4_m
+//   CONST                     -> cstblk4
 //   BIGSOM_f                  -> sum        (type 2)
 //   SUMMATION (double)        -> summation
-//   GAINBLK, GAIN_f (double)  -> gainblk
+//   GAINBLK (double)          -> gainblk
 //   DLR, DLSS                 -> dsslti4
 //   SATURATION (zonder zero-crossing) -> satur
 //   MUX, DEMUX                -> multiplex
@@ -52,6 +53,15 @@ void NM_STD(cstblk4_m)(scicos_block *block, int flag)
     (void)flag;
     int n = out_rows(block, 0) * out_cols(block, 0);
     memcpy(block->outptr[0], block->oparptr[0], (size_t)n * sizeof(double));
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// CONST: y = rpar
+
+void NM_STD(cstblk4)(scicos_block *block, int flag)
+{
+    (void)flag;
+    memcpy(block->outptr[0], block->rpar, (size_t)block->nrpar * sizeof(double));
 }
 
 ///////////////////////////////////////////////////////////////////////////////

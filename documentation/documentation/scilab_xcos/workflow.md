@@ -19,7 +19,7 @@ De opbouw is altijd hetzelfde:
 
 ![Opbouw van een HIL-diagram: klok, superblock en scopes](../../images/xcos_opbouw.svg)
 
-1. Zet één **NODEMCU_CLK** op het hoogste niveau. Stel de nominale periode, de ingangsbit van de klokgenerator en de flank in.
+1. Zet één **NODEMCU_CLK** op het hoogste niveau. Stel de periode `T`, de klokbron (digitale ingang of interne timer) en bij een digitale ingang de ingangsbit en de flank in. Zet er desgewenst een **NODEMCU_COMM** naast om de [live verbinding](live.md) te kiezen.
 2. Maak één **superblock** ([`SUPER_f`](https://help.scilab.org/SUPER_f)). Zet daarin een activatie-ingang (`CLKINV_f`), alle NODEMCU-I/O-blokken en de regelaar.
 3. Verbind de activatie-ingang met de activatie-ingang (bovenkant) van elk blok dat er een heeft: alle NODEMCU-blokken, `DLR`, `Counter`, ... Gebruik `CLKSPLIT_f` om een activatie te splitsen. Blokken zonder activatie-ingang (Gain, Sum, Saturation, Mux) erven de activatie vanzelf.
 4. De superblock krijgt **geen data-ingangen**: alle metingen komen uit NODEMCU-blokken.
@@ -34,6 +34,8 @@ Simuleer daarna gewoon in Xcos. Er is dan geen hardware; de blokken gebruiken ee
 | ADC kanaal 4..7 | 0 V |
 | DI bit k | de vorige waarde van DO bit k (loopback) |
 | ENC kanaal k | telt op met de spanning van DAC-kanaal k (grof integrerend motormodel) |
+| GEN | precies dezelfde golfvorm als op het board |
+| PARAM | de beginwaarde |
 
 Wil je een realistischer procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en bouw opnieuw met `nodemcu_builder.sce`.
 
@@ -127,11 +129,12 @@ nodemcu_prepare_target(scs_m, "C:/Users/<jij>/RealtimeSoftwareEngineering_worksh
 
 
 - Het tweede argument is de map uit stap 2, het derde de naam uit stap 2. Die moeten **exact** overeenkomen met de bestandsnamen (`HIL.c`, `HIL_c.sci`).
-- Optioneel vierde argument: de streamfrequentie van de scope-signalen in Hz (standaard 100).
+- Optioneel vierde argument: de streamfrequentie van de scope-signalen in Hz. Zonder dat argument geldt de waarde uit het blok NODEMCU_COMM, of anders 100 Hz.
 
 [`importXcosDiagram`](https://help.scilab.org/importXcosDiagram) leest het diagram in als de variabele `scs_m` ([`scicos_diagram`](https://help.scilab.org/scicos_diagram)). `nodemcu_prepare_target` doet daarna het volgende:
 
-1. zoekt `NODEMCU_CLK` in het diagram en schrijft `include/nodemcu_target_config.h` (ingangsbit, flank, periode, modelnaam, grootte van de superblock-uitgangen);
+1. zoekt `NODEMCU_CLK` in het diagram en schrijft `include/nodemcu_target_config.h` (klokbron, ingangsbit, flank, periode, modelnaam, grootte van de superblock-uitgangen);
+1. zoekt een eventueel `NODEMCU_COMM` en schrijft `include/wifi_config.h` (USB, WiFi-netwerk of hotspot);
 2. leest `HIL_c.sci` en schrijft de parameters en begintoestand naar `generated/hil_model_data.c`;
 3. kopieert de scicos-headers uit je Scilab-installatie naar `include/`;
 4. kopieert `HIL.c`, `HIL_Cblocks.c` en `HIL_void_io.c` naar `generated/`.
@@ -165,12 +168,13 @@ Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *B
 
 ## Stap 5: draaien
 
-1. Sluit de klok aan: de klokgenerator van het shield op **J6 pin 7 (1 kHz)** naar **J11 pin 1 (DI-bit 0)**, zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten). Heb je in `NODEMCU_CLK` **klokbron 1 (interne timer)** gekozen, dan is er niets aan te sluiten en start de klok direct na het flashen. Laat de kabel nog los (of zet de externe klokgenerator **uit**), flash, en open de seriële monitor (115200 baud):
+1. Flash het model en open de seriële monitor (115200 baud). Je ziet bijvoorbeeld:
    ```text
    > NodeMCU HIL runtime (Xcos)
-   > klok-interrupt op DI bit 0 (GPIO 36), nominaal 1000 us
+   > klok-interrupt op DI bit 0 (J11, GPIO 36), nominaal 1000 us
    ```
-2. Sluit de klok aan (of zet de klokgenerator **aan**). Elke flank voert nu één modelstap uit. Het OLED-display toont de gemeten frequentie; die moet `1/T` zijn.
+   Bij klokbron 1 staat er `> klok: interne timer, periode 1000 us` en draait het model meteen.
+2. Bij klokbron 0: sluit de klok aan, bijv. de klokgenerator van het shield **J6 pin 7 (1 kHz)** op **J11 pin 1 (DI-bit 0)** (zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten)). Elke klokpuls voert nu één modelstap uit. Het OLED-display toont de gemeten frequentie; die moet `1/T` zijn.
 3. Commando's in de seriële monitor (typ het commando en druk op Enter):
 
    | Commando (+ Enter) | Actie |

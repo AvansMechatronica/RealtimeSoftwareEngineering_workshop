@@ -37,7 +37,7 @@ Xcos vervangt bij de codegeneratie de superblock door het gegenereerde blok. Sla
 
 ### Simuleer vóór je code genereert
 
-Parameters die uit de context komen (`T`, `Kp`, ...) worden pas ingevuld als het diagram geëvalueerd is. Simuleer daarom één keer voordat je code genereert, anders staan er standaardwaarden in de gegenereerde code.
+Parameters die uit de context komen (`T`, `Kp`, ...) worden pas ingevuld als het diagram geëvalueerd is. Simuleer daarom één keer voordat je via het menu (*Code generation*) code genereert, anders staan er standaardwaarden in de gegenereerde code. `nodemcu_codegen` evalueert de parameters zelf.
 
 ### Na elke wijziging: stap 2, 3 en 4 opnieuw
 
@@ -60,13 +60,17 @@ Het board draait de code die bij de laatste `nodemcu_prepare_target` is klaargez
 
 Na een wijziging in `src/c/` bouw je opnieuw met `nodemcu_builder.sce`. Laad je daarna in **dezelfde sessie** opnieuw, dan kan het vervangen van een al geladen gedeelde bibliotheek Scilab laten crashen. **Herstart Scilab** na het bouwen.
 
+### "Invalid index" of "Error while calling block NODEMCU_..."
+
+Scilab gebruikt dan nog een oude versie van de blokken uit het geheugen (bijv. na een update van de toolbox), terwijl het diagram al nieuwe parameters heeft. Voer `nodemcu_builder.sce` uit, herstart Scilab en laad met `nodemcu_loader.sce`. `alle_voorbeelden.sce` laadt de blokken zelf altijd opnieuw.
+
 ### "Wrong type ... %Block_o_s" of andere fouten in eigen scripts
 
 Een Xcos-blok (`Block`) kun je in Scilab niet vergelijken met `[]` (`if blk == [] then`). Houd in plaats daarvan een index of een vlag bij.
 
 ### Vectoren en de juiste blokvariant
 
-Sommige oude blokken werken alleen op scalars. `GAINBLK_f` geeft bij een vector *"Block has connected output port with incompatible size"*; gebruik `GAINBLK`.
+Sommige oude blokken werken alleen op scalars. `GAINBLK_f` geeft bij een vector *"Block has connected output port with incompatible size"*; gebruik `GAINBLK`. De oude `_f`-varianten (`CONST_f`, `GAIN_f`, `GAINBLK_f`, `SUM_f`) werken bovendien niet op de ESP32; zie de [tabel met standaardblokken](blokken.md#standaard-xcos-blokken-op-de-esp32).
 
 ### Scopes in de superblock
 
@@ -83,7 +87,8 @@ Dit kan alleen bij klokbron 0 (digitale ingang); met klokbron 1 (interne timer) 
 - Klokgenerator niet aangesloten of uit.
 - Verkeerde DI-bit in `NODEMCU_CLK` (de bit, niet het GPIO-nummer).
 - Verkeerde pin: de klok moet op de J11-pin van de gekozen DI-bit staan (DI-bit 0 = J11 pin 1), zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten).
-- Bij de interne klokgenerator: zit de kabel op de goede pin van J6 (1 kHz = pin 7)? Een open ingang leest door de pull-down altijd 0.
+- Bij de klokgenerator van het shield: zit de kabel op de goede pin van J6 (1 kHz = pin 7)? Een open ingang leest door de pull-down altijd 0.
+- Geen kabel bij de hand? Kies in `NODEMCU_CLK` klokbron 1 (interne timer).
 - Externe functiegenerator: een blokgolf van 0–5 V of 0–3,3 V; geen negatieve spanningen.
 
 ### Veel overruns
@@ -132,14 +137,14 @@ Gebruik een `NODEMCU_DO` voor de ESCON-enable (bit 0): die gaat bij stoppen laag
 
 ## WiFi
 
-- Schoolnetwerken (eduroam) laten vaak geen verkeer tussen apparaten toe: gebruik dan de hotspot van de ESP32 (`nodemcu_wifi("hotspot")`).
+- Schoolnetwerken (eduroam) laten vaak geen verkeer tussen apparaten toe: gebruik dan de hotspot van de ESP32 (`verbinding = 2` in het blok NODEMCU_COMM, of `nodemcu_wifi("hotspot")`).
 - Met WiFi aan: zet de klok niet op DI-bit 0/1 (GPIO 36/39), maar gebruik de interne timer of DI-bit 2..5. Zie [Live verbinding met Scilab](live.md#wifi-instellen).
-- Na `nodemcu_wifi(...)` moet je altijd opnieuw bouwen en flashen.
+- Na een andere keuze (NODEMCU_COMM of `nodemcu_wifi(...)`) moet je altijd opnieuw klaarzetten, bouwen en flashen.
 
 ## Simulatie op de pc versus het board
 
 - Het simulatiemodel van de HAL is een **loopback**, geen echt proces: ADC k leest de vorige DAC k-waarde, de encoder integreert de DAC-spanning. Een regelaar die in de simulatie stabiel is, hoeft dat op de echte opstelling niet te zijn.
-- In de simulatie is de tijd exact; op het board bepaalt de klokgenerator de tijd. Een klokgenerator die 2 % te snel loopt, verandert de integrator- en differentiatorwerking met 2 %.
+- In de simulatie is de tijd exact; op het board bepaalt de klok de tijd. Een klok op de ingang die 2 % te snel loopt, verandert de integrator- en differentiatorwerking met 2 %. Met klokbron 1 (interne timer) speelt dit niet.
 - Alleen **discrete** blokken werken op het board. Continue blokken (integrator `1/s`, `CLR`, `PID` uit het standaardpalet) simuleren wel, maar geven geen bruikbare code. Discretiseer zelf (bijv. met de PID-formule in [Blokreferentie](blokken.md#discrete-pid-als-een-dlr-blok)).
 
 ## Regelaars

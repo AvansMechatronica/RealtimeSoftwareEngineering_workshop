@@ -9,10 +9,10 @@ klokgenerator op een digitale ingang (hardware-interrupt).
 
 | Blok          | Hardware (workspace/libraries)  | Poorten                         | Parameters                                   |
 |---------------|---------------------------------|---------------------------------|----------------------------------------------|
-| `NODEMCU_CLK` | digitale ingang + GPIO-interrupt | 1 activatie-uitgang             | nominale periode, ingangsbit (0..5), flank   |
+| `NODEMCU_CLK` | digitale ingang (J11) of interne timer | 1 activatie-uitgang      | periode T, ingangsbit (0..5), flank, klokbron (0 = ingang, 1 = timer) |
 | `NODEMCU_ADC` | MCP3208 (`adc_lib`)             | uit: n spanningen [V]           | kanalen (0..7)                               |
 | `NODEMCU_ENC` | LS7366R (`qc_lib`)              | uit: positie                    | kanaal (0..1), schaalfactor, reset bij start |
-| `NODEMCU_DI`  | GPIO 36,39,34,35,32,33 (`dio_lib`) | uit: n × 0/1                 | bits (0..5)                                  |
+| `NODEMCU_DI`  | J11 pin 1,6,2,7,3,8 = GPIO 36,39,34,35,32,33 (`dio_lib`, gebufferd 0-5 V) | uit: n × 0/1 | bits (0..5)                |
 | `NODEMCU_DAC` | 2× MCP4922 (`dac_lib`)          | in: n spanningen [V], begrensd ±10 V | kanalen (0..3)                          |
 | `NODEMCU_DO`  | GPIO 25,26,27,14,12,13 (`dio_lib`) | in: n waarden               | bits (0..5), drempel                         |
 | `NODEMCU_GEN` | geen (rekent op de klok)        | uit: golfvorm [V]               | sinus/blok/driehoek/zaagtand, A, f, offset, fase, T |
@@ -109,19 +109,22 @@ Voor een uitgebreide stap-voor-stap uitleg zie [HANDLEIDING.md](HANDLEIDING.md).
 ## Status
 
 Getest met Scilab 2027.0.0 en PlatformIO (pioarduino, `esp32doit-devkit-v1`):
-- de bibliotheek bouwt en laadt, de vier voorbeelden bouwen en simuleren;
-- codegeneratie van voorbeeld 2 (PID) → `nodemcu_prepare_target()` → het model
-  draait op de pc met de simulatie-HAL en regelt naar de referentie
-  (`target/host_test/run_tests.sh`), en het ESP32-project bouwt ermee;
+- de bibliotheek bouwt en laadt; alle 7 voorbeelden bouwen en simuleren
+  (`examples/alle_voorbeelden.sce`);
+- codegeneratie (ook zonder dialoog met `nodemcu_codegen`) → het model draait
+  op de pc met de simulatie-HAL (`target/host_test/run_tests.sh`) en het
+  ESP32-project bouwt ermee, voor beide klokbronnen en alle drie de
+  verbindingen (USB, WiFi-netwerk, hotspot);
 - de ESP32-versies van de standaardblokken geven dezelfde uitkomsten als die
-  van Scilab (6000 vergelijkingen).
+  van Scilab (6150 vergelijkingen);
+- de live verbinding (bridge in demo-modus ⇄ Scilab, `nodemcu_live`,
+  `nodemcu_set`) werkt.
 
-Nog niet gedaan: draaien op het echte board met de klokgenerator.
+Nog niet gedaan: draaien op het echte board, en WiFi in de praktijk.
 
 TODO:
 - Iconen in `images/` en help-pagina's per blok.
 - Telmodus van de encoder (`MODE_QC_1/2/4`) als blokparameter.
-- Bewaking van de echte klokperiode (afwijking t.o.v. nominaal melden).
 - Meer standaardblokken voor de ESP32 (bijv. DOLLAR, LOGICAL_OP, RELATIONALOP).
 
 ## Mappen
@@ -129,12 +132,17 @@ TODO:
 ```
 nodemcu_builder.sce,
 nodemcu_loader.sce           bouwen/laden in Scilab
-macros/                      interface functions + nodemcu_prepare_target()
-src/c/                       computational functions, HAL-interface, host-HAL
+macros/                      interface functions + Scilab-functies (nodemcu_codegen,
+                             nodemcu_prepare_target, nodemcu_live, nodemcu_wifi, ...)
+src/c/                       computational functions, HAL-interface, host-HAL,
+                             parametertabel
+tools/nodemcu_bridge.py      brug USB-serieel <-> TCP voor de live verbinding
+examples/                    7 voorbeelden + alle_voorbeelden.sce
 etc/nodemcu_palette.sce      palet "NodeMCU HIL"
 images/                      (TODO) iconen
 target/esp32/                PlatformIO-project voor het board
-  src/main.cpp               ISR + modeltaak
+  src/main.cpp               klok (ISR of timer), modeltaak, streaming,
+                             commando's, WiFi, OLED
   src/nodemcu_hal_esp32.cpp  HAL op workspace/libraries
   src/xcos_model_glue.c      brug naar de gegenereerde superblock-functie
   src/scicos_rt_shim.c       minimale scicos-runtime voor de ESP32

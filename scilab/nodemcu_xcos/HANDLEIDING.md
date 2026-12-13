@@ -127,6 +127,18 @@ kanalen naar 0 V.
 Na het stoppen gaan de bits laag. Gebruik dit bijvoorbeeld voor de
 ESCON-enable, zodat de motor uitgaat als het model stopt.
 
+### NODEMCU_GEN, NODEMCU_PARAM en NODEMCU_COMM
+Blokken zonder hardware:
+
+| Blok | Wat |
+|------|-----|
+| NODEMCU_GEN | signaalgenerator op de klok: sinus, blok, driehoek of zaagtand (amplitude, frequentie, offset, fase) |
+| NODEMCU_PARAM | parameter die je live kunt veranderen vanuit Scilab (`nodemcu_live`, `nodemcu_set`) of met `set <naam> <waarde>`; als constante of als versterking |
+| NODEMCU_COMM | configuratie van de live verbinding: USB, WiFi-netwerk of hotspot (zet op het hoogste niveau) |
+
+Zie de documentatie op de workshopsite (hoofdstuk *Scilab/Xcos*) voor de
+details, de live verbinding en de voorbeelden 5 t/m 7.
+
 ---
 
 ## 4. Het diagram tekenen
@@ -251,10 +263,11 @@ eigen versies in `target/esp32/src/scicos_std_blocks.c`. Ondersteund:
 
 | Xcos-blok | functie |
 |-----------|---------|
-| CONST_m, CONST, CONST_f | `cstblk4_m` |
+| CONST_m | `cstblk4_m` |
+| CONST | `cstblk4` |
 | BIGSOM_f | `sum` |
 | SUMMATION | `summation` |
-| GAINBLK, GAIN_f | `gainblk` |
+| GAINBLK | `gainblk` |
 | DLR, DLSS | `dsslti4` |
 | SATURATION (zero-crossing uit) | `satur` |
 | MUX, DEMUX | `multiplex` |
@@ -338,13 +351,14 @@ veranderde parameter), "geen klok!" als er geen klokpulsen binnenkomen, en
 
 ## 8. Bekende beperkingen
 
-- Getest met Scilab 2027.0.0: de vier voorbeelden bouwen en simuleren, en
-  voorbeeld 2 (PID) is via codegeneratie, `nodemcu_prepare_target()` en de
-  pc-test end-to-end gecontroleerd; het ESP32-project bouwt met die code.
-  Nog niet op het echte board gedraaid.
+- Getest met Scilab 2027.0.0: alle 7 voorbeelden bouwen en simuleren; de
+  codegeneratie, `nodemcu_prepare_target()` en de pc-test zijn end-to-end
+  gecontroleerd en het ESP32-project bouwt met die code. Nog niet op het
+  echte board gedraaid.
 - Alleen discrete blokken in de superblock; geen continue blokken en geen
   zero-crossings.
-- Alleen de standaardblokken uit de tabel in hoofdstuk 6 werken op de ESP32.
+- Alleen de standaardblokken uit de tabel in hoofdstuk 6 werken op de ESP32
+  (niet de oude `_f`-varianten zoals `CONST_f`, `GAIN_f`, `GAINBLK_f`).
 - Eén klok per model (geen multirate).
 - De telmodus van de encoder is (nog) geen blokparameter.
 

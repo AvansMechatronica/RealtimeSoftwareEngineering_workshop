@@ -10,12 +10,14 @@ NODEMCU_CLK ──activatie──▶ superblock "HIL" ──uitgangen──▶ s
 ```
 
 In de superblock zitten de NODEMCU-I/O-blokken en de regelaar. De
-superblock-uitgangen zijn de signalen die je wilt zien.
+superblock-uitgangen zijn de signalen die je wilt zien. Linksboven staat het
+blok VERBINDING (NODEMCU_COMM) voor de live verbinding met Scilab.
 
 - **Op de pc** tonen de scopes de gesimuleerde signalen.
 - **Op het board** streamt de runtime dezelfde signalen over de seriële poort
   (Teleplot-formaat `>p<uitgang>_<element>:tijd_ms:waarde`), te bekijken met de
-  Teleplot-extensie in VS Code. Zie HANDLEIDING.md, hoofdstuk 7.
+  Teleplot-extensie in VS Code (HANDLEIDING.md, hoofdstuk 7), of live in Scilab
+  met `nodemcu_live()` via USB of WiFi.
 
 | Script | Wat | Scopes |
 |--------|-----|--------|
@@ -27,9 +29,11 @@ superblock-uitgangen zijn de signalen die je wilt zien.
 | `voorbeeld6_signaalgenerator.sce` | signaalgenerator: sinus, blok, driehoek, zaagtand op DAC 0..3 (NODEMCU_GEN) | de vier golfvormen |
 | `voorbeeld7_pid_live.sce` | PID met Kp, Ki, Kd als NODEMCU_PARAM: live afstemmen met nodemcu_live() | ref en meting, stuurspanning |
 
-Parameters (klokperiode `T`, DI-bit van de klok `clk_bit`, `Kp`, `Ki`, `Kd`,
-...) staan in de **context** van het diagram (*Simulatie > Context
-instellen*). Pas ze daar aan; alle blokken gebruiken die namen.
+Parameters staan in de **context** van het diagram (*Simulatie > Context
+instellen*): klokperiode `T`, DI-bit van de klok `clk_bit`, klokbron `clk_bron`
+(0 = J11-ingang, 1 = interne timer), live verbinding `verbinding` (0 = USB,
+1 = WiFi-netwerk, 2 = hotspot) en per voorbeeld bijv. `Kp`, `Ki`, `Kd`. Pas ze
+daar aan; alle blokken gebruiken die namen.
 
 ## Gebruik
 

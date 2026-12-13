@@ -32,7 +32,7 @@ Kandidaten die vaak nodig zijn: `DOLLAR`/`DOLLAR_m` (eenheidsvertraging `1/z`), 
 
 ## Een nieuw NodeMCU-blok toevoegen
 
-Bijvoorbeeld een blok voor de knoppen of de OLED.
+Bijvoorbeeld een blok voor de knoppen of de OLED. Een blok zonder hardware (zoals NODEMCU_GEN) heeft geen HAL-functie nodig; dan sla je stap 1 over.
 
 1. **HAL uitbreiden.** Voeg een functie toe aan `src/c/nodemcu_hal.h` en implementeer die in:
    - `src/c/nodemcu_hal_sim.c` (pc: een zinnig simulatiegedrag);

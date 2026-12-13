@@ -19,7 +19,7 @@ Een regeling ontwerp je graag grafisch: een sommatiepunt, een PID-regelaar, een 
 In Xcos wordt een blok uitgevoerd als het een *activatie* (rode lijn) krijgt (zie de [Xcos-documentatie](https://help.scilab.org/xcos)). Het blok `NODEMCU_CLK` is die activatiebron.
 
 - **Op de pc** gedraagt `NODEMCU_CLK` zich als een gewone periodieke klok (intern een `SampleCLK`) met de nominale periode die je instelt.
-- **Op de ESP32** bestaat het klokblok niet als code. `main.cpp` hangt een interrupt aan de digitale ingang die je in het blok hebt gekozen. De interruptroutine doet alleen `xSemaphoreGiveFromISR()`. `ModelTask` (hoge prioriteit, core 1) wacht op die semafoor en roept per interrupt één modelstap aan.
+- **Op de ESP32** bestaat het klokblok niet als code. `main.cpp` hangt een interrupt aan de digitale ingang die je in het blok hebt gekozen (klokbron 0), of start een hardware-timer van de ESP32 met de ingestelde periode (klokbron 1). De interruptroutine doet in beide gevallen alleen `xSemaphoreGiveFromISR()`. `ModelTask` (hoge prioriteit, core 1) wacht op die semafoor en roept per interrupt één modelstap aan.
 
 Dit is het patroon van *deferred interrupt processing* uit [opdracht 5](../assignment_5.md): de ISR is zo kort mogelijk, het rekenwerk gebeurt in een taak. Zie ook [Deferred Interrupt Handling](https://www.freertos.org/Documentation/02-Kernel/02-Kernel-features/11-Deferred-interrupt-handling) en [xSemaphoreGiveFromISR](https://www.freertos.org/a00124.html) in de FreeRTOS-documentatie.
 
@@ -34,7 +34,7 @@ Er zijn twee manieren om Xcos met hardware te koppelen:
 | Geschikt voor 1 kHz-regeling | Ja | Nee |
 | Signalen live bekijken | Via streaming naar Teleplot of [live in Scilab](live.md) | Direct in Xcos-scopes |
 
-Met een hardwareklok als trigger moet de hele lus (meten, rekenen, sturen) binnen één klokperiode op het board klaar zijn. Daarom draait het gegenereerde model op de ESP32. Een seriële variant kan later als extra HAL worden toegevoegd zonder de blokken te veranderen.
+Met een hardwareklok als trigger moet de hele lus (meten, rekenen, sturen) binnen één klokperiode op het board klaar zijn. Daarom draait het gegenereerde model op de ESP32. Scilab kan wel live meekijken en parameters bijstellen via de [live verbinding](live.md) (USB of WiFi), maar zit zelf niet in de regellus.
 
 ## Mappen in de toolbox
 
@@ -43,17 +43,23 @@ scilab/nodemcu_xcos/
   nodemcu_builder.sce          bouwt de bibliotheek (eenmalig / na wijzigingen)
   nodemcu_loader.sce           laadt de bibliotheek en het palet (elke sessie)
   HANDLEIDING.md, README.md    korte handleiding in de repository
-  macros/                      interface functions + nodemcu_prepare_target()
-  src/c/                       computational functions, HAL-interface, host-HAL
+  macros/                      interface functions (NODEMCU_*.sci) en de Scilab-functies
+                               nodemcu_codegen, nodemcu_prepare_target, nodemcu_live,
+                               nodemcu_connect, nodemcu_set, nodemcu_wifi, ...
+  src/c/                       computational functions, HAL-interface, host-HAL,
+                               parametertabel (nodemcu_params.c)
+  tools/nodemcu_bridge.py      brug USB-serieel <-> TCP voor de live verbinding
   etc/nodemcu_palette.sce      palet "NodeMCU HIL"
-  examples/                    voorbeeldscripts die diagrammen opbouwen
+  examples/                    voorbeeldscripts die diagrammen opbouwen,
+                               alle_voorbeelden.sce zet ze allemaal om
   target/esp32/                PlatformIO-project voor het board
-    src/main.cpp               ISR + modeltaak + streaming van scope-signalen
+    src/main.cpp               klok (ISR of timer), modeltaak, streaming, commando's,
+                               WiFi, OLED
     src/nodemcu_hal_esp32.cpp  HAL op workspace/libraries
     src/xcos_model_glue.c      brug naar de gegenereerde superblock-functie
     src/scicos_std_blocks.c    standaard Xcos-blokken voor de ESP32
     src/scicos_rt_shim.c       minimale scicos-runtime voor de ESP32
-    include/, generated/       gevuld door nodemcu_prepare_target()
+    include/, generated/       gevuld door nodemcu_prepare_target() (incl. wifi_config.h)
   target/host_test/            pc-tests zonder board
 scilab/codegen/                hier zet je de uitvoer van de codegeneratie (genegeerd door git)
 ```

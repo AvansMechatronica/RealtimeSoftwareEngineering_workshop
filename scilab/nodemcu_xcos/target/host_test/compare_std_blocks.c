@@ -8,6 +8,7 @@
 #include "scicos_block4.h"
 typedef void (*f4)(scicos_block*, int);
 void cstblk4_m(scicos_block*,int); void nm_cstblk4_m(scicos_block*,int);
+void cstblk4(scicos_block*,int); void nm_cstblk4(scicos_block*,int);
 void summation(scicos_block*,int); void nm_summation(scicos_block*,int);
 void gainblk(scicos_block*,int); void nm_gainblk(scicos_block*,int);
 void dsslti4(scicos_block*,int); void nm_dsslti4(scicos_block*,int);
@@ -38,6 +39,10 @@ int main(void){
     { double c[3]={rnd(),rnd(),rnd()}; void*op[1]={c}; int osz[2]={3,1}; int otyp[1]={10}; ro[0]=3; setup(&a,0,ri,1,ro); setup(&b,0,ri,1,ro);
       a.b.nopar=b.b.nopar=1; a.b.oparptr=b.b.oparptr=op; a.b.oparsz=b.b.oparsz=osz; a.b.opartyp=b.b.opartyp=otyp;
       cstblk4_m(&a.b,1); nm_cstblk4_m(&b.b,1); cmp("cstblk4_m",a.out[0],b.out[0],3); }
+    /* cstblk4 (CONST) */
+    { double c[3]={rnd(),rnd(),rnd()}; ro[0]=3; setup(&a,0,ri,1,ro); setup(&b,0,ri,1,ro);
+      a.b.rpar=b.b.rpar=c; a.b.nrpar=b.b.nrpar=3;
+      cstblk4(&a.b,1); nm_cstblk4(&b.b,1); cmp("cstblk4",a.out[0],b.out[0],3); }
     /* summation nin=2,3 en nin=1 */
     for (int nin=1; nin<=3; nin++){ int ip[3]={1,-1,1}; if(rep%2) ip[0]=-1; for(int i=0;i<nin;i++) ri[i]=3; ro[0]= nin==1?1:3;
       setup(&a,nin,ri,1,ro); setup(&b,nin,ri,1,ro); copyin(&b,&a); a.b.ipar=b.b.ipar=ip; a.b.nipar=b.b.nipar=nin;
