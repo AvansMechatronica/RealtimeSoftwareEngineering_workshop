@@ -65,7 +65,7 @@ xcos();
 ```
 
 In de palettenbrowser van Xcos (*Weergave > Palettenbrowser*) staat nu het palet
-**NodeMCU HIL** met acht blokken.
+**NodeMCU HIL** met negen blokken.
 
 Tip: zet de `exec nodemcu_loader.sce` in je `~/.scilab` (of `SCIHOME/scilab.ini`) zodat
 het palet altijd geladen is.

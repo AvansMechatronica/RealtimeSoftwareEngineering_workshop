@@ -46,7 +46,7 @@ exec("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/ex
 
 Wil je ze daarna ook allemaal in Xcos openen, zet dan eerst `nmv_open = %t;` en voer het script uit. Doe dit opnieuw na een update van de toolbox, zodat de diagrammen de nieuwste blokken en parameters hebben.
 
-In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in de context (*Simulatie → Context instellen*). Daar kies je ook de klok: `T` is de klokperiode en `clk_bron` de klokbron (`0` = de klokgenerator van het shield via J6 → J11, `1` = de interne timer van de ESP32, zonder kabel).
+In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in de context (*Simulatie → Context instellen*). Daar kies je ook de klok: `T` is de klokperiode en `clk_bron` de klokbron (`0` = de klokgenerator van het shield via J6 → J11, `1` = de interne timer van de ESP32, zonder kabel). Met `verbinding` kies je de live verbinding met Scilab (`0` = USB, `1` = WiFi-netwerk, `2` = hotspot); netwerknaam en wachtwoord stel je in het blok *VERBINDING* (NODEMCU_COMM) linksboven in.
 
 | Script | Wat | Scopes |
 | --- | --- | --- |

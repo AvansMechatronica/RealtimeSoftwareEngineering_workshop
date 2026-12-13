@@ -25,7 +25,9 @@ De USB-verbinding werkt altijd, ook als WiFi aan staat. Het protocol is in alle 
 
 ### WiFi instellen
 
-De keuze leg je vast met `nodemcu_wifi` in Scilab. Dat schrijft `target/esp32/include/wifi_config.h`; daarna bouw en flash je de firmware opnieuw. Dat bestand staat in `.gitignore`, zodat je wachtwoord niet in git komt.
+De handigste manier is het blok **NODEMCU_COMM** (in het palet als *VERBINDING*) op het hoogste niveau van je diagram. Daarin kies je de verbinding, de netwerknaam en het wachtwoord; bij het klaarzetten van het target wordt de firmware daarop ingesteld. In de voorbeelden staat dit blok al, gekoppeld aan de contextvariabele `verbinding` (0 = USB, 1 = WiFi-netwerk, 2 = hotspot). Zie [Blokreferentie](blokken.md#nodemcu-comm-live-verbinding-kiezen).
+
+Zonder dat blok leg je de keuze vast met `nodemcu_wifi` in Scilab. Dat schrijft `target/esp32/include/wifi_config.h`; daarna bouw en flash je de firmware opnieuw. Dat bestand staat in `.gitignore`, zodat je wachtwoord niet in git komt.
 
 ::::{tab-set}
 :::{tab-item} USB (standaard)

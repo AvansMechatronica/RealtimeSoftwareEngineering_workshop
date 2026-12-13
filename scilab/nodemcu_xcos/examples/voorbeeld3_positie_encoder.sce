@@ -30,6 +30,7 @@ context = [
     "T       = 0.001;     // klokperiode [s]"
     "clk_bit = 0;         // DI-bit van de klokgenerator"
     "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
+    "verbinding = 0;     // live verbinding: 0 = USB (bridge), 1 = WiFi-netwerk, 2 = hotspot (zie blok VERBINDING)"
     "ppr     = 500;       // encoderpulsen per omwenteling (x telmodus)"
     "ref_pos = 2*%pi;     // gewenste positie [rad]"
     "Kp      = 20;        // [V/rad]"

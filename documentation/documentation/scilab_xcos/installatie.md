@@ -165,7 +165,7 @@ xcos();
 :::
 ::::
 
-In de palettenbrowser van Xcos (*Weergave → Palettenbrowser*) staat nu **NodeMCU HIL** met acht blokken (aangemaakt met [`xcosPal`](https://help.scilab.org/xcosPal) en [`xcosPalAddBlock`](https://help.scilab.org/xcosPalAddBlock)).
+In de palettenbrowser van Xcos (*Weergave → Palettenbrowser*) staat nu **NodeMCU HIL** met negen blokken (aangemaakt met [`xcosPal`](https://help.scilab.org/xcosPal) en [`xcosPalAddBlock`](https://help.scilab.org/xcosPalAddBlock)).
 
 :::{tip}
 Zet de `exec(...nodemcu_loader.sce...)` in je opstartbestand, dan is het palet altijd beschikbaar. Typ `SCIHOME` in de Scilab-console om de map te zien (Linux meestal `~/.Scilab/scilab-2027.x.x`, Windows `%APPDATA%\Scilab\scilab-2027.x.x`) en maak daar een bestand `scilab.ini` met die regel.

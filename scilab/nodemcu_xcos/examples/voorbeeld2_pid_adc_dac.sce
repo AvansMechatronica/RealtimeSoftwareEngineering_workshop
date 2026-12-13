@@ -30,6 +30,7 @@ context = [
     "T        = 0.001;   // klokperiode [s] (= klokgenerator)"
     "clk_bit  = 0;       // DI-bit van de klokgenerator"
     "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
+    "verbinding = 0;     // live verbinding: 0 = USB (bridge), 1 = WiFi-netwerk, 2 = hotspot (zie blok VERBINDING)"
     "Kp       = 0.2;"
     "Ki       = 100;     // [1/s]"
     "Kd       = 0;       // [s]"

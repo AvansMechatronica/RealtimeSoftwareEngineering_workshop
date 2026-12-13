@@ -30,7 +30,8 @@
 // Modified: 11-12-2026
 
 function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
-    if ~exists("stream_hz", "local") then
+    stream_given = exists("stream_hz", "local");
+    if ~stream_given then
         stream_hz = 100;    // streamfrequentie van de scope-signalen [Hz]
     end
     root   = nodemcu_toolbox_root();
@@ -75,6 +76,27 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
         edge_str = "RISING";
     else
         edge_str = "FALLING";
+    end
+
+    // ---- verbinding: NODEMCU_COMM-blok (optioneel) -------------------------
+    kcomm = 0;
+    for i = 1:size(scs_m.objs)
+        o = scs_m.objs(i);
+        if typeof(o) == "Block" then
+            if o.gui == "NODEMCU_COMM" then
+                kcomm = i;
+            end
+        end
+    end
+    if kcomm <> 0 then
+        comm = scs_m.objs(kcomm);
+        cs = double(comm.model.opar(1));          // [verbinding; poort; Hz]
+        modes = ["usb", "netwerk", "hotspot"];
+        e = comm.graphics.exprs;
+        nodemcu_wifi(modes(cs(1) + 1), e(2), e(3), cs(2));
+        if ~stream_given then
+            stream_hz = cs(3);
+        end
     end
 
     // ---- 2. gegenereerd blok inlezen ---------------------------------------

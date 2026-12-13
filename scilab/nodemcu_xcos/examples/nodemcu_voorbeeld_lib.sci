@@ -405,8 +405,16 @@ function scs_m = nmv_toplevel(sb, scopes, context, tf, title)
     if grep(context, "clk_bron") == [] then
         context = [context; "clk_bron = 0;   // klokbron: 0 = J11-ingang, 1 = interne timer"];
     end
+    if grep(context, "verbinding") == [] then
+        context = [context; "verbinding = 0;   // live verbinding: 0 = USB, 1 = WiFi-netwerk, 2 = hotspot"];
+    end
     scs_m.props.context = context;
     [scs_m, kclk] = nmv_add(scs_m, clk, 40, 20);       // event-uitgang op x = 60
+
+    // instellingen voor de live verbinding (blok zonder poorten)
+    comm = NODEMCU_COMM("define");
+    comm.graphics.exprs = ["verbinding"; "NodeMCU-HIL"; "nodemcuhil"; "47270"; "100"];
+    [scs_m, kcomm] = nmv_add(scs_m, comm, 120, 20);
     [scs_m, ksb]  = nmv_add(scs_m, sb, 0, 140);        // midden op x = 60
 
     targets = ksb;

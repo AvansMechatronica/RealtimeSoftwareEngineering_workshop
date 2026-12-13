@@ -8,6 +8,10 @@
 //   nodemcu_wifi("hotspot")                          // ESP32 maakt eigen WiFi
 //   nodemcu_wifi("hotspot", "HIL-groep3", "geheim123") // eigen naam/wachtwoord
 //
+// Staat er een NODEMCU_COMM-blok in je diagram, dan schrijft
+// nodemcu_prepare_target() deze instellingen uit dat blok; de keuze hier
+// wordt dan overschreven.
+//
 // Hotspot: verbind je pc met het WiFi-netwerk van de ESP32 en gebruik
 // nodemcu_connect("192.168.4.1"). Netwerk: het IP-adres staat op het
 // OLED-display en in de seriële monitor; nodemcu_connect("<ip>").
@@ -18,9 +22,12 @@
 // Revision: V0.1
 // Modified: 13-12-2026
 
-function nodemcu_wifi(mode, ssid, pass)
+function nodemcu_wifi(mode, ssid, pass, port)
     if ~exists("mode", "local") then
         mode = "usb";
+    end
+    if ~exists("port", "local") then
+        port = 47270;
     end
     mode = convstr(mode, "l");
     select mode
@@ -62,6 +69,7 @@ function nodemcu_wifi(mode, ssid, pass)
         "// Niet in git (staat in .gitignore)."
         ""
         msprintf("#define HIL_LINK_WIFI   %d   // 0 = alleen USB, 1 = WiFi-netwerk, 2 = hotspot", m)
+        msprintf("#define HIL_TCP_PORT    %d", port)
     ];
     if m == 1 then
         lines = [lines

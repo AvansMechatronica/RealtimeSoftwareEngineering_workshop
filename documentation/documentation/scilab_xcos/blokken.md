@@ -138,6 +138,24 @@ Geen hardware: een parameter met een naam die je op het board tijdens het draaie
 | Minimum, Maximum | het board begrenst elke nieuwe waarde hierop |
 | Modus | `0` = constante (`y = p`, met activatie-ingang), `1` = versterking (`y = p·u`, erft de activatie van de ingang) |
 
+### NODEMCU_COMM: live verbinding kiezen
+
+Een configuratieblok zonder poorten: zet het op het **hoogste niveau** van het diagram, naast `NODEMCU_CLK`. Het rekent niets; bij het klaarzetten van het target (`nodemcu_prepare_target` of `nodemcu_codegen`) worden de instellingen gebruikt om de firmware in te stellen. Zie [Live verbinding met Scilab](live.md).
+
+| Parameter | Betekenis |
+| --- | --- |
+| Verbinding | `0` = USB (bridge), `1` = WiFi-netwerk, `2` = hotspot op de ESP32. In de voorbeelden de contextvariabele `verbinding`. |
+| Netwerknaam (SSID) | bij 1: de naam van je WiFi-netwerk; bij 2: de naam van de hotspot |
+| Wachtwoord | bij 1: het wachtwoord van je netwerk; bij 2: het wachtwoord van de hotspot (minstens 8 tekens) |
+| TCP-poort | standaard `47270` |
+| Streamfrequentie [Hz] | hoe vaak de scope-signalen naar Scilab/Teleplot gaan (standaard 100) |
+
+Staat er geen NODEMCU_COMM in het diagram, dan geldt de keuze die je met `nodemcu_wifi()` hebt gemaakt.
+
+:::{warning}
+Het wachtwoord komt in het `.zcos`-bestand te staan. Zet een diagram met het wachtwoord van een echt netwerk niet in een openbare repository; gebruik dan liever de hotspot, of `nodemcu_wifi()` (dat schrijft naar een bestand dat buiten git blijft).
+:::
+
 ## Standaard Xcos-blokken op de ESP32
 
 De gegenereerde code roept ook de functies van standaard Xcos-blokken aan. Op de pc zitten die in Scilab; voor de ESP32 staan eigen versies in `target/esp32/src/scicos_std_blocks.c`:
