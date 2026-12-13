@@ -46,7 +46,7 @@ exec("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/ex
 
 Wil je ze daarna ook allemaal in Xcos openen, zet dan eerst `nmv_open = %t;` en voer het script uit. Doe dit opnieuw na een update van de toolbox, zodat de diagrammen de nieuwste blokken en parameters hebben.
 
-In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in de context (*Simulatie → Context instellen*). Daar kies je ook de klok: `T` is de klokperiode en `clk_bron` de klokbron (`0` = de klokgenerator van het shield via J6 → J11, `1` = de interne timer van de ESP32, zonder kabel). Met `verbinding` kies je de live verbinding met Scilab (`0` = USB, `1` = WiFi-netwerk, `2` = hotspot); netwerknaam en wachtwoord stel je in het blok *VERBINDING* (NODEMCU_COMM) linksboven in.
+In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in de context (*Simulatie → Context instellen*). Daar kies je ook de klok: `T` is de klokperiode en `clk_bron` de klokbron (`1` = de interne timer van de ESP32, zonder kabel; `0` = de klokgenerator van het shield via J6 → J11). Standaard is dat de interne timer met `T = 0.002` (500 Hz). Kies je `clk_bron = 0` met de klokgenerator, zet dan ook `T = 0.001` (J6 pin 7, 1 kHz): de klokgenerator heeft geen 500 Hz. Met `verbinding` kies je de live verbinding met Scilab (`0` = USB, `1` = WiFi-netwerk, `2` = hotspot); netwerknaam en wachtwoord stel je in het blok *VERBINDING* (NODEMCU_COMM) linksboven in.
 
 | Script | Wat | Scopes |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ Controleert de bedrading en de vertraging. Zet een spanning op ADC 0 of 1 (funct
 
 | Context | Standaard | Betekenis |
 | --- | --- | --- |
-| `T` | 0.001 | klokperiode [s] |
+| `T` | 0.002 | klokperiode [s] (500 Hz) |
 | `Kp`, `Ki`, `Kd` | 0.2, 100, 0 | PID-parameters |
 | `ref_test` | 2 | testreferentie [V]; zet op 0 als ADC 1 de referentie geeft |
 
@@ -95,13 +95,13 @@ Stem `Kp` en `Kd` op de echte opstelling voorzichtig af: begin laag, houd de noo
 Een teller loopt van 1 tot 2N op de klok; DO bit 5 is hoog als de teller boven N staat.
 
 ![Simulatie van voorbeeld 4: tellerstand](../../images/xcos_voorbeeld4_klok.png)
- Met `T = 1 ms` en `f_blink = 1 Hz` (`N = 500`) knippert DO 5 met 1 Hz. Meet de uitgang met een oscilloscoop: wijkt de frequentie af, dan klopt de klokgenerator niet met `T` of worden interrupts gemist (controleer met `s` in de seriële monitor). Dit is een goede eerste test van een nieuwe opstelling.
+ Met `T = 2 ms` en `f_blink = 1 Hz` (`N = 250`) knippert DO 5 met 1 Hz. Meet de uitgang met een oscilloscoop: wijkt de frequentie af, dan klopt de klok niet met `T` of worden interrupts gemist (controleer met `s` in de seriële monitor). Dit is een goede eerste test van een nieuwe opstelling.
 
 ## Voorbeeld 5: scope-meter
 
 Het board als eenvoudige 4-kanaals oscilloscoop met logic-analyzer: ADC 0..3 gaan naar scope 1 (−10..+10 V), DI 1..3 naar scope 2. Er zit geen regelaar in; de superblock leest alleen.
 
-- **Bemonstering** gebeurt op de klok (1 kHz bij T = 1 ms).
+- **Bemonstering** gebeurt op de klok (500 Hz bij T = 2 ms).
 - **Weergave** op het board gaat via Teleplot met de streamfrequentie (standaard 100 Hz, zie [Realtime-gedrag en scopes](realtime.md#scopes-op-het-board-teleplot)). Volgens Nyquist zie je dan signalen tot ongeveer 50 Hz goed. Wil je snellere signalen zien, verhoog dan de streamfrequentie met het vierde argument van `nodemcu_prepare_target` (en eventueel de baudrate), of stream minder kanalen.
 - **In de simulatie** op de pc zijn de ingangen 0, want er is geen hardware. Sluit op het board een functiegenerator aan, of de uitgangen van voorbeeld 6 (DAC 0..3 → ADC 0..3).
 
@@ -114,7 +114,7 @@ Vier `NODEMCU_GEN`-blokken maken een sinus, blok, driehoek en zaagtand; een MUX 
 Precies dezelfde golfvormen kwamen uit de gegenereerde C-code op de pc (`target/host_test/run_tests.sh`). Meet de uitgangen op het board met een oscilloscoop, of verbind DAC 0..3 met ADC 0..3 en bekijk ze met voorbeeld 5.
 
 :::{tip}
-De DAC-uitgang verandert alleen bij een klokflank. Bij T = 1 ms en f = 1 Hz bestaat een periode uit 1000 stapjes; bij f = 100 Hz nog maar 10. Kies f ruim onder 1/(20·T) voor een gladde sinus.
+De DAC-uitgang verandert alleen bij een klokflank. Bij T = 2 ms en f = 1 Hz bestaat een periode uit 500 stapjes; bij f = 50 Hz nog maar 10. Kies f ruim onder 1/(20·T) voor een gladde sinus.
 :::
 
 ## Voorbeeld 7: PID met live parameters

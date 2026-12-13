@@ -31,7 +31,7 @@ Het OLED-display van het NodeMCU-Shield laat zien wat het model doet, zonder pc.
 | Opstarten | NodeMCU HIL | Xcos-model | initialiseren | |
 | Model draait | HIL draait | gemeten klokfrequentie, bijv. `1000 Hz` | langste stap, bijv. `max 182 us` | `overruns 0`, of 3 s lang de laatst veranderde parameter (`Kp=0.5`); met WiFi afwisselend het IP-adres |
 | Geen klokpulsen (klokbron 0) | geen klok! | `DI0 = J11 pin 1` | klok | aangesloten? |
-| Model draait met interne timer (klokbron 1) | HIL draait | bijv. `1000 Hz timer` | langste stap | overruns of laatste parameter |
+| Model draait met interne timer (klokbron 1) | HIL draait | bijv. `500 Hz timer` | langste stap | overruns of laatste parameter |
 | Gestopt | HIL gestopt | reden: `gestopt (q)`, `overruns`, `modelfout` of `init mislukt` | DAC 0V, DO laag | aantal overruns |
 
 De gemeten klokfrequentie is een handige controle: klopt die niet met `1/T`, dan rekent het model met een verkeerde tijd. Het display staat aan via `-D INCLUDE_OLED_DISPLAY=1` in `target/esp32/platformio.ini`; haal die regel weg om het uit te zetten.

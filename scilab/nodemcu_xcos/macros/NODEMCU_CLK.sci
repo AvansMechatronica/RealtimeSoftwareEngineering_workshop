@@ -81,10 +81,10 @@ function [x, y, typ] = NODEMCU_CLK(job, arg1, arg2)
         end
 
     case "define" then
-        period = 0.001;   // 1 kHz, gelijk aan de ControlLoop-voorbeelden
+        period = 0.002;   // 500 Hz
         dibit  = 0;
         edge   = 1;
-        source = 0;       // 0 = digitale ingang, 1 = interne timer
+        source = 1;       // 1 = interne timer (standaard), 0 = digitale ingang
 
         clk = SampleCLK("define");
         clk.graphics.exprs = [sci2exp(period); "0"];

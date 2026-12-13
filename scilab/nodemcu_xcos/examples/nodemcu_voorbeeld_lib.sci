@@ -270,7 +270,7 @@ function blk = nmv_gen(shape, A_expr, f_expr, A, f)
     blk = NODEMCU_GEN("define");
     blk.graphics.exprs = [string(shape); A_expr; f_expr; "0"; "0"; "T"];
     blk.model.ipar = shape;
-    blk.model.rpar = [A; f; 0; 0; 0.001];
+    blk.model.rpar = [A; f; 0; 0; 0.002];
     blk.model.dstate = 0;
 endfunction
 
@@ -403,7 +403,7 @@ function scs_m = nmv_toplevel(sb, scopes, context, tf, title)
     clk.model.ipar = 1;
     clk.model.opar = list([0; 1; 0]);
     if grep(context, "clk_bron") == [] then
-        context = [context; "clk_bron = 0;   // klokbron: 0 = J11-ingang, 1 = interne timer"];
+        context = [context; "clk_bron = 1;   // klokbron: 1 = interne timer, 0 = J11-ingang"];
     end
     if grep(context, "verbinding") == [] then
         context = [context; "verbinding = 0;   // live verbinding: 0 = USB, 1 = WiFi-netwerk, 2 = hotspot"];

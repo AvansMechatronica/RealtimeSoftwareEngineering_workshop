@@ -27,9 +27,9 @@ here = get_absolute_file_path("example2_pid_adc_dac.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
-    "T        = 0.001;   // klokperiode [s] (= klokgenerator)"
+    "T        = 0.002;   // klokperiode [s] (500 Hz)"
     "clk_bit  = 0;       // DI-bit van de klokgenerator"
-    "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
+    "clk_bron = 1;       // klokbron: 1 = interne timer, 0 = J11-ingang (klokgenerator J6, dan T = 0.001 met J6 pin 7)"
     "verbinding = 0;     // live verbinding: 0 = USB (bridge), 1 = WiFi-netwerk, 2 = hotspot (zie blok VERBINDING)"
     "Kp       = 0.2;"
     "Ki       = 100;     // [1/s]"

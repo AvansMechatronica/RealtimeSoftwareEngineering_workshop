@@ -26,9 +26,9 @@ here = get_absolute_file_path("example3_positie_encoder.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
-    "T       = 0.001;     // klokperiode [s]"
+    "T       = 0.002;     // klokperiode [s]"
     "clk_bit = 0;         // DI-bit van de klokgenerator"
-    "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
+    "clk_bron = 1;       // klokbron: 1 = interne timer, 0 = J11-ingang (klokgenerator J6, dan T = 0.001 met J6 pin 7)"
     "verbinding = 0;     // live verbinding: 0 = USB (bridge), 1 = WiFi-netwerk, 2 = hotspot (zie blok VERBINDING)"
     "ppr     = 500;       // encoderpulsen per omwenteling (x telmodus)"
     "ref_pos = 2*%pi;     // gewenste positie [rad]"

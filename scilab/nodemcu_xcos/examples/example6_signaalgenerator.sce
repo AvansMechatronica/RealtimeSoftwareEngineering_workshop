@@ -6,8 +6,8 @@
 //
 // Amplitude A en frequentie f staan in de context. De golfvorm wordt bij
 // elke klokflank opnieuw berekend, dus de DAC-uitgang is een trap met
-// stapjes van T (1 ms): houd f ruim onder 1/(2T); voor een mooie sinus
-// minstens ~20 punten per periode, dus f < 1/(20 T) = 50 Hz bij T = 1 ms.
+// stapjes van T (2 ms): houd f ruim onder 1/(2T); voor een mooie sinus
+// minstens ~20 punten per periode, dus f < 1/(20 T) = 25 Hz bij T = 2 ms.
 //
 //   scope 1: de vier golfvormen
 //
@@ -23,9 +23,9 @@ here = get_absolute_file_path("example6_signaalgenerator.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
-    "T       = 0.001;   // klokperiode [s]"
+    "T       = 0.002;   // klokperiode [s]"
     "clk_bit = 0;       // DI-bit van de klokgenerator"
-    "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
+    "clk_bron = 1;       // klokbron: 1 = interne timer, 0 = J11-ingang (klokgenerator J6, dan T = 0.001 met J6 pin 7)"
     "verbinding = 0;     // live verbinding: 0 = USB (bridge), 1 = WiFi-netwerk, 2 = hotspot (zie blok VERBINDING)"
     "A       = 5;       // amplitude [V] (DAC-bereik -10..+10 V)"
     "f       = 1;       // frequentie [Hz]"

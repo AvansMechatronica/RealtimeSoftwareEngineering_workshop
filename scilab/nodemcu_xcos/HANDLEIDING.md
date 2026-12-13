@@ -48,8 +48,8 @@ Voor de achtergrond (architectuur, ontwerpkeuzes) zie [README.md](README.md).
   `T` dan aan (100 Hz → `T = 0.01`, enz.).
 - **Of geen kabel:** kies in `NODEMCU_CLK` klokbron 1 (interne timer). Dan
   maakt een hardware-timer van de ESP32 de interrupts, met precies de periode
-  `T` die je instelt (vanaf 10 µs). In de voorbeelden: `clk_bron = 1` in de
-  context.
+  `T` die je instelt (vanaf 10 µs). Dit is de standaard: in het blok en in
+  alle voorbeelden staat klokbron 1 met `T = 0.002` (500 Hz).
 
 ---
 
@@ -82,7 +82,7 @@ hoogste niveau (niet in een superblock).
 
 | Parameter | Betekenis |
 |-----------|-----------|
-| Periode [s] | De klokperiode, bijv. `0.001` voor 1 kHz. Op de pc wordt hiermee gesimuleerd; bij klokbron 1 is het ook de periode van de timer op het board. |
+| Periode [s] | De klokperiode, standaard `0.002` (500 Hz). Op de pc wordt hiermee gesimuleerd; bij klokbron 1 is het ook de periode van de timer op het board. |
 | Ingangsbit | Bij klokbron 0: op welke DI-bit (0..5) de klok zit (DI-bit 0 = J11 pin 1). |
 | Flank | Bij klokbron 0: `1` = stijgende flank, `0` = dalende flank. |
 | Klokbron | `0` = digitale ingang (klokgenerator J6 → J11 of functiegenerator), `1` = interne timer van de ESP32. |

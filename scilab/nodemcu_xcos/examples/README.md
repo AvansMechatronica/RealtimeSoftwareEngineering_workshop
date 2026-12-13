@@ -31,7 +31,7 @@ blok VERBINDING (NODEMCU_COMM) voor de live verbinding met Scilab.
 
 Parameters staan in de **context** van het diagram (*Simulatie > Context
 instellen*): klokperiode `T`, DI-bit van de klok `clk_bit`, klokbron `clk_bron`
-(0 = J11-ingang, 1 = interne timer), live verbinding `verbinding` (0 = USB,
+(standaard 1 = interne timer met `T = 0.002`, 500 Hz; 0 = J11-ingang), live verbinding `verbinding` (0 = USB,
 1 = WiFi-netwerk, 2 = hotspot) en per voorbeeld bijv. `Kp`, `Ki`, `Kd`. Pas ze
 daar aan; alle blokken gebruiken die namen.
 

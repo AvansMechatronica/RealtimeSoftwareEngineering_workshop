@@ -173,7 +173,7 @@ Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *B
    > NodeMCU HIL runtime (Xcos)
    > klok-interrupt op DI bit 0 (J11, GPIO 36), nominaal 1000 us
    ```
-   Bij klokbron 1 staat er `> klok: interne timer, periode 1000 us` en draait het model meteen.
+   Bij klokbron 1 staat er `> klok: interne timer, periode 2000 us` en draait het model meteen. Dat is de standaard.
 2. Bij klokbron 0: sluit de klok aan, bijv. de klokgenerator van het shield **J6 pin 7 (1 kHz)** op **J11 pin 1 (DI-bit 0)** (zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten)). Elke klokpuls voert nu één modelstap uit. Het blauwe ledje op de ESP32 knippert dan rustig (1× per seconde) en het OLED-display toont de gemeten frequentie; die moet `1/T` zijn. Knippert het ledje snel, dan komen er geen klokpulsen binnen (zie [Heartbeat-led](realtime.md#heartbeat-led)).
 3. Commando's in de seriële monitor (typ het commando en druk op Enter):
 

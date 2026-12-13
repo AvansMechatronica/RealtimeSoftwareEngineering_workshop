@@ -53,7 +53,7 @@ function [x, y, typ] = NODEMCU_GEN(job, arg1, arg2)
         end
 
     case "define" then
-        shape = 1; A = 1; f = 1; offset = 0; phase = 0; T = 0.001;
+        shape = 1; A = 1; f = 1; offset = 0; phase = 0; T = 0.002;
         model = scicos_model();
         model.sim       = list("nodemcu_gen", 4);
         model.in        = [];

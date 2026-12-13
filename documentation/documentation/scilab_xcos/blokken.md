@@ -10,10 +10,10 @@ De activatiebron van het model. Precies **één** per diagram, op het **hoogste 
 
 | Parameter | Betekenis |
 | --- | --- |
-| Periode [s] | De klokperiode, bijv. `0.001` voor 1 kHz (in de voorbeelden de contextvariabele `T`). Op de pc wordt hiermee gesimuleerd. Op het board is het bij klokbron 1 de periode van de timer; bij klokbron 0 bepaalt de aangesloten klok het tempo en moet de periode daarmee overeenkomen. |
+| Periode [s] | De klokperiode, standaard `0.002` (500 Hz) (in de voorbeelden de contextvariabele `T`). Op de pc wordt hiermee gesimuleerd. Op het board is het bij klokbron 1 de periode van de timer; bij klokbron 0 bepaalt de aangesloten klok het tempo en moet de periode daarmee overeenkomen. |
 | Ingangsbit | Bij klokbron 0: op welke digitale ingang (0..5) de klok zit. |
 | Flank | Bij klokbron 0: `1` = stijgende flank, `0` = dalende flank. |
-| Klokbron | `0` = digitale ingang (bijv. de klokgenerator van het shield op J6, of een functiegenerator); `1` = **interne timer** van de ESP32 met precies de opgegeven periode. In de voorbeelden de contextvariabele `clk_bron`. |
+| Klokbron | `0` = digitale ingang (bijv. de klokgenerator van het shield op J6, of een functiegenerator); `1` = **interne timer** van de ESP32 met precies de opgegeven periode (**standaard**). In de voorbeelden de contextvariabele `clk_bron`, standaard `1`. |
 
 Welke klokbron kies je?
 
@@ -22,6 +22,7 @@ Welke klokbron kies je?
 | Bedrading | kabel J6 → J11 (of functiegenerator) | geen |
 | Periode | vaste waarden van J6 (10 kHz … 1 Hz) of de functiegenerator | elke periode vanaf 10 µs |
 | `T` klopt vanzelf | nee, zelf afstemmen op de klok | ja |
+| Standaard | nee | **ja** (in het blok en in alle voorbeelden: 500 Hz, `T = 0.002`) |
 | Doel | interrupts van een **externe** bron leren gebruiken, synchroon lopen met andere apparatuur | snel en zonder extra apparatuur een eigen periode |
 
 Bij klokbron 1 gebruikt de firmware een hardware-timer van de ESP32 (`timerBegin`/`timerAlarm`), net als `InitializePeriodicTimer` in de ControlLoop-voorbeelden. De rest (ISR, semafoor, modeltaak, overruns) is precies hetzelfde.
@@ -39,7 +40,7 @@ Het NodeMCU-Shield heeft zelf een **klokgenerator** op connector **J6** (DE9-bus
 | 1 | 1 MHz | – | nee, veel te snel |
 | 6 | 100 kHz | – | nee, veel te snel |
 | 2 | 10 kHz | `0.0001` | alleen voor heel kleine modellen (budget 100 µs) |
-| **7** | **1 kHz** | **`0.001`** | **ja, aanbevolen (standaard in de voorbeelden)** |
+| **7** | **1 kHz** | **`0.001`** | **ja, aanbevolen bij klokbron 0** (zet dan `T = 0.001`) |
 | 3 | 100 Hz | `0.01` | ja, voor trage processen of veel rekenwerk |
 | 8 | 10 Hz | `0.1` | ja, handig om stap voor stap te volgen |
 | 4 | 1 Hz | `1` | ja, voor demonstraties |
@@ -129,7 +130,7 @@ Geen hardware: het blok berekent bij elke klokflank een golfvorm. Koppel de uitg
 | Beginfase [graden] | fase bij de start |
 | Klokperiode T [s] | standaard `T` uit de context; moet de periode zijn van de klok die het blok activeert |
 
-De fase loopt per klokflank op met f·T. Op de pc en op het board is de golfvorm daardoor precies gelijk. De DAC-uitgang is een trap met stapjes van T: voor een mooie sinus wil je minstens zo'n 20 punten per periode, dus f < 1/(20·T) (50 Hz bij T = 1 ms).
+De fase loopt per klokflank op met f·T. Op de pc en op het board is de golfvorm daardoor precies gelijk. De DAC-uitgang is een trap met stapjes van T: voor een mooie sinus wil je minstens zo'n 20 punten per periode, dus f < 1/(20·T) (25 Hz bij T = 2 ms).
 
 ### NODEMCU_PARAM: live instelbare parameter
 

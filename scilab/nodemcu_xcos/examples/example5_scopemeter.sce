@@ -7,8 +7,8 @@
 //   DI bit 1..3       --> scope 2 (logische niveaus)
 //
 // Op het board gaan de signalen naar Teleplot (zie de documentatie,
-// "Realtime-gedrag en scopes"). Bemonstering = klokfrequentie (1 kHz bij
-// T = 1 ms); getoond wordt met de streamfrequentie (standaard 100 Hz, in te
+// "Realtime-gedrag en scopes"). Bemonstering = klokfrequentie (500 Hz bij
+// T = 2 ms); getoond wordt met de streamfrequentie (standaard 100 Hz, in te
 // stellen met het 4e argument van nodemcu_prepare_target). Volgens Nyquist
 // zie je dan signalen tot ongeveer de helft van die streamfrequentie goed.
 //
@@ -25,9 +25,9 @@ here = get_absolute_file_path("example5_scopemeter.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
-    "T       = 0.001;   // bemonsteringsperiode = klokperiode [s]"
+    "T       = 0.002;   // bemonsteringsperiode = klokperiode [s]"
     "clk_bit = 0;       // DI-bit van de klokgenerator"
-    "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
+    "clk_bron = 1;       // klokbron: 1 = interne timer, 0 = J11-ingang (klokgenerator J6, dan T = 0.001 met J6 pin 7)"
     "verbinding = 0;     // live verbinding: 0 = USB (bridge), 1 = WiFi-netwerk, 2 = hotspot (zie blok VERBINDING)"
 ];
 

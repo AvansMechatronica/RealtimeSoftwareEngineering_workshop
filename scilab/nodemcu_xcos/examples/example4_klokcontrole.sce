@@ -8,7 +8,7 @@
 //
 //   scope 1: tellerstand
 //
-// Met T = 1 ms en N = 500 knippert DO bit 5 met 1 Hz. Meet de uitgang met een
+// Met T = 2 ms en N = 250 knippert DO bit 5 met 1 Hz. Meet de uitgang met een
 // oscilloscoop: wijkt de frequentie af, dan klopt de klokgenerator niet met T
 // of worden er interrupts gemist (bekijk dan 's' in de seriële monitor).
 //
@@ -21,9 +21,9 @@ here = get_absolute_file_path("example4_klokcontrole.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
-    "T       = 0.001;          // klokperiode [s]"
+    "T       = 0.002;          // klokperiode [s]"
     "clk_bit = 0;              // DI-bit van de klokgenerator"
-    "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
+    "clk_bron = 1;       // klokbron: 1 = interne timer, 0 = J11-ingang (klokgenerator J6, dan T = 0.001 met J6 pin 7)"
     "verbinding = 0;     // live verbinding: 0 = USB (bridge), 1 = WiFi-netwerk, 2 = hotspot (zie blok VERBINDING)"
     "f_blink = 1;              // gewenste knipperfrequentie [Hz]"
     "N       = round(1/(2*f_blink*T));"
