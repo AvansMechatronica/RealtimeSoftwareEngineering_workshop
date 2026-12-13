@@ -40,7 +40,10 @@
 // de laatst veranderde parameter. Het display wordt alleen vanuit loop()
 // bijgewerkt (lage prioriteit), nooit vanuit de realtime-taak.
 //
-// Revision: V0.1 (opzet)
+// Klokbron (NODEMCU_CLK): 0 = digitale ingang, 1 = interne hardware-timer
+// met precies de periode uit het model (HIL_CLOCK_SOURCE).
+//
+// Revision: V0.2
 // Modified: 11-12-2026
 //
 ///////////////////////////////////////////////////////////////////////////////
@@ -59,6 +62,14 @@
 #include "oled_lib.h"
 static oledDisplay statusOled;
 static bool        oledOk = false;
+#endif
+
+// klokbron: 0 = digitale ingang (bijv. klokgenerator J6 -> J11), 1 = interne timer
+#ifndef HIL_CLOCK_SOURCE
+#define HIL_CLOCK_SOURCE        0
+#endif
+#ifndef HIL_CLOCK_PERIOD_US
+#define HIL_CLOCK_PERIOD_US     ((uint32_t)(HIL_CLOCK_PERIOD_S * 1e6 + 0.5))
 #endif
 
 #ifndef HIL_MAX_OVERRUNS
@@ -104,6 +115,7 @@ static volatile bool     stopRequested = false;
 static volatile bool     streamEnabled = true;
 static volatile uint32_t streamDropCount = 0;
 static QueueHandle_t     ScopeQueue = NULL;
+static hw_timer_t       *clockTimer = NULL;   // alleen bij HIL_CLOCK_SOURCE == 1
 
 // status voor het display (gezet door ModelTask / commando's, gelezen in loop())
 typedef enum { HIL_STARTING, HIL_RUNNING, HIL_STOPPED } HilState;
@@ -130,6 +142,39 @@ void IRAM_ATTR ClockIsr(void)
         portEXIT_CRITICAL_ISR(&statsLock);
     }
     portYIELD_FROM_ISR(higherPriorityTaskWoken);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// klok starten en stoppen
+
+static void StartClock(void)
+{
+#if HIL_CLOCK_SOURCE == 1
+    // hardware-timer met 1 MHz tikken: alarm elke HIL_CLOCK_PERIOD_US
+    clockTimer = timerBegin(1000000);
+    timerAttachInterrupt(clockTimer, &ClockIsr);
+    timerAlarm(clockTimer, HIL_CLOCK_PERIOD_US, true, 0);
+    Serial.printf("> klok: interne timer, periode %lu us\n", (unsigned long)HIL_CLOCK_PERIOD_US);
+#else
+    int16_t gpio = dio_device().GetGPIONumberInput(HIL_CLOCK_DI_BIT);
+    pinMode(gpio, INPUT);
+    attachInterrupt(digitalPinToInterrupt(gpio), ClockIsr, HIL_CLOCK_EDGE);
+    Serial.printf("> klok-interrupt op DI bit %d (J11, GPIO %d), nominaal %.0f us\n",
+                  HIL_CLOCK_DI_BIT, gpio, HIL_CLOCK_PERIOD_S * 1e6);
+#endif
+}
+
+static void StopClock(void)
+{
+#if HIL_CLOCK_SOURCE == 1
+    if (clockTimer != NULL)
+    {
+        timerEnd(clockTimer);
+        clockTimer = NULL;
+    }
+#else
+    detachInterrupt(digitalPinToInterrupt(dio_device().GetGPIONumberInput(HIL_CLOCK_DI_BIT)));
+#endif
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -204,7 +249,7 @@ void ModelTask(void *pvParameters)
         ++k;
     }
 
-    detachInterrupt(digitalPinToInterrupt(dio_device().GetGPIONumberInput(HIL_CLOCK_DI_BIT)));
+    StopClock();
     xcos_model_end();
     nodemcu_hal_safe_state();
     Serial.println("> model gestopt, uitgangen in veilige toestand");
@@ -286,11 +331,7 @@ void setup()
     xTaskCreatePinnedToCore(ModelTask, "tsk_xcos", MODEL_TASK_STACK, NULL,
                             MODEL_TASK_PRIORITY, &handle_ModelTask, MODEL_TASK_CORE);
 
-    int16_t gpio = dio_device().GetGPIONumberInput(HIL_CLOCK_DI_BIT);
-    pinMode(gpio, INPUT);
-    attachInterrupt(digitalPinToInterrupt(gpio), ClockIsr, HIL_CLOCK_EDGE);
-    Serial.printf("> klok-interrupt op DI bit %d (GPIO %d), nominaal %.0f us\n",
-                  HIL_CLOCK_DI_BIT, gpio, HIL_CLOCK_PERIOD_S * 1e6);
+    StartClock();
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -407,9 +448,13 @@ static void UpdateOled(void)
         case HIL_RUNNING:
             if (freq == 0)
             {
-                snprintf(l1, sizeof(l1), "DI%d (GPIO %d)", HIL_CLOCK_DI_BIT,
-                         dio_device().GetGPIONumberInput(HIL_CLOCK_DI_BIT));
-                OledShow("geen klok!", l1, "klokgenerator", "aangesloten?");
+#if HIL_CLOCK_SOURCE == 1
+                OledShow("geen klok!", "interne timer", "start niet", "");
+#else
+                snprintf(l1, sizeof(l1), "DI%d = J11 pin %d", HIL_CLOCK_DI_BIT,
+                         (int)("162738"[HIL_CLOCK_DI_BIT] - '0'));
+                OledShow("geen klok!", l1, "klok", "aangesloten?");
+#endif
             }
             else
             {
@@ -423,6 +468,9 @@ static void UpdateOled(void)
                 {
                     snprintf(l3, sizeof(l3), "overruns %lu", (unsigned long)ovr);
                 }
+#if HIL_CLOCK_SOURCE == 1
+                snprintf(l1, sizeof(l1), "%lu Hz timer", (unsigned long)freq);
+#endif
                 OledShow("HIL draait", l1, l2, l3);
             }
             break;

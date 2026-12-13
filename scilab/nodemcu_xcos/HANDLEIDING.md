@@ -46,6 +46,10 @@ Voor de achtergrond (architectuur, ontwerpkeuzes) zie [README.md](README.md).
   Aanbevolen: **J6 pin 7 (1 kHz) → J11 pin 1 (DI-bit 0)**, GND J6 pin 5 →
   J11 pin 5, en in het model `T = 0.001`. Kies je een andere frequentie, pas
   `T` dan aan (100 Hz → `T = 0.01`, enz.).
+- **Of geen kabel:** kies in `NODEMCU_CLK` klokbron 1 (interne timer). Dan
+  maakt een hardware-timer van de ESP32 de interrupts, met precies de periode
+  `T` die je instelt (vanaf 10 µs). In de voorbeelden: `clk_bron = 1` in de
+  context.
 
 ---
 
@@ -78,12 +82,14 @@ hoogste niveau (niet in een superblock).
 
 | Parameter | Betekenis |
 |-----------|-----------|
-| Nominale periode [s] | De periode van je klokgenerator, bijv. `0.001` voor 1 kHz. Op de pc wordt hiermee gesimuleerd; op het board bepaalt de klokgenerator het echte tempo. |
-| Ingangsbit | Op welke DI-bit (0..5) de klokgenerator zit. |
-| Flank | `1` = stijgende flank, `0` = dalende flank. |
+| Periode [s] | De klokperiode, bijv. `0.001` voor 1 kHz. Op de pc wordt hiermee gesimuleerd; bij klokbron 1 is het ook de periode van de timer op het board. |
+| Ingangsbit | Bij klokbron 0: op welke DI-bit (0..5) de klok zit (DI-bit 0 = J11 pin 1). |
+| Flank | Bij klokbron 0: `1` = stijgende flank, `0` = dalende flank. |
+| Klokbron | `0` = digitale ingang (klokgenerator J6 → J11 of functiegenerator), `1` = interne timer van de ESP32. |
 
-Zorg dat de frequentie van de klokgenerator overeenkomt met de nominale periode,
-anders klopt de tijd in je regelaar (bijv. een integrator of differentiator) niet.
+Bij klokbron 0 moet de frequentie van de klok overeenkomen met de periode,
+anders klopt de tijd in je regelaar (bijv. een integrator of differentiator)
+niet. Bij klokbron 1 klopt dat altijd.
 
 ### NODEMCU_ADC: analoge ingangen
 | Parameter | Betekenis |

@@ -25,7 +25,7 @@ exec(r + "/examples/voorbeeld2_pid_adc_dac.sce", -1);
 
 Vervang `voorbeeld2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen.
 
-In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in de context (*Simulatie → Context instellen*).
+In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in de context (*Simulatie → Context instellen*). Daar kies je ook de klok: `T` is de klokperiode en `clk_bron` de klokbron (`0` = de klokgenerator van het shield via J6 → J11, `1` = de interne timer van de ESP32, zonder kabel).
 
 | Script | Wat | Scopes |
 | --- | --- | --- |

@@ -10,11 +10,25 @@ De activatiebron van het model. Precies **één** per diagram, op het **hoogste 
 
 | Parameter | Betekenis |
 | --- | --- |
-| Nominale periode [s] | De periode van je klokgenerator, bijv. `0.001` voor 1 kHz. Op de pc wordt hiermee gesimuleerd; op het board bepaalt de klokgenerator het tempo. |
-| Ingangsbit | Op welke digitale ingang (0..5) de klokgenerator zit. |
-| Flank | `1` = stijgende flank, `0` = dalende flank. |
+| Periode [s] | De klokperiode, bijv. `0.001` voor 1 kHz (in de voorbeelden de contextvariabele `T`). Op de pc wordt hiermee gesimuleerd. Op het board is het bij klokbron 1 de periode van de timer; bij klokbron 0 bepaalt de aangesloten klok het tempo en moet de periode daarmee overeenkomen. |
+| Ingangsbit | Bij klokbron 0: op welke digitale ingang (0..5) de klok zit. |
+| Flank | Bij klokbron 0: `1` = stijgende flank, `0` = dalende flank. |
+| Klokbron | `0` = digitale ingang (bijv. de klokgenerator van het shield op J6, of een functiegenerator); `1` = **interne timer** van de ESP32 met precies de opgegeven periode. In de voorbeelden de contextvariabele `clk_bron`. |
+
+Welke klokbron kies je?
+
+| | Klokbron 0: digitale ingang | Klokbron 1: interne timer |
+| --- | --- | --- |
+| Bedrading | kabel J6 → J11 (of functiegenerator) | geen |
+| Periode | vaste waarden van J6 (10 kHz … 1 Hz) of de functiegenerator | elke periode vanaf 10 µs |
+| `T` klopt vanzelf | nee, zelf afstemmen op de klok | ja |
+| Doel | interrupts van een **externe** bron leren gebruiken, synchroon lopen met andere apparatuur | snel en zonder extra apparatuur een eigen periode |
+
+Bij klokbron 1 gebruikt de firmware een hardware-timer van de ESP32 (`timerBegin`/`timerAlarm`), net als `InitializePeriodicTimer` in de ControlLoop-voorbeelden. De rest (ISR, semafoor, modeltaak, overruns) is precies hetzelfde.
 
 ### Klokbron aansluiten
+
+Dit geldt voor **klokbron 0** (digitale ingang). Bij klokbron 1 (interne timer) hoef je niets aan te sluiten.
 
 Het NodeMCU-Shield heeft zelf een **klokgenerator** op connector **J6** (DE9-bus) met vaste frequenties. Die kun je direct als klok voor het model gebruiken; een externe functiegenerator is niet nodig.
 

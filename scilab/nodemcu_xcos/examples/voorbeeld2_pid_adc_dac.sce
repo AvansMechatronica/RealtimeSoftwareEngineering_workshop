@@ -29,6 +29,7 @@ exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 context = [
     "T        = 0.001;   // klokperiode [s] (= klokgenerator)"
     "clk_bit  = 0;       // DI-bit van de klokgenerator"
+    "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
     "Kp       = 0.2;"
     "Ki       = 100;     // [1/s]"
     "Kd       = 0;       // [s]"

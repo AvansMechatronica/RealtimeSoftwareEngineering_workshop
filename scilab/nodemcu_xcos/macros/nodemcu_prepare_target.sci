@@ -59,8 +59,18 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
     // periode uit de (geëvalueerde) SampleCLK in het klokblok, zodat ook
     // contextvariabelen zoals "T" werken
     period = clk.model.rpar.objs(1).model.rpar(1);
-    dibit  = clk.model.ipar(1);
-    edge   = clk.model.ipar(2);
+    // klokinstellingen: in opar (huidige versie) of in ipar (oudere diagrammen)
+    if size(clk.model.opar) >= 1 then
+        cs = double(clk.model.opar(1));
+    else
+        cs = clk.model.ipar;
+    end
+    dibit  = cs(1);
+    edge   = cs(2);
+    source = 0;
+    if size(cs, "*") >= 3 then
+        source = cs(3);                 // 0 = digitale ingang, 1 = interne timer
+    end
     if edge == 1 then
         edge_str = "RISING";
     else
@@ -111,6 +121,8 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
         msprintf("#define HIL_CLOCK_DI_BIT        %d", dibit)
         msprintf("#define HIL_CLOCK_EDGE          %s", edge_str)
         msprintf("#define HIL_CLOCK_PERIOD_S      %.9g", period)
+        msprintf("#define HIL_CLOCK_SOURCE        %d   // 0 = digitale ingang, 1 = interne timer", source)
+        msprintf("#define HIL_CLOCK_PERIOD_US     %d", round(period * 1e6))
         ""
         "// superblock-uitgangen: worden gestreamd naar de seriële poort"
         msprintf("#define HIL_N_OUT_PORTS         %d", nout)
@@ -180,7 +192,11 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
     end
 
     mprintf("Target klaar: %s\n", target);
-    mprintf("Klok: DI bit %d, %s flank, nominale periode %g s\n", dibit, edge_str, period);
+    if source == 1 then
+        mprintf("Klok: interne timer van de ESP32, periode %g s\n", period);
+    else
+        mprintf("Klok: DI bit %d, %s flank, nominale periode %g s\n", dibit, edge_str, period);
+    end
     mprintf("Scope-signalen: %d uitgang(en), %d waarden, gestreamd met %g Hz\n", nout, sum([0, outsz]), 1 / (decim * period));
     mprintf("Bouwen en flashen: cd %s && pio run -t upload\n", target);
 endfunction

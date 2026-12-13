@@ -165,7 +165,7 @@ Of open de map `target/esp32` in VS Code met PlatformIO en gebruik de knoppen *B
 
 ## Stap 5: draaien
 
-1. Sluit de klok aan: de interne klokgenerator op **J6 pin 7 (1 kHz)** naar **J11 pin 1 (DI-bit 0)**, zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten). Laat de kabel nog los (of zet de externe klokgenerator **uit**), flash, en open de seriële monitor (115200 baud):
+1. Sluit de klok aan: de klokgenerator van het shield op **J6 pin 7 (1 kHz)** naar **J11 pin 1 (DI-bit 0)**, zie [Klokbron aansluiten](blokken.md#klokbron-aansluiten). Heb je in `NODEMCU_CLK` **klokbron 1 (interne timer)** gekozen, dan is er niets aan te sluiten en start de klok direct na het flashen. Laat de kabel nog los (of zet de externe klokgenerator **uit**), flash, en open de seriële monitor (115200 baud):
    ```text
    > NodeMCU HIL runtime (Xcos)
    > klok-interrupt op DI bit 0 (GPIO 36), nominaal 1000 us

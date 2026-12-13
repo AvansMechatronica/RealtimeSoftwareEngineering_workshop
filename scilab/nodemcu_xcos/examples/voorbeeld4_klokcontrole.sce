@@ -23,6 +23,7 @@ exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 context = [
     "T       = 0.001;          // klokperiode [s]"
     "clk_bit = 0;              // DI-bit van de klokgenerator"
+    "clk_bron = 0;       // klokbron: 0 = J11-ingang (klokgenerator J6), 1 = interne timer"
     "f_blink = 1;              // gewenste knipperfrequentie [Hz]"
     "N       = round(1/(2*f_blink*T));"
 ];

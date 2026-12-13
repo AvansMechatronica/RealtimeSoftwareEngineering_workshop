@@ -399,7 +399,13 @@ function scs_m = nmv_toplevel(sb, scopes, context, tf, title)
     scs_m.props.tf = tf;
 
     clk = NODEMCU_CLK("define");
-    clk.graphics.exprs = ["T"; "clk_bit"; "1"];
+    clk.graphics.exprs = ["T"; "clk_bit"; "1"; "clk_bron"];
+    clk.model.ipar = 1;
+    clk.model.opar = list([0; 1; 0]);
+    if grep(context, "clk_bron") == [] then
+        context = [context; "clk_bron = 0;   // klokbron: 0 = J11-ingang, 1 = interne timer"];
+    end
+    scs_m.props.context = context;
     [scs_m, kclk] = nmv_add(scs_m, clk, 40, 20);       // event-uitgang op x = 60
     [scs_m, ksb]  = nmv_add(scs_m, sb, 0, 140);        // midden op x = 60
 

@@ -76,7 +76,7 @@ Zet geen scopes ín de superblock: die worden meegegenereerd en hebben op de ESP
 
 ### Klokfrequentie past niet bij T
 
-Het OLED-display (en `s` in de seriële monitor) toont de gemeten klokfrequentie. Die moet gelijk zijn aan `1/T` uit je context: 1 kHz bij `T = 0.001`. Staat de kabel op een andere pin van J6, pas dan `T` aan en genereer opnieuw.
+Dit kan alleen bij klokbron 0 (digitale ingang); met klokbron 1 (interne timer) maakt de ESP32 zelf de klok met precies `T`. Het OLED-display (en `s` in de seriële monitor) toont de gemeten klokfrequentie. Die moet gelijk zijn aan `1/T` uit je context: 1 kHz bij `T = 0.001`. Staat de kabel op een andere pin van J6, pas dan `T` aan en genereer opnieuw.
 
 ### Interrupts blijven 0
 
