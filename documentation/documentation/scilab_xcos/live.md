@@ -19,7 +19,7 @@ De regellus blijft volledig op het board draaien, op de klok-interrupt. De pc ki
 | Scilab | `nodemcu_connect()` | `nodemcu_connect("<ip>")` | `nodemcu_connect("192.168.4.1")` |
 | Instellen | standaard | `nodemcu_wifi("netwerk", "<naam>", "<wachtwoord>")` | `nodemcu_wifi("hotspot")` |
 | Voordeel | werkt altijd, ook zonder WiFi | geen kabel, pc houdt internet | geen kabel, geen router nodig, werkt overal |
-| Let op | COM-poort maar door één programma tegelijk te openen | schoolnetwerken (bijv. eduroam) blokkeren vaak verkeer tussen apparaten | je pc heeft zolang meestal geen internet |
+| Let op | COM-poort maar door één programma tegelijk te openen | **werkt niet met eduroam**; ook andere school- en bedrijfsnetwerken blokkeren vaak verkeer tussen apparaten | je pc heeft zolang meestal geen internet |
 
 De USB-verbinding werkt altijd, ook als WiFi aan staat. Het protocol is in alle gevallen hetzelfde: `nodemcu_live()`, `nodemcu_set()` en de andere functies werken op dezelfde manier.
 
@@ -41,6 +41,10 @@ Verbinden: start `nodemcu_bridge.py` (zie [Stap voor stap](#stap-voor-stap)) en 
 :::
 :::{tab-item} WiFi-netwerk
 :sync: netwerk
+
+:::{warning}
+**Niet met eduroam.** eduroam gebruikt een persoonlijke login (WPA2-Enterprise), waar de firmware niet mee kan verbinden, en laat bovendien geen verkeer tussen apparaten toe. Ook veel andere school- en bedrijfsnetwerken blokkeren dat verkeer. Gebruik op school de **hotspot** van de ESP32, of een eigen router of de hotspot van je telefoon. Het blok NODEMCU_COMM en `nodemcu_wifi` weigeren een netwerknaam met "eduroam".
+:::
 
 ```scilab
 nodemcu_wifi("netwerk", "MijnWiFi", "wachtwoord")
@@ -226,7 +230,7 @@ Andere regels van het board (`#param`, `#end`, `#error`, `> ...`) gaan ongewijzi
 
 ## Valkuilen
 
-- **WiFi-netwerk: geen verbinding** terwijl het IP klopt: veel school- en bedrijfsnetwerken (zoals eduroam) staan geen verkeer tussen apparaten toe. Gebruik dan de hotspot.
+- **WiFi-netwerk: geen verbinding** terwijl het IP klopt: veel school- en bedrijfsnetwerken staan geen verkeer tussen apparaten toe. Gebruik dan de hotspot. Met eduroam lukt het nooit (zie de waarschuwing bij [WiFi instellen](#wifi-instellen)).
 - **Hotspot: geen verbinding**: zit je pc wel op het WiFi-netwerk van de ESP32 (en niet meer op je gewone netwerk)?
 - **Valse of extra stappen met WiFi aan**: zie de waarschuwing over GPIO 36/39 hierboven; gebruik de interne timer of DI-bit 2..5.
 - **"geen verbinding op poort 47270"**: de bridge draait niet, of op een andere poort (`--tcp`).

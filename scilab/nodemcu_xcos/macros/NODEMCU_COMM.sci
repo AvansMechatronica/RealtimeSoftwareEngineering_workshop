@@ -30,7 +30,8 @@ function [x, y, typ] = NODEMCU_COMM(job, arg1, arg2)
             [ok, mode, ssid, pass, port, hz, exprs] = scicos_getvalue( ..
                 ["NodeMCU live verbinding met Scilab"; ..
                  "0 = USB (bridge), 1 = WiFi-netwerk, 2 = hotspot op de ESP32"; ..
-                 "Netwerknaam/wachtwoord: van je netwerk (1) of van de hotspot (2)"], ..
+                 "Netwerknaam/wachtwoord: van je netwerk (1) of van de hotspot (2)"; ..
+                 "Let op: eduroam werkt niet met 1 (gebruik 2, hotspot)"], ..
                 ["Verbinding (0 = USB, 1 = WiFi-netwerk, 2 = hotspot)"; ..
                  "Netwerknaam (SSID)"; "Wachtwoord"; ..
                  "TCP-poort"; "Streamfrequentie scope-signalen [Hz]"], ..
@@ -45,6 +46,12 @@ function [x, y, typ] = NODEMCU_COMM(job, arg1, arg2)
             elseif mode == 1 & stripblanks(ssid) == "" then
                 block_parameter_error("Netwerknaam is leeg", ..
                     "Vul de naam van je WiFi-netwerk in.");
+                ok = %f;
+            elseif mode == 1 & strindex(convstr(ssid, "l"), "eduroam") <> [] then
+                block_parameter_error("eduroam werkt niet", ..
+                    ["eduroam gebruikt een persoonlijke login (WPA2-Enterprise) en laat geen"; ..
+                     "verkeer tussen apparaten toe. Kies 2 (hotspot op de ESP32), of 1 met"; ..
+                     "een eigen router of de hotspot van je telefoon."]);
                 ok = %f;
             elseif mode == 2 & length(pass) < 8 then
                 block_parameter_error("Wachtwoord te kort", ..

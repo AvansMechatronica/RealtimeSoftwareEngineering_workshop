@@ -57,6 +57,11 @@ function nodemcu_wifi(mode, ssid, pass, port)
     else
         error("nodemcu_wifi: kies ""usb"", ""netwerk"" of ""hotspot"".");
     end
+    if m == 1 & strindex(convstr(ssid, "l"), "eduroam") <> [] then
+        error(["nodemcu_wifi: eduroam werkt niet. Het gebruikt een persoonlijke login"
+               "(WPA2-Enterprise) en laat geen verkeer tussen apparaten toe."
+               "Gebruik nodemcu_wifi(""hotspot""), of een eigen router of de hotspot van je telefoon."]);
+    end
     if or(strindex(ssid + pass, ["""", "\"]) <> []) then
         error("nodemcu_wifi: gebruik geen aanhalingstekens of backslashes in naam of wachtwoord.");
     end

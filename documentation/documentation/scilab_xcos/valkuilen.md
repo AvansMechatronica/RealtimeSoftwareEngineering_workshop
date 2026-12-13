@@ -151,7 +151,7 @@ Haal je de klok weg, dan stopt het model níet; gebruik `q` (DAC naar 0 V). Heef
 
 ## WiFi
 
-- Schoolnetwerken (eduroam) laten vaak geen verkeer tussen apparaten toe: gebruik dan de hotspot van de ESP32 (`verbinding = 2` in het blok NODEMCU_COMM, of `nodemcu_wifi("hotspot")`).
+- **eduroam werkt niet** (persoonlijke login, WPA2-Enterprise, en geen verkeer tussen apparaten). Ook andere schoolnetwerken laten vaak geen verkeer tussen apparaten toe: gebruik dan de hotspot van de ESP32 (`verbinding = 2` in het blok NODEMCU_COMM, of `nodemcu_wifi("hotspot")`).
 - Met WiFi aan: zet de klok niet op DI-bit 0/1 (GPIO 36/39), maar gebruik de interne timer of DI-bit 2..5. Zie [Live verbinding met Scilab](live.md#wifi-instellen).
 - Na een andere keuze (NODEMCU_COMM of `nodemcu_wifi(...)`) moet je altijd opnieuw klaarzetten, bouwen en flashen.
 

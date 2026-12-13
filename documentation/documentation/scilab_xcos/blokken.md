@@ -149,7 +149,7 @@ Een configuratieblok zonder poorten: zet het op het **hoogste niveau** van het d
 | Parameter | Betekenis |
 | --- | --- |
 | Verbinding | `0` = USB (bridge), `1` = WiFi-netwerk, `2` = hotspot op de ESP32. In de voorbeelden de contextvariabele `verbinding`. |
-| Netwerknaam (SSID) | bij 1: de naam van je WiFi-netwerk; bij 2: de naam van de hotspot |
+| Netwerknaam (SSID) | bij 1: de naam van je WiFi-netwerk (**niet eduroam**, dat wordt geweigerd; gebruik op school 2); bij 2: de naam van de hotspot |
 | Wachtwoord | bij 1: het wachtwoord van je netwerk; bij 2: het wachtwoord van de hotspot (minstens 8 tekens) |
 | TCP-poort | standaard `47270` |
 | Streamfrequentie [Hz] | hoe vaak de scope-signalen naar Scilab/Teleplot gaan (standaard 100) |
