@@ -208,7 +208,18 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
     // ---- 4. gegenereerde bronbestanden kopiëren ---------------------------
     for f = [model_name + ".c", model_name + "_Cblocks.c", model_name + "_void_io.c"]
         if isfile(fullfile(codegen_dir, f)) then
-            copyfile(fullfile(codegen_dir, f), fullfile(gendir, f));
+            if f == model_name + ".c" then
+                // malloc(0)/calloc(0) geven op de ESP32 NULL; de gegenereerde
+                // initialisatie stopt dan halverwege (zie
+                // include/nodemcu_codegen_compat.h). Daarom die header vooraan.
+                txt = mgetl(fullfile(codegen_dir, f));
+                txt = ["/* toegevoegd door nodemcu_prepare_target() */"
+                       "#include ""nodemcu_codegen_compat.h"""
+                       txt];
+                mputl(txt, fullfile(gendir, f));
+            else
+                copyfile(fullfile(codegen_dir, f), fullfile(gendir, f));
+            end
             mprintf("  gekopieerd: %s\n", f);
         end
     end

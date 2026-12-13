@@ -93,6 +93,18 @@ Herkenbaar aan het snel knipperende ledje op de ESP32 en "geen klok!" op het dis
 - Geen kabel bij de hand? Kies in `NODEMCU_CLK` klokbron 1 (interne timer).
 - Externe functiegenerator: een blokgolf van 0–5 V of 0–3,3 V; geen negatieve spanningen.
 
+### Crash bij de start: *Guru Meditation Error ... StoreProhibited*
+
+Het board herstart direct nadat de klok start, met in de seriële monitor *Core 1 panic'ed (StoreProhibited)*. Oorzaak: de door Xcos gegenereerde code reserveert bij de initialisatie ook geheugen van 0 bytes (voor blokken zonder in- of uitgangen). Op de pc gaat dat goed, maar op de ESP32 geeft `malloc(0)` `NULL`; de initialisatie stopt dan halverwege en de eerste modelstap schrijft via een ongeldige pointer.
+
+**Oplossing:** `nodemcu_prepare_target` zet daarom `#include "nodemcu_codegen_compat.h"` bovenaan het gegenereerde `<naam>.c`. Heb je een target klaargezet met een oudere versie van de toolbox, voer `nodemcu_prepare_target` (of `nodemcu_codegen`) dan opnieuw uit en bouw opnieuw.
+
+Zie je zo'n crash bij een ander probleem, zet het adres achter `PC` dan om naar een regel in de code:
+
+```bash
+~/.platformio/packages/toolchain-xtensa-esp32/bin/xtensa-esp32-elf-addr2line -pfiaC -e .pio/build/nodemcu_hil/firmware.elf 0x400da10a
+```
+
 ### Veel overruns
 
 De klok is te snel of het model te zwaar. Verlaag de klokfrequentie (en `T` in de context!), lees minder ADC-kanalen of vereenvoudig de regelaar. Zie [Timingbudget](realtime.md#timingbudget).

@@ -51,7 +51,7 @@ __attribute__((weak)) void do_cold_restart(void)
 __attribute__((weak)) void *scicos_malloc(size_t size)
 {
     // Alleen tijdens Initialization gebruiken, nooit in de realtime-stap!
-    return malloc(size);
+    return malloc(size > 0 ? size : 1);   // malloc(0) geeft op de ESP32 NULL
 }
 
 __attribute__((weak)) void scicos_free(void *p)
