@@ -97,7 +97,7 @@ Herkenbaar aan het snel knipperende ledje op de ESP32 en "geen klok!" op het dis
 
 Het board herstart direct nadat de klok start, met in de seriële monitor *Core 1 panic'ed (StoreProhibited)*. Oorzaak: de door Xcos gegenereerde code reserveert bij de initialisatie ook geheugen van 0 bytes (voor blokken zonder in- of uitgangen). Op de pc gaat dat goed, maar op de ESP32 geeft `malloc(0)` `NULL`; de initialisatie stopt dan halverwege en de eerste modelstap schrijft via een ongeldige pointer.
 
-**Oplossing:** `nodemcu_prepare_target` zet daarom `#include "nodemcu_codegen_compat.h"` bovenaan het gegenereerde `<naam>.c`. Heb je een target klaargezet met een oudere versie van de toolbox, voer `nodemcu_prepare_target` (of `nodemcu_codegen`) dan opnieuw uit en bouw opnieuw.
+**Oplossing:** `nodemcu_prepare_target` zet daarom `#include "nodemcu_codegen_compat.h"` bovenaan het gegenereerde `<naam>.c`. Voor de zekerheid controleert ook PlatformIO bij elke build of die regel erin staat (`target/esp32/check_generated.py`) en vult hem anders aan. Dat vangt een Scilab-sessie op die nog een oude versie van de toolbox gebruikt. Bouw na een update van de toolbox wel altijd opnieuw met `nodemcu_builder.sce` en herstart Scilab.
 
 Zie je zo'n crash bij een ander probleem, zet het adres achter `PC` dan om naar een regel in de code:
 
