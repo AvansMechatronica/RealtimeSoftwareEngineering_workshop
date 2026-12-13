@@ -25,7 +25,7 @@ scilab_xcos/referenties.md
 
 | Stap | Waar | Wat |
 | --- | --- | --- |
-| 1 | Xcos | Diagram tekenen met `NODEMCU_CLK` (en eventueel `NODEMCU_COMM`) en één superblock met de I/O-blokken en de regelaar; simuleren op de pc. De voorbeelden maak je in één keer met `alle_voorbeelden.sce` |
+| 1 | Xcos | Diagram tekenen met `NODEMCU_CLK` (en eventueel `NODEMCU_COMM`) en één superblock met de I/O-blokken en de regelaar; simuleren op de pc. De voorbeelden maak je in één keer met `generate_all_examples.sce` |
 | 2 | Xcos | Rechtsklik op de superblock → *Code generation*, in een eigen map, bijv. `scilab/codegen/HIL` met naam `HIL` |
 | 3 | Scilab-console | `nodemcu_prepare_target(scs_m, "<map>", "<naam>")` zet de code klaar voor het board (of stap 2 en 3 samen: `nodemcu_codegen(scs_m, "<map>", "<naam>")`) |
 | 4 | PlatformIO | `pio run -t upload` in `scilab/nodemcu_xcos/target/esp32` |

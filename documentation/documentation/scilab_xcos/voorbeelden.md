@@ -1,6 +1,6 @@
 # Voorbeelden
 
-In `scilab/nodemcu_xcos/examples` staan zeven voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos. Met `alle_voorbeelden.sce` maak je ze allemaal in één keer (zie hieronder).
+In `scilab/nodemcu_xcos/examples` staan zeven voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos. Met `generate_all_examples.sce` maak je ze allemaal in één keer (zie hieronder).
 
 ::::{tab-set}
 :::{tab-item} Linux (Ubuntu)
@@ -9,7 +9,7 @@ In `scilab/nodemcu_xcos/examples` staan zeven voorbeelden. Elk voorbeeld is een 
 ```scilab
 r = "~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos";
 exec(r + "/nodemcu_loader.sce", -1);
-exec(r + "/examples/voorbeeld2_pid_adc_dac.sce", -1);
+exec(r + "/examples/example2_pid_adc_dac.sce", -1);
 ```
 :::
 :::{tab-item} Windows
@@ -18,28 +18,28 @@ exec(r + "/examples/voorbeeld2_pid_adc_dac.sce", -1);
 ```scilab
 r = "C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos";
 exec(r + "/nodemcu_loader.sce", -1);
-exec(r + "/examples/voorbeeld2_pid_adc_dac.sce", -1);
+exec(r + "/examples/example2_pid_adc_dac.sce", -1);
 ```
 :::
 ::::
 
-Vervang `voorbeeld2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen.
+Vervang `example2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen.
 
-**Alle voorbeelden in één keer omzetten.** Het script `alle_voorbeelden.sce` voert alle voorbeeldscripts uit en maakt de `.zcos`-bestanden in de map `examples`, zonder ze te openen. Het laadt de bibliotheek zelf als dat nog niet gebeurd is.
+**Alle voorbeelden in één keer omzetten.** Het script `generate_all_examples.sce` voert alle voorbeeldscripts uit en maakt de `.zcos`-bestanden in de map `examples`, zonder ze te openen. Het laadt de bibliotheek zelf als dat nog niet gebeurd is.
 
 ::::{tab-set}
 :::{tab-item} Linux (Ubuntu)
 :sync: linux
 
 ```scilab
-exec("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/alle_voorbeelden.sce", -1);
+exec("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/generate_all_examples.sce", -1);
 ```
 :::
 :::{tab-item} Windows
 :sync: windows
 
 ```scilab
-exec("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/alle_voorbeelden.sce", -1);
+exec("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/generate_all_examples.sce", -1);
 ```
 :::
 ::::
@@ -50,13 +50,13 @@ In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in d
 
 | Script | Wat | Scopes |
 | --- | --- | --- |
-| `voorbeeld1_io_test.sce` | ADC 0,1 → versterking K → DAC 0,1 en DI 1..3 → DO 2..4 | ADC 0/1, DI 1..3 |
-| `voorbeeld2_pid_adc_dac.sce` | PID-regelaar: ref = ADC 1 (+ `ref_test`), meting = ADC 0, stuurspanning → DAC 0 | ref en meting, stuurspanning |
-| `voorbeeld3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0 | ref en positie, stuurspanning |
-| `voorbeeld4_klokcontrole.sce` | Teller op de klok; DO 5 knippert met `f_blink` | tellerstand |
-| `voorbeeld5_scopemeter.sce` | Scope-meter: ADC 0..3 en DI 1..3 bekijken | 4 analoge kanalen, 3 digitale |
-| `voorbeeld6_signaalgenerator.sce` | Signaalgenerator: sinus, blok, driehoek en zaagtand op DAC 0..3 | de vier golfvormen |
-| `voorbeeld7_pid_live.sce` | PID zoals voorbeeld 2, met Kp, Ki en Kd live instelbaar vanuit Scilab | ref en meting, stuurspanning |
+| `example1_io_test.sce` | ADC 0,1 → versterking K → DAC 0,1 en DI 1..3 → DO 2..4 | ADC 0/1, DI 1..3 |
+| `example2_pid_adc_dac.sce` | PID-regelaar: ref = ADC 1 (+ `ref_test`), meting = ADC 0, stuurspanning → DAC 0 | ref en meting, stuurspanning |
+| `example3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0 | ref en positie, stuurspanning |
+| `example4_klokcontrole.sce` | Teller op de klok; DO 5 knippert met `f_blink` | tellerstand |
+| `example5_scopemeter.sce` | Scope-meter: ADC 0..3 en DI 1..3 bekijken | 4 analoge kanalen, 3 digitale |
+| `example6_signaalgenerator.sce` | Signaalgenerator: sinus, blok, driehoek en zaagtand op DAC 0..3 | de vier golfvormen |
+| `example7_pid_live.sce` | PID zoals voorbeeld 2, met Kp, Ki en Kd live instelbaar vanuit Scilab | ref en meting, stuurspanning |
 
 ## Voorbeeld 1: I/O-test
 

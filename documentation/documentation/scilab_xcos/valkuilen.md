@@ -62,7 +62,7 @@ Na een wijziging in `src/c/` bouw je opnieuw met `nodemcu_builder.sce`. Laad je 
 
 ### "Invalid index" of "Error while calling block NODEMCU_..."
 
-Scilab gebruikt dan nog een oude versie van de blokken uit het geheugen (bijv. na een update van de toolbox), terwijl het diagram al nieuwe parameters heeft. Voer `nodemcu_builder.sce` uit, herstart Scilab en laad met `nodemcu_loader.sce`. `alle_voorbeelden.sce` laadt de blokken zelf altijd opnieuw.
+Scilab gebruikt dan nog een oude versie van de blokken uit het geheugen (bijv. na een update van de toolbox), terwijl het diagram al nieuwe parameters heeft. Voer `nodemcu_builder.sce` uit, herstart Scilab en laad met `nodemcu_loader.sce`. `generate_all_examples.sce` laadt de blokken zelf altijd opnieuw.
 
 ### "Wrong type ... %Block_o_s" of andere fouten in eigen scripts
 

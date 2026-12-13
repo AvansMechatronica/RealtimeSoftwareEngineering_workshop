@@ -109,7 +109,7 @@ Voor een uitgebreide stap-voor-stap uitleg zie [HANDLEIDING.md](HANDLEIDING.md).
 
 Getest met Scilab 2027.0.0 en PlatformIO (pioarduino, `esp32doit-devkit-v1`):
 - de bibliotheek bouwt en laadt; alle 7 voorbeelden bouwen en simuleren
-  (`examples/alle_voorbeelden.sce`);
+  (`examples/generate_all_examples.sce`);
 - codegeneratie (ook zonder dialoog met `nodemcu_codegen`) → het model draait
   op de pc met de simulatie-HAL (`target/host_test/run_tests.sh`) en het
   ESP32-project bouwt ermee, voor beide klokbronnen en alle drie de
@@ -136,7 +136,7 @@ macros/                      interface functions + Scilab-functies (nodemcu_code
 src/c/                       computational functions, HAL-interface, host-HAL,
                              parametertabel
 tools/nodemcu_bridge.py      brug USB-serieel <-> TCP voor de live verbinding
-examples/                    7 voorbeelden + alle_voorbeelden.sce
+examples/                    7 voorbeelden + generate_all_examples.sce
 etc/nodemcu_palette.sce      palet "NodeMCU HIL"
 images/                      (TODO) iconen
 target/esp32/                PlatformIO-project voor het board

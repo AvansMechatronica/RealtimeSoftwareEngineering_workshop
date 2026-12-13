@@ -1,4 +1,4 @@
-// voorbeeld2_pid_adc_dac.sce
+// example2_pid_adc_dac.sce
 //
 // PID-regelaar: ADC -> regelaar -> DAC, met scopes.
 //
@@ -23,7 +23,7 @@
 if ~exists("NODEMCU_ADC") then
     error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
-here = get_absolute_file_path("voorbeeld2_pid_adc_dac.sce");
+here = get_absolute_file_path("example2_pid_adc_dac.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
@@ -77,6 +77,6 @@ scs_m = nmv_toplevel(sb, list(list(-1, 4, "ref en meting y [V]", 0.5), ..
                               list(-11, 11, "stuurspanning u [V]", 0.5)), ..
                      context, 2, "Voorbeeld 2: PID ADC -> DAC");
 
-f = fullfile(here, "voorbeeld2_pid_adc_dac.zcos");
+f = fullfile(here, "example2_pid_adc_dac.zcos");
 nmv_finish(scs_m, f);
 xcos(f);

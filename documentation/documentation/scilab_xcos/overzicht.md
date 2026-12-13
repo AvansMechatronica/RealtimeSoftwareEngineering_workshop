@@ -51,7 +51,7 @@ scilab/nodemcu_xcos/
   tools/nodemcu_bridge.py      brug USB-serieel <-> TCP voor de live verbinding
   etc/nodemcu_palette.sce      palet "NodeMCU HIL"
   examples/                    voorbeeldscripts die diagrammen opbouwen,
-                               alle_voorbeelden.sce zet ze allemaal om
+                               generate_all_examples.sce zet ze allemaal om
   target/esp32/                PlatformIO-project voor het board
     src/main.cpp               klok (ISR of timer), modeltaak, streaming, commando's,
                                WiFi, OLED

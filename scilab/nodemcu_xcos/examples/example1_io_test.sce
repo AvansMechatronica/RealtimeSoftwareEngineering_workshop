@@ -1,4 +1,4 @@
-// voorbeeld1_io_test.sce
+// example1_io_test.sce
 //
 // I/O-test: controleer de bedrading en de timing van het board.
 //
@@ -16,7 +16,7 @@
 if ~exists("NODEMCU_ADC") then
     error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
-here = get_absolute_file_path("voorbeeld1_io_test.sce");
+here = get_absolute_file_path("example1_io_test.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
@@ -53,6 +53,6 @@ scs_m = nmv_toplevel(sb, list(list(-11, 11, "ADC 0 en 1 [V]", 0.1), ..
                               list(-0.5, 1.5, "DI bit 1..3", 0.1)), ..
                      context, 1, "Voorbeeld 1: I/O-test");
 
-f = fullfile(here, "voorbeeld1_io_test.zcos");
+f = fullfile(here, "example1_io_test.zcos");
 nmv_finish(scs_m, f);
 xcos(f);

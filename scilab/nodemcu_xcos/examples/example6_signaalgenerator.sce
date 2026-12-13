@@ -1,4 +1,4 @@
-// voorbeeld6_signaalgenerator.sce
+// example6_signaalgenerator.sce
 //
 // Analoge signaalgenerator: vier golfvormen op de vier DAC-uitgangen.
 //
@@ -19,7 +19,7 @@
 if ~exists("NODEMCU_GEN") then
     error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
-here = get_absolute_file_path("voorbeeld6_signaalgenerator.sce");
+here = get_absolute_file_path("example6_signaalgenerator.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
@@ -59,6 +59,6 @@ sb = nmv_superblock(d, "HIL", 4);
 scs_m = nmv_toplevel(sb, list(list(-6, 6, "DAC 0..3: sinus, blok, driehoek, zaagtand [V]", 3)), ..
                      context, 3, "Voorbeeld 6: signaalgenerator");
 
-f = fullfile(here, "voorbeeld6_signaalgenerator.zcos");
+f = fullfile(here, "example6_signaalgenerator.zcos");
 nmv_finish(scs_m, f);
 xcos(f);

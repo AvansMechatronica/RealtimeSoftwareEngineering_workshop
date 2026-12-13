@@ -21,13 +21,13 @@ blok VERBINDING (NODEMCU_COMM) voor de live verbinding met Scilab.
 
 | Script | Wat | Scopes |
 |--------|-----|--------|
-| `voorbeeld1_io_test.sce` | ADC 0,1 → K → DAC 0,1 en DI 1..3 → DO 2..4; bedrading en vertraging testen | ADC 0/1, DI 1..3 |
-| `voorbeeld2_pid_adc_dac.sce` | PID-regelaar: ref = ADC 1 (+ ref_test), y = ADC 0, u → DAC 0 | ref en y, u |
-| `voorbeeld3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0 | ref en positie, u |
-| `voorbeeld4_klokcontrole.sce` | teller op de klok; DO 5 knippert met f_blink (controle van de klokgenerator) | tellerstand |
-| `voorbeeld5_scopemeter.sce` | scope-meter: ADC 0..3 en DI 1..3 bekijken (op de pc zijn de ingangen 0) | 4 analoog, 3 digitaal |
-| `voorbeeld6_signaalgenerator.sce` | signaalgenerator: sinus, blok, driehoek, zaagtand op DAC 0..3 (NODEMCU_GEN) | de vier golfvormen |
-| `voorbeeld7_pid_live.sce` | PID met Kp, Ki, Kd als NODEMCU_PARAM: live afstemmen met nodemcu_live() | ref en meting, stuurspanning |
+| `example1_io_test.sce` | ADC 0,1 → K → DAC 0,1 en DI 1..3 → DO 2..4; bedrading en vertraging testen | ADC 0/1, DI 1..3 |
+| `example2_pid_adc_dac.sce` | PID-regelaar: ref = ADC 1 (+ ref_test), y = ADC 0, u → DAC 0 | ref en y, u |
+| `example3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0 | ref en positie, u |
+| `example4_klokcontrole.sce` | teller op de klok; DO 5 knippert met f_blink (controle van de klokgenerator) | tellerstand |
+| `example5_scopemeter.sce` | scope-meter: ADC 0..3 en DI 1..3 bekijken (op de pc zijn de ingangen 0) | 4 analoog, 3 digitaal |
+| `example6_signaalgenerator.sce` | signaalgenerator: sinus, blok, driehoek, zaagtand op DAC 0..3 (NODEMCU_GEN) | de vier golfvormen |
+| `example7_pid_live.sce` | PID met Kp, Ki, Kd als NODEMCU_PARAM: live afstemmen met nodemcu_live() | ref en meting, stuurspanning |
 
 Parameters staan in de **context** van het diagram (*Simulatie > Context
 instellen*): klokperiode `T`, DI-bit van de klok `clk_bit`, klokbron `clk_bron`
@@ -40,7 +40,7 @@ daar aan; alle blokken gebruiken die namen.
 Alle voorbeelden in één keer omzetten naar `.zcos` (zonder ze te openen):
 
 ```scilab
-exec("<pad>/scilab/nodemcu_xcos/examples/alle_voorbeelden.sce", -1);
+exec("<pad>/scilab/nodemcu_xcos/examples/generate_all_examples.sce", -1);
 ```
 
 Met `nmv_open = %t;` vooraf worden ze ook geopend in Xcos.
@@ -49,7 +49,7 @@ Eén voorbeeld:
 
 ```scilab
 exec("<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce", -1);
-exec("<pad>/scilab/nodemcu_xcos/examples/voorbeeld2_pid_adc_dac.sce", -1);
+exec("<pad>/scilab/nodemcu_xcos/examples/example2_pid_adc_dac.sce", -1);
 ```
 
 Simuleer daarna in Xcos en volg HANDLEIDING.md vanaf hoofdstuk 6 om het op het

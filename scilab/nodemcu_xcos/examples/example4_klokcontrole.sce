@@ -1,4 +1,4 @@
-// voorbeeld4_klokcontrole.sce
+// example4_klokcontrole.sce
 //
 // Klokcontrole: laat een LED/uitgang knipperen op een vaste frequentie die
 // volledig van de klokgenerator afhangt.
@@ -17,7 +17,7 @@
 if ~exists("NODEMCU_DO") then
     error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
-here = get_absolute_file_path("voorbeeld4_klokcontrole.sce");
+here = get_absolute_file_path("example4_klokcontrole.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
@@ -49,6 +49,6 @@ sb = nmv_superblock(d, "HIL", 1);
 scs_m = nmv_toplevel(sb, list(list(0, 1100, "tellerstand", 3)), ..
                      context, 3, "Voorbeeld 4: klokcontrole");
 
-f = fullfile(here, "voorbeeld4_klokcontrole.zcos");
+f = fullfile(here, "example4_klokcontrole.zcos");
 nmv_finish(scs_m, f);
 xcos(f);

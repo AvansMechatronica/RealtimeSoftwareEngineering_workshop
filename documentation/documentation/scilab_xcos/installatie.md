@@ -182,14 +182,14 @@ Na het opnieuw bouwen met `nodemcu_builder.sce` kun je Scilab het best **herstar
 :sync: linux
 
 ```scilab
-exec("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/voorbeeld4_klokcontrole.sce", -1);
+exec("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/example4_klokcontrole.sce", -1);
 ```
 :::
 :::{tab-item} Windows
 :sync: windows
 
 ```scilab
-exec("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/voorbeeld4_klokcontrole.sce", -1);
+exec("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/example4_klokcontrole.sce", -1);
 ```
 :::
 ::::

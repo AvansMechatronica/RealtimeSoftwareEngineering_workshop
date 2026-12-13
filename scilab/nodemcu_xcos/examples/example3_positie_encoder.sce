@@ -1,4 +1,4 @@
-// voorbeeld3_positie_encoder.sce
+// example3_positie_encoder.sce
 //
 // Positieregeling van een motor met encoder.
 //
@@ -22,7 +22,7 @@
 if ~exists("NODEMCU_ENC") then
     error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
-here = get_absolute_file_path("voorbeeld3_positie_encoder.sce");
+here = get_absolute_file_path("example3_positie_encoder.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
@@ -76,6 +76,6 @@ scs_m = nmv_toplevel(sb, list(list(-1, 8, "ref en positie [rad]", 1), ..
                               list(-11, 11, "stuurspanning u [V]", 1)), ..
                      context, 3, "Voorbeeld 3: positieregeling met encoder");
 
-f = fullfile(here, "voorbeeld3_positie_encoder.zcos");
+f = fullfile(here, "example3_positie_encoder.zcos");
 nmv_finish(scs_m, f);
 xcos(f);

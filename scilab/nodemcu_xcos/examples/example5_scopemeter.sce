@@ -1,4 +1,4 @@
-// voorbeeld5_scopemeter.sce
+// example5_scopemeter.sce
 //
 // Scope-meter: het board als eenvoudige 4-kanaals oscilloscoop met
 // logic-analyzer.
@@ -21,7 +21,7 @@
 if ~exists("NODEMCU_ADC") then
     error("Laad eerst de bibliotheek: exec(""<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce"", -1)");
 end
-here = get_absolute_file_path("voorbeeld5_scopemeter.sce");
+here = get_absolute_file_path("example5_scopemeter.sce");
 exec(fullfile(here, "nodemcu_voorbeeld_lib.sci"), -1);
 
 context = [
@@ -48,6 +48,6 @@ scs_m = nmv_toplevel(sb, list(list(-11, 11, "ADC 0..3 [V]", 1), ..
                               list(-0.5, 1.5, "DI bit 1..3", 1)), ..
                      context, 2, "Voorbeeld 5: scope-meter");
 
-f = fullfile(here, "voorbeeld5_scopemeter.zcos");
+f = fullfile(here, "example5_scopemeter.zcos");
 nmv_finish(scs_m, f);
 xcos(f);

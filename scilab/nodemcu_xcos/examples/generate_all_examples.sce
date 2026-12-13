@@ -1,10 +1,10 @@
-// alle_voorbeelden.sce
+// generate_all_examples.sce
 //
-// Zet alle voorbeeldscripts (voorbeeld*.sce) in deze map om naar
+// Zet alle voorbeeldscripts (example*.sce) in deze map om naar
 // Xcos-diagrammen (.zcos), in dezelfde map.
 //
 // Gebruik (in de Scilab-console):
-//   exec("<repo>/scilab/nodemcu_xcos/examples/alle_voorbeelden.sce", -1);
+//   exec("<repo>/scilab/nodemcu_xcos/examples/generate_all_examples.sce", -1);
 //
 // Standaard worden de diagrammen alleen aangemaakt, niet geopend. Wil je ze
 // ook allemaal in Xcos openen, zet dan vooraf:
@@ -17,7 +17,7 @@
 // Revision: V0.1
 // Modified: 13-12-2026
 
-nmv_dir = get_absolute_file_path("alle_voorbeelden.sce");
+nmv_dir = get_absolute_file_path("generate_all_examples.sce");
 
 // ---- interface functions altijd vers laden ---------------------------------
 // Voor het maken van de diagrammen zijn alleen de interface functions
@@ -48,7 +48,7 @@ if ~nmv_open then
 end
 
 // ---- alle voorbeelden ------------------------------------------------------
-nmv_files = gsort(findfiles(nmv_dir, "voorbeeld*.sce"), "g", "i");
+nmv_files = gsort(findfiles(nmv_dir, "example*.sce"), "g", "i");
 nmv_ok = [];
 nmv_fout = [];
 nmv_waarsch = [];
@@ -91,6 +91,6 @@ end
 mprintf("De .zcos-bestanden staan in %s\n", nmv_dir);
 if ~nmv_open then
     mprintf("Openen: xcos(""%s"")  (of zet nmv_open = %%t en voer dit script opnieuw uit)\n", ..
-            fullfile(nmv_dir, "voorbeeld1_io_test.zcos"));
+            fullfile(nmv_dir, "example1_io_test.zcos"));
 end
 clear nmv_dir nmv_macros nmv_files nmv_ok nmv_fout nmv_waarsch nmv_i nmv_f nmv_prot
