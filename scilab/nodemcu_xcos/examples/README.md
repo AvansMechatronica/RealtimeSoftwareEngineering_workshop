@@ -23,7 +23,7 @@ blok VERBINDING (NODEMCU_COMM) voor de live verbinding met Scilab.
 |--------|-----|--------|
 | `voorbeeld1_io_test.sce` | ADC 0,1 → K → DAC 0,1 en DI 1..3 → DO 2..4; bedrading en vertraging testen | ADC 0/1, DI 1..3 |
 | `voorbeeld2_pid_adc_dac.sce` | PID-regelaar: ref = ADC 1 (+ ref_test), y = ADC 0, u → DAC 0 | ref en y, u |
-| `voorbeeld3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0, ESCON enable/power-on via DO 0/1 | ref en positie, u |
+| `voorbeeld3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0 | ref en positie, u |
 | `voorbeeld4_klokcontrole.sce` | teller op de klok; DO 5 knippert met f_blink (controle van de klokgenerator) | tellerstand |
 | `voorbeeld5_scopemeter.sce` | scope-meter: ADC 0..3 en DI 1..3 bekijken (op de pc zijn de ingangen 0) | 4 analoog, 3 digitaal |
 | `voorbeeld6_signaalgenerator.sce` | signaalgenerator: sinus, blok, driehoek, zaagtand op DAC 0..3 (NODEMCU_GEN) | de vier golfvormen |

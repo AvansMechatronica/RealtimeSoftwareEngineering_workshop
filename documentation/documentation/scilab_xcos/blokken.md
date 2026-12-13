@@ -114,7 +114,7 @@ Ingang in **volt**, begrensd op −10..+10 V. Bij het stoppen gaan de kanalen na
 | Bits | Vector met DO-bits (0..5) → GPIO 25, 26, 27, 14, 12, 13. |
 | Drempel | Uitgang hoog als ingang > drempel (standaard 0,5). |
 
-Bij het stoppen gaan de bits laag. Op de opstelling is DO bit 0 de **ESCON-enable** en bit 1 de **ESCON-power-on** (zie `motor_control.h`): stuur de motorversterker dus via een NODEMCU_DO aan, dan gaat de motor uit als het model stopt.
+Bij het stoppen gaan de bits laag. Heeft een aangesloten versterker een enable-ingang, stuur die dan via een NODEMCU_DO aan: dan gaat hij uit als het model stopt.
 
 ### NODEMCU_GEN: signaalgenerator
 

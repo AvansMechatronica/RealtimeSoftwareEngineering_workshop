@@ -1,11 +1,10 @@
 // voorbeeld3_positie_encoder.sce
 //
-// Positieregeling van een motor met encoder en ESCON-versterker.
+// Positieregeling van een motor met encoder.
 //
 //   positie = ENC kanaal 0 * 2*pi/ppr        [rad]
-//   u       = PD(ref_pos - positie), +-10 V --> DAC kanaal 0 (ESCON setpoint)
-//   DO bit 0 (ESCON enable) en bit 1 (ESCON power-on) = 1 zolang het model
-//   draait; bij stoppen gaan ze laag en de DAC naar 0 V.
+//   u       = PD(ref_pos - positie), +-10 V --> DAC kanaal 0 (stuurspanning
+//             naar de motorversterker); bij stoppen gaat de DAC naar 0 V.
 //
 //   scope 1: ref en positie     scope 2: stuurspanning u
 //
@@ -56,9 +55,6 @@ mux = nmv_mux(2); mux.graphics.sz = [10, 40];
 [d, kmux] = nmv_add(d, mux, 400, 233.3333);
 [d, ko1]  = nmv_add(d, nmv_out(1), 450, 243.3333);
 [d, ko2]  = nmv_add(d, nmv_out(2), 640, 190);
-// ESCON enable en power-on
-[d, ken]  = nmv_add(d, nmv_const("[1; 1]", [1; 1]), 480, 330);     // uit y = 350
-[d, kdo]  = nmv_add(d, nmv_do([0 1], "0.5", 0.5), 600, 330);
 
 [d, s1] = nmv_split(d, [kref, 1], 250, 120);
 d = nmv_link(d, [s1, 1], [ksum, 1]);
@@ -72,9 +68,8 @@ d = nmv_link(d, [kpd, 1], [ksat, 1]);
 d = nmv_link(d, [s3, 1], [kdac, 1]);
 d = nmv_link(d, [s3, 2], [ko2, 1], [560, 200]);
 d = nmv_link(d, [kmux, 1], [ko1, 1]);
-d = nmv_link(d, [ken, 1], [kdo, 1]);
 
-d = nmv_clockbus(d, [kclk, 1], list(list(70, [kpd, kdac]), list(220, kenc), list(310, kdo)));
+d = nmv_clockbus(d, [kclk, 1], list(list(70, [kpd, kdac]), list(220, kenc)));
 
 sb = nmv_superblock(d, "HIL", [2; 1]);
 scs_m = nmv_toplevel(sb, list(list(-1, 8, "ref en positie [rad]", 1), ..

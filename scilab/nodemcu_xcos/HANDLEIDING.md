@@ -124,8 +124,8 @@ kanalen naar 0 V.
 | Bits | Vector met DO-bits (0..5) → GPIO 25, 26, 27, 14, 12, 13. |
 | Drempel | Uitgang hoog als ingang > drempel (standaard 0,5). |
 
-Na het stoppen gaan de bits laag. Gebruik dit bijvoorbeeld voor de
-ESCON-enable, zodat de motor uitgaat als het model stopt.
+Na het stoppen gaan de bits laag. Gebruik dit bijvoorbeeld voor een
+enable-ingang van een versterker, zodat die uitgaat als het model stopt.
 
 ### NODEMCU_GEN, NODEMCU_PARAM en NODEMCU_COMM
 Blokken zonder hardware:
@@ -374,7 +374,7 @@ veranderde parameter), "geen klok!" als er geen klokpulsen binnenkomen, en
 | `nodemcu_target_config.h: No such file` bij `pio run` | `nodemcu_prepare_target()` is nog niet uitgevoerd. |
 | Geen stappen, interrupts blijven 0 | Klok niet aangesloten of op de verkeerde pin (DI-bit 0 = J11 pin 1), of verkeerde DI-bit in NODEMCU_CLK. |
 | Veel overruns | Klok te snel of model te zwaar: verlaag de frequentie, gebruik minder ADC-kanalen. |
-| Motor blijft draaien na stoppen | Gebruik een NODEMCU_DO voor de ESCON-enable; die gaat bij stoppen laag. |
+| Motor blijft draaien na stoppen | Gebruik `q` om te stoppen (DAC naar 0 V). Heeft de versterker een enable-ingang, stuur die dan met een NODEMCU_DO aan; die gaat bij stoppen laag. |
 | Scilab crasht bij `exec ... loader.sce` (Segmentation fault in `dlopen`) | Code is gegenereerd in de toolboxmap en heeft een vreemde `loader.sce`/`lib<naam>.so` achtergelaten, of de bibliotheek is opnieuw gebouwd terwijl de oude nog geladen was. Gebruik `nodemcu_loader.sce`, genereer code in een eigen map, en herstart Scilab na het opnieuw bouwen. |
 | `undefined reference to <functie>` bij `pio run` | Een standaardblok zonder ESP32-versie; zie de tabel in hoofdstuk 6. |
 | *"... _c.sci niet gevonden"* | Verkeerde map of naam in `nodemcu_prepare_target()`; gebruik de map en naam uit de codegeneratie. |

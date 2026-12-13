@@ -3,7 +3,7 @@
 // Xcos interface function: digitale uitgangen van het RTSW-board.
 //   bit 0..5 -> GPIO 25, 26, 27, 14, 12, 13 (zie dio_lib.h)
 // Uitgang hoog als ingang > drempel. Bij het einde van de run gaan de
-// bits laag (bijv. ESCON-enable uit).
+// bits laag (veilige toestand).
 //
 // Revision: V0.1 (opzet)
 // Modified: 11-12-2026

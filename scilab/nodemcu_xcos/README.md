@@ -20,8 +20,7 @@ klokgenerator op een digitale ingang (hardware-interrupt).
 | `NODEMCU_COMM`  | geen (configuratie)           | geen                            | live verbinding: USB / WiFi-netwerk / hotspot, SSID, wachtwoord, poort, streamfrequentie |
 
 Alle I/O-blokken hebben een activatie-ingang. Bij het einde van een run gaan
-DAC-kanalen naar 0 V en digitale uitgangen laag (veilige toestand, bijv.
-ESCON-enable uit).
+DAC-kanalen naar 0 V en digitale uitgangen laag (veilige toestand).
 
 ## Architectuur
 

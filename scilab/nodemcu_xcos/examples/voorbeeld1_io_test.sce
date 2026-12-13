@@ -9,7 +9,7 @@
 //
 // Op het board: zet een spanning (functiegenerator) op ADC 0/1 en meet de DAC
 // met een oscilloscoop; de vertraging is maximaal één klokperiode.
-// DO bit 0 en 1 (ESCON enable/power-on) worden bewust NIET gebruikt.
+// DO bit 0 en 1 worden niet gebruikt.
 //
 // Gebruik: exec nodemcu_loader.sce; daarna exec dit script.
 

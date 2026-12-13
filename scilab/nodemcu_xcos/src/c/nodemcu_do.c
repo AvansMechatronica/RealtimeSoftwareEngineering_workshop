@@ -9,7 +9,7 @@
 // Ingang 1: [n x 1] double
 //
 // Bij flag Ending worden de aangestuurde bits laag gemaakt (veilige toestand,
-// bijv. ESCON-enable uit).
+// zodat aangesloten apparatuur uitgaat).
 //
 // Revision: V0.1 (opzet)
 // Modified: 11-12-2026

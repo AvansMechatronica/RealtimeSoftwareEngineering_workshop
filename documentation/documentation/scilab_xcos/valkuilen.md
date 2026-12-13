@@ -109,7 +109,7 @@ De seriële monitor van PlatformIO heeft de poort nog open, of streamen staat ui
 
 ### Motor blijft draaien na stoppen
 
-Gebruik een `NODEMCU_DO` voor de ESCON-enable (bit 0): die gaat bij stoppen laag. Zet de klokgenerator uit en het model stopt níet; gebruik `q`.
+Haal je de klok weg, dan stopt het model níet; gebruik `q` (DAC naar 0 V). Heeft de versterker een enable-ingang, stuur die dan met een `NODEMCU_DO` aan: die gaat bij stoppen laag.
 
 ## Linux en Windows
 

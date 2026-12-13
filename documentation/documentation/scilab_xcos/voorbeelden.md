@@ -52,7 +52,7 @@ In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in d
 | --- | --- | --- |
 | `voorbeeld1_io_test.sce` | ADC 0,1 → versterking K → DAC 0,1 en DI 1..3 → DO 2..4 | ADC 0/1, DI 1..3 |
 | `voorbeeld2_pid_adc_dac.sce` | PID-regelaar: ref = ADC 1 (+ `ref_test`), meting = ADC 0, stuurspanning → DAC 0 | ref en meting, stuurspanning |
-| `voorbeeld3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0, ESCON enable/power-on via DO 0/1 | ref en positie, stuurspanning |
+| `voorbeeld3_positie_encoder.sce` | PD-positieregeling: encoder 0 → regelaar → DAC 0 | ref en positie, stuurspanning |
 | `voorbeeld4_klokcontrole.sce` | Teller op de klok; DO 5 knippert met `f_blink` | tellerstand |
 | `voorbeeld5_scopemeter.sce` | Scope-meter: ADC 0..3 en DI 1..3 bekijken | 4 analoge kanalen, 3 digitale |
 | `voorbeeld6_signaalgenerator.sce` | Signaalgenerator: sinus, blok, driehoek en zaagtand op DAC 0..3 | de vier golfvormen |
@@ -60,7 +60,7 @@ In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in d
 
 ## Voorbeeld 1: I/O-test
 
-Controleert de bedrading en de vertraging. Zet een spanning op ADC 0 of 1 (functiegenerator) en meet de DAC met een oscilloscoop: de vertraging is hoogstens één klokperiode. DO bit 0 en 1 (ESCON) worden bewust niet gebruikt.
+Controleert de bedrading en de vertraging. Zet een spanning op ADC 0 of 1 (functiegenerator) en meet de DAC met een oscilloscoop: de vertraging is hoogstens één klokperiode.
 
 ## Voorbeeld 2: PID-regelaar ADC → regelaar → DAC
 
@@ -80,7 +80,7 @@ Precies dit verloop kwam ook uit de gegenereerde C-code op de pc (`target/host_t
 
 ## Voorbeeld 3: positieregeling met encoder
 
-PD-regelaar `C(z) = [(Kp+Kd/T) z − Kd/T] / z` op de encoderpositie in radialen. DO bit 0 en 1 staan hoog zolang het model draait; bij stoppen gaat de ESCON uit en de DAC naar 0 V.
+PD-regelaar `C(z) = [(Kp+Kd/T) z − Kd/T] / z` op de encoderpositie in radialen. De stuurspanning gaat via DAC 0 naar de motorversterker; bij stoppen gaat de DAC naar 0 V.
 
 In de simulatie integreert de encoder de DAC-spanning. De stuurspanning loopt eerst in de begrenzer (10 V), de positie loopt daardoor lineair op tot vlak bij de referentie:
 
