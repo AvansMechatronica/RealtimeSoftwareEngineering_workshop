@@ -130,6 +130,12 @@ Gebruik een `NODEMCU_DO` voor de ESCON-enable (bit 0): die gaat bij stoppen laag
 :::
 ::::
 
+## WiFi
+
+- Schoolnetwerken (eduroam) laten vaak geen verkeer tussen apparaten toe: gebruik dan de hotspot van de ESP32 (`nodemcu_wifi("hotspot")`).
+- Met WiFi aan: zet de klok niet op DI-bit 0/1 (GPIO 36/39), maar gebruik de interne timer of DI-bit 2..5. Zie [Live verbinding met Scilab](live.md#wifi-instellen).
+- Na `nodemcu_wifi(...)` moet je altijd opnieuw bouwen en flashen.
+
 ## Simulatie op de pc versus het board
 
 - Het simulatiemodel van de HAL is een **loopback**, geen echt proces: ADC k leest de vorige DAC k-waarde, de encoder integreert de DAC-spanning. Een regelaar die in de simulatie stabiel is, hoeft dat op de echte opstelling niet te zijn.

@@ -26,6 +26,8 @@ Alle links zijn gecontroleerd op 11 december 2026.
 | Onderwerp | Link |
 | --- | --- |
 | GPIO en `attachInterrupt()` in Arduino-ESP32 | [GPIO](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html) |
+| WiFi in Arduino-ESP32 (station en access point) | [WiFi](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/wifi.html) |
+| GPIO 36/39 en de radio/ADC | [ESP32-errata GPIO 3.11](https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32/03-errata-description/esp32/gpio-inputs-pulled-down.html) |
 | Interrupt uitstellen naar een taak | [Deferred Interrupt Handling](https://www.freertos.org/Documentation/02-Kernel/02-Kernel-features/11-Deferred-interrupt-handling) |
 | Semafoor vrijgeven vanuit een ISR | [xSemaphoreGiveFromISR](https://www.freertos.org/a00124.html) |
 | PlatformIO-projectinstellingen | [platformio.ini](https://docs.platformio.org/en/latest/projectconf/index.html) |

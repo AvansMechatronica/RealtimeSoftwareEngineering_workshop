@@ -154,4 +154,11 @@ Tijdens het draaien de scope-signalen in Scilab bekijken en parameters
 nodemcu_live()             // grafieken + schuifregelaars
 nodemcu_set("Kp", 0.5)
 ```
+Of via WiFi, zonder bridge:
+```scilab
+nodemcu_wifi("hotspot")            // of nodemcu_wifi("netwerk", "<naam>", "<wachtwoord>")
+// bouwen en flashen, pc verbinden met de hotspot "NodeMCU-HIL"
+nodemcu_connect("192.168.4.1")     // bij "netwerk": het IP-adres van het OLED-display
+nodemcu_live()
+```
 Zie de documentatie, hoofdstuk "Live verbinding met Scilab".

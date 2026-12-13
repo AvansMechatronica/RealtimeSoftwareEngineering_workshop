@@ -35,6 +35,13 @@
 // afgesloten met "#end" (list) of "#error <tekst>".
 // Scilab gebruikt dit via tools/nodemcu_bridge.py (nodemcu_live / nodemcu_set).
 //
+// Live verbinding met Scilab: via USB (tools/nodemcu_bridge.py) of via WiFi.
+// De keuze staat in include/wifi_config.h (aan te maken met nodemcu_wifi()
+// in Scilab): HIL_LINK_WIFI 0 = alleen USB, 1 = bestaand WiFi-netwerk
+// (station), 2 = hotspot op de ESP32. Bij WiFi luistert de ESP32 op TCP-poort
+// HIL_TCP_PORT en spreekt hij hetzelfde protocol als de bridge (H/D-regels,
+// #param, ...), zodat Scilab direct kan verbinden: nodemcu_connect("<ip>").
+//
 // OLED-display (als INCLUDE_OLED_DISPLAY gedefinieerd is, zie platformio.ini):
 // status van het model, gemeten klokfrequentie, langste staptijd, overruns en
 // de laatst veranderde parameter. Het display wordt alleen vanuit loop()
@@ -57,6 +64,33 @@
 #include "nodemcu_params.h"
 #include "nodemcu_target_config.h"   // gegenereerd door nodemcu_prepare_target()
 #include "xcos_model_glue.h"
+
+// WiFi-instellingen (optioneel bestand, gemaakt met nodemcu_wifi() in Scilab)
+#if __has_include("wifi_config.h")
+#include "wifi_config.h"
+#endif
+#ifndef HIL_LINK_WIFI
+#define HIL_LINK_WIFI           0       // 0 = USB, 1 = WiFi-netwerk, 2 = hotspot
+#endif
+#ifndef HIL_WIFI_SSID
+#define HIL_WIFI_SSID           ""
+#define HIL_WIFI_PASS           ""
+#endif
+#ifndef HIL_AP_SSID
+#define HIL_AP_SSID             "NodeMCU-HIL"
+#define HIL_AP_PASS             "nodemcuhil"
+#endif
+#ifndef HIL_TCP_PORT
+#define HIL_TCP_PORT            47270
+#endif
+#ifndef HIL_MDNS_NAME
+#define HIL_MDNS_NAME           "nodemcu-hil"
+#endif
+
+#if HIL_LINK_WIFI
+#include <WiFi.h>
+#include <ESPmDNS.h>
+#endif
 
 #ifdef INCLUDE_OLED_DISPLAY
 #include "oled_lib.h"
@@ -116,6 +150,15 @@ static volatile bool     streamEnabled = true;
 static volatile uint32_t streamDropCount = 0;
 static QueueHandle_t     ScopeQueue = NULL;
 static hw_timer_t       *clockTimer = NULL;   // alleen bij HIL_CLOCK_SOURCE == 1
+static SemaphoreHandle_t cmdMutex = NULL;     // HandleCommand vanuit loop() en StreamTask
+static char              linkIp[24] = "";    // IP-adres bij WiFi (voor OLED en "s")
+
+static void HandleCommand(char *line, Print &out);
+
+#if HIL_LINK_WIFI
+static WiFiServer *linkServer = NULL;
+static WiFiClient  linkClient;
+#endif
 
 // status voor het display (gezet door ModelTask / commando's, gelezen in loop())
 typedef enum { HIL_STARTING, HIL_RUNNING, HIL_STOPPED } HilState;
@@ -258,7 +301,78 @@ void ModelTask(void *pvParameters)
 }
 
 ///////////////////////////////////////////////////////////////////////////////
-// StreamTask: scope-signalen naar de seriële poort (Teleplot-formaat)
+// WiFi-verbinding (HIL_LINK_WIFI 1 of 2): server starten, client accepteren,
+// commando's lezen. Wordt alleen vanuit StreamTask aangeroepen.
+
+#if HIL_LINK_WIFI
+static void LinkService(void)
+{
+    static bool   started = false;
+    static char   rx[64];
+    static int    rxLen = 0;
+
+    if (!started)
+    {
+#if HIL_LINK_WIFI == 1
+        if (WiFi.status() != WL_CONNECTED)
+        {
+            return;     // nog bezig met verbinden
+        }
+        snprintf(linkIp, sizeof(linkIp), "%s", WiFi.localIP().toString().c_str());
+#else
+        snprintf(linkIp, sizeof(linkIp), "%s", WiFi.softAPIP().toString().c_str());
+#endif
+        linkServer = new WiFiServer(HIL_TCP_PORT);
+        linkServer->begin();
+        linkServer->setNoDelay(true);
+        if (MDNS.begin(HIL_MDNS_NAME))
+        {
+            MDNS.addService("nodemcu-hil", "tcp", HIL_TCP_PORT);
+        }
+        Serial.printf("> WiFi: verbind Scilab met nodemcu_connect(\"%s\")  (poort %d, of %s.local)\n",
+                      linkIp, HIL_TCP_PORT, HIL_MDNS_NAME);
+        started = true;
+    }
+
+    if (!linkClient || !linkClient.connected())
+    {
+        WiFiClient c = linkServer->accept();
+        if (c)
+        {
+            linkClient = c;
+            linkClient.setNoDelay(true);
+            linkClient.println("> NodeMCU HIL runtime (WiFi)");
+            rxLen = 0;
+            Serial.printf("> WiFi: Scilab verbonden vanaf %s\n", c.remoteIP().toString().c_str());
+        }
+        return;
+    }
+
+    while (linkClient.available())
+    {
+        char ch = (char)linkClient.read();
+        if (ch == '\n' || ch == '\r')
+        {
+            if (rxLen > 0)
+            {
+                rx[rxLen] = '\0';
+                xSemaphoreTake(cmdMutex, portMAX_DELAY);
+                HandleCommand(rx, linkClient);
+                xSemaphoreGive(cmdMutex);
+                rxLen = 0;
+            }
+        }
+        else if (rxLen < (int)sizeof(rx) - 1)
+        {
+            rx[rxLen++] = ch;
+        }
+    }
+}
+#endif
+
+///////////////////////////////////////////////////////////////////////////////
+// StreamTask: scope-signalen naar de seriële poort (Teleplot-formaat) en,
+// bij WiFi, naar de verbonden Scilab-client (H/D-regels zoals de bridge).
 //
 // Naam per signaal: p<poort>_<element>, bijv. p1_2 = 2e waarde van uitgang 1.
 
@@ -267,36 +381,80 @@ void StreamTask(void *pvParameters)
     (void)pvParameters;
     static const int sizes[HIL_N_OUT_PORTS > 0 ? HIL_N_OUT_PORTS : 1] = HIL_OUT_SIZES;
     ScopeSample sample;
+#if HIL_LINK_WIFI
+    uint32_t lastHeaderMs = 0;
+    static char line[32 + 16 * (HIL_N_OUT_TOTAL > 0 ? HIL_N_OUT_TOTAL : 1)];
+#endif
 
     for (;;)
     {
-        if (xQueueReceive(ScopeQueue, &sample, portMAX_DELAY) != pdTRUE)
+        bool got = false;
+        if (ScopeQueue != NULL)
         {
-            continue;
+            got = (xQueueReceive(ScopeQueue, &sample, pdMS_TO_TICKS(20)) == pdTRUE);
         }
-        unsigned long tMs = (unsigned long)(sample.t * 1000.0f);
-        int idx = 0;
-        for (int p = 0; p < HIL_N_OUT_PORTS; p++)
+        else
         {
-            for (int e = 0; e < sizes[p]; e++)
+            vTaskDelay(pdMS_TO_TICKS(20));
+        }
+
+        if (got)
+        {
+            unsigned long tMs = (unsigned long)(sample.t * 1000.0f);
+            int idx = 0;
+            for (int p = 0; p < HIL_N_OUT_PORTS; p++)
             {
-                Serial.printf(">p%d_%d:%lu:%.4f\n", p + 1, e + 1, tMs, sample.value[idx++]);
+                for (int e = 0; e < sizes[p]; e++)
+                {
+                    Serial.printf(">p%d_%d:%lu:%.4f\n", p + 1, e + 1, tMs, sample.value[idx++]);
+                }
             }
+#if HIL_LINK_WIFI
+            if (linkClient && linkClient.connected())
+            {
+                if (millis() - lastHeaderMs > 1000)
+                {
+                    int n = snprintf(line, sizeof(line), "H");
+                    for (int p = 0; p < HIL_N_OUT_PORTS; p++)
+                    {
+                        for (int e = 0; e < sizes[p] && n < (int)sizeof(line) - 12; e++)
+                        {
+                            n += snprintf(line + n, sizeof(line) - n, " p%d_%d", p + 1, e + 1);
+                        }
+                    }
+                    linkClient.println(line);
+                    lastHeaderMs = millis();
+                }
+                int n = snprintf(line, sizeof(line), "D %.6f", (double)sample.t);
+                for (int i = 0; i < HIL_N_OUT_TOTAL && n < (int)sizeof(line) - 16; i++)
+                {
+                    n += snprintf(line + n, sizeof(line) - n, " %.6g", (double)sample.value[i]);
+                }
+                linkClient.println(line);
+            }
+#endif
         }
+#if HIL_LINK_WIFI
+        LinkService();
+#endif
     }
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
-static void PrintStats(void)
+static void PrintStats(Print &out)
 {
     portENTER_CRITICAL(&statsLock);
     uint32_t isr = isrCount, steps = stepCount, ovr = overrunCount, maxUs = maxStepUs;
     portEXIT_CRITICAL(&statsLock);
 
-    Serial.printf("> %s: interrupts %lu, stappen %lu, overruns %lu, max stap %lu us (budget %.0f us), scope-samples verloren %lu\n",
-                  "HIL", (unsigned long)isr, (unsigned long)steps, (unsigned long)ovr,
-                  (unsigned long)maxUs, HIL_CLOCK_PERIOD_S * 1e6, (unsigned long)streamDropCount);
+    out.printf("> %s: interrupts %lu, stappen %lu, overruns %lu, max stap %lu us (budget %.0f us), scope-samples verloren %lu\n",
+               "HIL", (unsigned long)isr, (unsigned long)steps, (unsigned long)ovr,
+               (unsigned long)maxUs, HIL_CLOCK_PERIOD_S * 1e6, (unsigned long)streamDropCount);
+    if (linkIp[0] != '\0')
+    {
+        out.printf("> WiFi: %s, poort %d\n", linkIp, HIL_TCP_PORT);
+    }
 }
 
 void setup()
@@ -322,9 +480,29 @@ void setup()
 
     nodemcu_hal_init();
 
+    cmdMutex = xSemaphoreCreateMutex();
     TickSemaphore = xSemaphoreCreateBinary();
+
+#if HIL_LINK_WIFI == 1
+    WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);       // geen modem-sleep: minder vertraging en storing
+    WiFi.begin(HIL_WIFI_SSID, HIL_WIFI_PASS);
+    Serial.printf("> WiFi: verbinden met netwerk \"%s\" ...\n", HIL_WIFI_SSID);
+#elif HIL_LINK_WIFI == 2
+    WiFi.mode(WIFI_AP);
+    WiFi.setSleep(false);
+    WiFi.softAP(HIL_AP_SSID, HIL_AP_PASS);
+    Serial.printf("> WiFi: hotspot \"%s\" (wachtwoord \"%s\")\n", HIL_AP_SSID, HIL_AP_PASS);
+#endif
+#if HIL_LINK_WIFI && HIL_CLOCK_SOURCE == 0 && (HIL_CLOCK_DI_BIT == 0 || HIL_CLOCK_DI_BIT == 1)
+    Serial.println("> LET OP: WiFi aan en klok op DI-bit 0/1 (GPIO 36/39). Deze ingangen kunnen met WiFi");
+    Serial.println(">         valse interrupts geven (ESP32-errata). Gebruik liever klokbron 1 (timer) of DI-bit 2..5.");
+#endif
+
 #if HIL_N_OUT_TOTAL > 0
     ScopeQueue = xQueueCreate(STREAM_QUEUE_LENGTH, sizeof(ScopeSample));
+#endif
+#if HIL_N_OUT_TOTAL > 0 || HIL_LINK_WIFI
     xTaskCreatePinnedToCore(StreamTask, "tsk_scope", STREAM_TASK_STACK, NULL,
                             STREAM_TASK_PRIORITY, NULL, STREAM_TASK_CORE);
 #endif
@@ -337,13 +515,13 @@ void setup()
 ///////////////////////////////////////////////////////////////////////////////
 // Commando's van de seriële poort (regel voor regel)
 
-static void PrintParam(int i)
+static void PrintParam(int i, Print &out)
 {
-    Serial.printf("#param %s %.6g %.6g %.6g\n", nodemcu_param_name(i),
+    out.printf("#param %s %.6g %.6g %.6g\n", nodemcu_param_name(i),
                   nodemcu_param_get(i), nodemcu_param_min(i), nodemcu_param_max(i));
 }
 
-static void HandleCommand(char *line)
+static void HandleCommand(char *line, Print &out)
 {
     char *cmd = strtok(line, " \t");
     if (cmd == NULL)
@@ -352,12 +530,12 @@ static void HandleCommand(char *line)
     }
     if (strcmp(cmd, "s") == 0)
     {
-        PrintStats();
+        PrintStats(out);
     }
     else if (strcmp(cmd, "p") == 0)
     {
         streamEnabled = !streamEnabled;
-        Serial.printf("> streamen %s\n", streamEnabled ? "aan" : "uit");
+        out.printf("> streamen %s\n", streamEnabled ? "aan" : "uit");
     }
     else if (strcmp(cmd, "q") == 0)
     {
@@ -367,9 +545,9 @@ static void HandleCommand(char *line)
     {
         for (int i = 0; i < nodemcu_param_count(); i++)
         {
-            PrintParam(i);
+            PrintParam(i, out);
         }
-        Serial.println("#end");
+        out.println("#end");
     }
     else if (strcmp(cmd, "get") == 0 || strcmp(cmd, "set") == 0)
     {
@@ -377,7 +555,7 @@ static void HandleCommand(char *line)
         char *val  = strtok(NULL, " \t");
         if (name == NULL || (cmd[0] == 's' && val == NULL))
         {
-            Serial.println("#error gebruik: get <naam> | set <naam> <waarde>");
+            out.println("#error gebruik: get <naam> | set <naam> <waarde>");
             return;
         }
         double applied = 0.0;
@@ -385,7 +563,7 @@ static void HandleCommand(char *line)
         {
             if (nodemcu_param_set(name, atof(val), &applied) != 0)
             {
-                Serial.printf("#error onbekende parameter %s\n", name);
+                out.printf("#error onbekende parameter %s\n", name);
                 return;
             }
             snprintf(lastParamMsg, sizeof(lastParamMsg), "%s=%.4g", name, applied);
@@ -395,15 +573,15 @@ static void HandleCommand(char *line)
         {
             if (strcmp(nodemcu_param_name(i), name) == 0)
             {
-                PrintParam(i);
+                PrintParam(i, out);
                 return;
             }
         }
-        Serial.printf("#error onbekende parameter %s\n", name);
+        out.printf("#error onbekende parameter %s\n", name);
     }
     else
     {
-        Serial.printf("#error onbekend commando %s\n", cmd);
+        out.printf("#error onbekend commando %s\n", cmd);
     }
 }
 
@@ -464,6 +642,10 @@ static void UpdateOled(void)
                 {
                     snprintf(l3, sizeof(l3), "%s", lastParamMsg);
                 }
+                else if (linkIp[0] != '\0' && (now / 2000) % 2 == 0)
+                {
+                    snprintf(l3, sizeof(l3), "%s", linkIp);     // IP-adres voor nodemcu_connect
+                }
                 else
                 {
                     snprintf(l3, sizeof(l3), "overruns %lu", (unsigned long)ovr);
@@ -500,7 +682,9 @@ void loop()
             if (cmdLen > 0)
             {
                 cmdBuf[cmdLen] = '\0';
-                HandleCommand(cmdBuf);
+                xSemaphoreTake(cmdMutex, portMAX_DELAY);
+                HandleCommand(cmdBuf, Serial);
+                xSemaphoreGive(cmdMutex);
                 cmdLen = 0;
             }
         }

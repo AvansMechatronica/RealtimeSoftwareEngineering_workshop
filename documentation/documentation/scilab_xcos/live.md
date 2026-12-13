@@ -9,6 +9,81 @@ De regellus blijft volledig op het board draaien, op de klok-interrupt. De pc ki
 
 ![Live verbinding: ESP32, bridge en Scilab](../../images/xcos_live.svg)
 
+## Drie manieren om te verbinden
+
+![Drie verbindingen: USB, WiFi-netwerk en hotspot](../../images/xcos_live_verbindingen.svg)
+
+| | USB (bridge) | WiFi-netwerk | Hotspot op de ESP32 |
+| --- | --- | --- | --- |
+| Wat heb je nodig | USB-kabel, `nodemcu_bridge.py` | een WiFi-netwerk waarin ook je pc zit | niets; je pc verbindt met de WiFi van de ESP32 |
+| Scilab | `nodemcu_connect()` | `nodemcu_connect("<ip>")` | `nodemcu_connect("192.168.4.1")` |
+| Instellen | standaard | `nodemcu_wifi("netwerk", "<naam>", "<wachtwoord>")` | `nodemcu_wifi("hotspot")` |
+| Voordeel | werkt altijd, ook zonder WiFi | geen kabel, pc houdt internet | geen kabel, geen router nodig, werkt overal |
+| Let op | COM-poort maar door één programma tegelijk te openen | schoolnetwerken (bijv. eduroam) blokkeren vaak verkeer tussen apparaten | je pc heeft zolang meestal geen internet |
+
+De USB-verbinding werkt altijd, ook als WiFi aan staat. Het protocol is in alle gevallen hetzelfde: `nodemcu_live()`, `nodemcu_set()` en de andere functies werken op dezelfde manier.
+
+### WiFi instellen
+
+De keuze leg je vast met `nodemcu_wifi` in Scilab. Dat schrijft `target/esp32/include/wifi_config.h`; daarna bouw en flash je de firmware opnieuw. Dat bestand staat in `.gitignore`, zodat je wachtwoord niet in git komt.
+
+::::{tab-set}
+:::{tab-item} USB (standaard)
+:sync: usb
+
+```scilab
+nodemcu_wifi("usb")         // WiFi uit; alleen de bridge
+```
+
+Verbinden: start `nodemcu_bridge.py` (zie [Stap voor stap](#stap-voor-stap)) en gebruik `nodemcu_connect()` of meteen `nodemcu_live()`.
+:::
+:::{tab-item} WiFi-netwerk
+:sync: netwerk
+
+```scilab
+nodemcu_wifi("netwerk", "MijnWiFi", "wachtwoord")
+```
+
+Bouw en flash opnieuw. Bij het opstarten verbindt de ESP32 met het netwerk; het **IP-adres** staat daarna op het OLED-display (afwisselend met de overruns) en in de seriële monitor:
+
+```text
+> WiFi: verbind Scilab met nodemcu_connect("192.168.1.23")  (poort 47270, of nodemcu-hil.local)
+```
+
+In Scilab:
+
+```scilab
+nodemcu_connect("192.168.1.23")
+nodemcu_live()
+```
+
+Ondersteunt je pc mDNS (Linux met Avahi, de meeste Windows 10/11-pc's), dan werkt ook `nodemcu_connect("nodemcu-hil.local")`.
+:::
+:::{tab-item} Hotspot op de ESP32
+:sync: hotspot
+
+```scilab
+nodemcu_wifi("hotspot")                          // naam NodeMCU-HIL, wachtwoord nodemcuhil
+nodemcu_wifi("hotspot", "HIL-groep3", "geheim123") // of een eigen naam en wachtwoord (min. 8 tekens)
+```
+
+Bouw en flash opnieuw. De ESP32 maakt dan een eigen WiFi-netwerk. Verbind je pc met dat netwerk (via het WiFi-menu van Ubuntu of Windows) en gebruik in Scilab:
+
+```scilab
+nodemcu_connect("192.168.4.1")
+nodemcu_live()
+```
+
+Werk je met meerdere groepen in één lokaal, geef dan elke ESP32 een eigen naam, anders zie je meerdere netwerken met dezelfde naam.
+:::
+::::
+
+:::{warning}
+**WiFi en de klokingang.** De ESP32 heeft een bekende eigenaardigheid: GPIO 36 en 39 (DI-bit 0 en 1, J11 pin 1 en 6) kunnen korte valse pulsen krijgen als de radio of de interne ADC aan staat ([ESP32-errata GPIO 3.11](https://docs.espressif.com/projects/esp-chip-errata/en/latest/esp32/03-errata-description/esp32/gpio-inputs-pulled-down.html)). Met de klok op die ingang kan WiFi dus extra (valse) modelstappen veroorzaken. Gebruik met WiFi daarom **klokbron 1 (interne timer)**, of zet de klok op **DI-bit 2..5** (J11 pin 2, 7, 3 of 8). De firmware waarschuwt hiervoor bij het opstarten.
+:::
+
+De WiFi-radio draait op core 0, de modeltaak op core 1. De regellus merkt dus weinig van WiFi; kijk voor de zekerheid naar *max stap* en de overruns (`s`).
+
 ## Hoe het werkt
 
 | Onderdeel | Taak |
@@ -113,7 +188,9 @@ In Scilab werkt dan alles precies zoals met een echt board: `nodemcu_live()` too
 
 | Functie | Wat |
 | --- | --- |
-| `nodemcu_connect(poort)` | verbinding met de bridge (standaard 47270); gebeurt vanzelf bij de andere functies |
+| `nodemcu_connect()` / `nodemcu_connect(poort)` | verbinding met de bridge op deze pc (standaard poort 47270); gebeurt vanzelf bij de andere functies |
+| `nodemcu_connect(host)` / `nodemcu_connect(host, poort)` | verbinding via WiFi, bijv. `"192.168.4.1"` (hotspot) of het IP-adres van het OLED-display |
+| `nodemcu_wifi(modus, naam, wachtwoord)` | verbinding kiezen: `"usb"`, `"netwerk"` of `"hotspot"`; daarna bouwen en flashen |
 | `nodemcu_disconnect()` | verbinding sluiten |
 | `nodemcu_live(venster, duur)` | live venster; `venster` = getoonde tijd in s (standaard 5), `duur` = stop na zoveel s (0 = tot je het venster sluit) |
 | `nodemcu_params()` | lijst van parameters; `[namen, w] = nodemcu_params()` met `w = [waarde min max]` |
@@ -144,6 +221,10 @@ D 1.234 0.50 0.20 -1.00       tijd [s] en de waarden in dezelfde volgorde
 Andere regels van het board (`#param`, `#end`, `#error`, `> ...`) gaan ongewijzigd door.
 
 ## Valkuilen
+
+- **WiFi-netwerk: geen verbinding** terwijl het IP klopt: veel school- en bedrijfsnetwerken (zoals eduroam) staan geen verkeer tussen apparaten toe. Gebruik dan de hotspot.
+- **Hotspot: geen verbinding**: zit je pc wel op het WiFi-netwerk van de ESP32 (en niet meer op je gewone netwerk)?
+- **Valse of extra stappen met WiFi aan**: zie de waarschuwing over GPIO 36/39 hierboven; gebruik de interne timer of DI-bit 2..5.
 
 - **"geen verbinding op poort 47270"**: de bridge draait niet, of op een andere poort (`--tcp`).
 - **De bridge kan de COM-poort niet openen**: de seriële monitor van PlatformIO of Teleplot heeft hem nog open. Sluit die eerst. Tijdens het flashen moet de bridge ook gestopt zijn.
