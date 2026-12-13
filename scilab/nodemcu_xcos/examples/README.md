@@ -33,6 +33,16 @@ instellen*). Pas ze daar aan; alle blokken gebruiken die namen.
 
 ## Gebruik
 
+Alle voorbeelden in één keer omzetten naar `.zcos` (zonder ze te openen):
+
+```scilab
+exec("<pad>/scilab/nodemcu_xcos/examples/alle_voorbeelden.sce", -1);
+```
+
+Met `nmv_open = %t;` vooraf worden ze ook geopend in Xcos.
+
+Eén voorbeeld:
+
 ```scilab
 exec("<pad>/scilab/nodemcu_xcos/nodemcu_loader.sce", -1);
 exec("<pad>/scilab/nodemcu_xcos/examples/voorbeeld2_pid_adc_dac.sce", -1);
