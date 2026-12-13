@@ -200,4 +200,17 @@ In het `DLR`-blok vul je in:
 - teller: `(Kp+Ki*T+Kd/T)*z^2-(Kp+2*Kd/T)*z+Kd/T`
 - noemer: `z^2-z`
 
-met `T`, `Kp`, `Ki`, `Kd` in de context. Achtergrond: [PID-regelaar](https://nl.wikipedia.org/wiki/PID-regelaar). Let op: deze vorm heeft geen [anti-windup](https://en.wikipedia.org/wiki/Integral_windup). Zie [Tips en valkuilen](valkuilen.md#regelaars).
+met `T`, `Kp`, `Ki`, `Kd` in de context.
+
+:::{tip}
+Xcos zet de teller en noemer als tekst op het blok. Een lange formule loopt dan over de blokken ernaast heen. Definieer de polynomen daarom liever in de context, met `%z` als variabele:
+
+```scilab
+PIDnum = (Kp+Ki*T+Kd/T)*%z^2 - (Kp+2*Kd/T)*%z + Kd/T;
+PIDden = %z^2 - %z;
+```
+
+en vul in het `DLR`-blok alleen `PIDnum` en `PIDden` in. Zo doen voorbeeld 2 en 3 het ook.
+:::
+
+Achtergrond: [PID-regelaar](https://nl.wikipedia.org/wiki/PID-regelaar). Let op: deze vorm heeft geen [anti-windup](https://en.wikipedia.org/wiki/Integral_windup). Zie [Tips en valkuilen](valkuilen.md#regelaars).

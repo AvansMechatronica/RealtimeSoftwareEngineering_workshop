@@ -35,6 +35,9 @@ context = [
     "Ki       = 100;     // [1/s]"
     "Kd       = 0;       // [s]"
     "ref_test = 2;       // [V] testreferentie, 0 op het board als ADC 1 de referentie geeft"
+    "// PID als overdrachtsfunctie in z (%z = de variabele z), gebruikt in het DLR-blok"
+    "PIDnum = (Kp+Ki*T+Kd/T)*%z^2 - (Kp+2*Kd/T)*%z + Kd/T;"
+    "PIDden = %z^2 - %z;"
 ];
 
 [d, kclk] = nmv_inner_new();
@@ -46,20 +49,20 @@ context = [
 [d, ky]    = nmv_add(d, nmv_adc(0), 60, 240);                      // uit y = 260
 // regellus op y = 130: SUM -> PID -> begrenzer -> DAC
 [d, ksum]  = nmv_add(d, SUMMATION("define"), 300, 100);            // in 120/140, uit 130
-[d, kpid]  = nmv_add(d, nmv_dlr("(Kp+Ki*T+Kd/T)*z^2-(Kp+2*Kd/T)*z+Kd/T", "z^2-z"), 380, 100);
+[d, kpid]  = nmv_add(d, nmv_dlr("PIDnum", "PIDden"), 380, 100);
 [d, ksat]  = nmv_add(d, nmv_sat(10, -10), 480, 110);
 [d, kdac]  = nmv_add(d, nmv_dac(0), 600, 110);
 // scope-signalen
 mux = nmv_mux(2); mux.graphics.sz = [10, 40];
-[d, kmux]  = nmv_add(d, mux, 400, 233.3333);                       // in 246.7/260
-[d, ko1]   = nmv_add(d, nmv_out(1), 450, 243.3333);
+[d, kmux]  = nmv_add(d, mux, 400, 230);                       // in 240/260, uit 250
+[d, ko1]   = nmv_add(d, nmv_out(1), 450, 240);
 [d, ko2]   = nmv_add(d, nmv_out(2), 640, 190);
 
 d = nmv_link(d, [kref, 1], [kradd, 1]);
 d = nmv_link(d, [ktst, 1], [kradd, 2], 160);
 [d, s1] = nmv_split(d, [kradd, 1], 250, 120);
 d = nmv_link(d, [s1, 1], [ksum, 1]);
-d = nmv_link(d, [s1, 2], [kmux, 1], [250, 246.6667]);
+d = nmv_link(d, [s1, 2], [kmux, 1], [250, 240]);
 [d, s2] = nmv_split(d, [ky, 1], 280, 260);
 d = nmv_link(d, [s2, 1], [ksum, 2], [280, 140]);
 d = nmv_link(d, [s2, 2], [kmux, 2]);

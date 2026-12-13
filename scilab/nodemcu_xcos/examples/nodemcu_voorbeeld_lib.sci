@@ -16,8 +16,8 @@
 // Coördinaten zijn die van Xcos: x naar rechts, y naar BENEDEN, in pixels.
 // (x, y) bij nmv_add is de linkerbovenhoek van het blok.
 //
-// Revision: V0.2
-// Modified: 11-12-2026
+// Revision: V0.3
+// Modified: 13-12-2026
 
 // ---------------------------------------------------------------------------
 // blok toevoegen met linkerbovenhoek (x, y); geeft index terug.
@@ -39,7 +39,20 @@ function [d, k] = nmv_add_split(d, blk, x, y)
 endfunction
 
 // ---------------------------------------------------------------------------
-// positie van poorten (Xcos verdeelt poorten gelijkmatig over de zijkant)
+// positie van poorten. Xcos verdeelt de poorten gelijkmatig over de zijkant
+// en rondt de afstand tot de hoek af op het raster (10 pixels), zie
+// BlockPositioning.calculateAlignedPosition in Xcos. Zonder die afronding
+// komen de lijnen een paar pixels naast de poort uit en worden ze schuin.
+
+function v = nmv_grid(v)
+    // afronden op 10, bij precies .5 naar even (zoals Math.IEEEremainder)
+    q = v / 10;
+    r = round(q);
+    if abs(abs(q - fix(q)) - 0.5) < 1e-9 then
+        r = 2 * round(q / 2);
+    end
+    v = 10 * r;
+endfunction
 
 function p = nmv_pin(d, k, i)
     g = d.objs(k).graphics;
@@ -48,7 +61,7 @@ function p = nmv_pin(d, k, i)
         return
     end
     n = size(d.objs(k).model.in, "*");
-    p = [g.orig(1), g.orig(2) + g.sz(2) * i / (n + 1)];
+    p = [g.orig(1), g.orig(2) + nmv_grid(g.sz(2) * i / (n + 1))];
 endfunction
 
 function p = nmv_pout(d, k, i)
@@ -58,7 +71,7 @@ function p = nmv_pout(d, k, i)
         return
     end
     n = size(d.objs(k).model.out, "*");
-    p = [g.orig(1) + g.sz(1), g.orig(2) + g.sz(2) * i / (n + 1)];
+    p = [g.orig(1) + g.sz(1), g.orig(2) + nmv_grid(g.sz(2) * i / (n + 1))];
 endfunction
 
 function p = nmv_pein(d, k)
@@ -67,7 +80,7 @@ function p = nmv_pein(d, k)
         p = g.orig + g.sz / 2;
         return
     end
-    p = [g.orig(1) + g.sz(1) / 2, g.orig(2)];
+    p = [g.orig(1) + nmv_grid(g.sz(1) / 2), g.orig(2)];
 endfunction
 
 function p = nmv_peout(d, k, i)
@@ -77,7 +90,7 @@ function p = nmv_peout(d, k, i)
         return
     end
     n = size(d.objs(k).model.evtout, "*");
-    p = [g.orig(1) + g.sz(1) * i / (n + 1), g.orig(2) + g.sz(2)];
+    p = [g.orig(1) + nmv_grid(g.sz(1) * i / (n + 1)), g.orig(2) + g.sz(2)];
 endfunction
 
 // ---------------------------------------------------------------------------

@@ -64,15 +64,15 @@ som3.graphics.sz = [40, 280];
 [d, kdac]  = nmv_add(d, nmv_dac(0), 870, 180);
 // scope-signalen
 mux = nmv_mux(2); mux.graphics.sz = [10, 40];
-[d, kmux]  = nmv_add(d, mux, 400, 353.3333);                       // in 366.7/380
-[d, ko1]   = nmv_add(d, nmv_out(1), 450, 363.3333);
+[d, kmux]  = nmv_add(d, mux, 400, 350);                       // in 360/380, uit 370
+[d, ko1]   = nmv_add(d, nmv_out(1), 450, 360);
 [d, ko2]   = nmv_add(d, nmv_out(2), 890, 250);                     // in y = 260
 
 d = nmv_link(d, [kref, 1], [kradd, 1]);
 d = nmv_link(d, [ktst, 1], [kradd, 2], 160);
 [d, s1] = nmv_split(d, [kradd, 1], 250, 120);
 d = nmv_link(d, [s1, 1], [ksum, 1]);
-d = nmv_link(d, [s1, 2], [kmux, 1], [250, 366.6667]);
+d = nmv_link(d, [s1, 2], [kmux, 1], [250, 360]);
 [d, s2] = nmv_split(d, [ky, 1], 280, 380);
 d = nmv_link(d, [s2, 1], [ksum, 2], [280, 140]);
 d = nmv_link(d, [s2, 2], [kmux, 2]);

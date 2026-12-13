@@ -34,6 +34,9 @@ context = [
     "ref_pos = 2*%pi;     // gewenste positie [rad]"
     "Kp      = 20;        // [V/rad]"
     "Kd      = 0;         // [V s/rad]"
+    "// PD als overdrachtsfunctie in z (%z = de variabele z), gebruikt in het DLR-blok"
+    "PDnum   = (Kp+Kd/T)*%z - Kd/T;"
+    "PDden   = %z;"
 ];
 
 [d, kclk] = nmv_inner_new();
@@ -47,18 +50,18 @@ enc.model.rpar = 2 * %pi / 500;
 [d, kref] = nmv_add(d, nmv_const("ref_pos", 2 * %pi), 80, 100);    // uit y = 120
 [d, kenc] = nmv_add(d, enc, 60, 240);                              // uit y = 260
 [d, ksum] = nmv_add(d, SUMMATION("define"), 300, 100);             // in 120/140, uit 130
-[d, kpd]  = nmv_add(d, nmv_dlr("(Kp+Kd/T)*z-Kd/T", "z"), 380, 100);
+[d, kpd]  = nmv_add(d, nmv_dlr("PDnum", "PDden"), 380, 100);
 [d, ksat] = nmv_add(d, nmv_sat(10, -10), 480, 110);
 [d, kdac] = nmv_add(d, nmv_dac(0), 600, 110);
 // scope-signalen
 mux = nmv_mux(2); mux.graphics.sz = [10, 40];
-[d, kmux] = nmv_add(d, mux, 400, 233.3333);
-[d, ko1]  = nmv_add(d, nmv_out(1), 450, 243.3333);
+[d, kmux] = nmv_add(d, mux, 400, 230);
+[d, ko1]  = nmv_add(d, nmv_out(1), 450, 240);
 [d, ko2]  = nmv_add(d, nmv_out(2), 640, 190);
 
 [d, s1] = nmv_split(d, [kref, 1], 250, 120);
 d = nmv_link(d, [s1, 1], [ksum, 1]);
-d = nmv_link(d, [s1, 2], [kmux, 1], [250, 246.6667]);
+d = nmv_link(d, [s1, 2], [kmux, 1], [250, 240]);
 [d, s2] = nmv_split(d, [kenc, 1], 280, 260);
 d = nmv_link(d, [s2, 1], [ksum, 2], [280, 140]);
 d = nmv_link(d, [s2, 2], [kmux, 2]);
