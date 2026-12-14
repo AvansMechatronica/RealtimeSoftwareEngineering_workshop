@@ -73,7 +73,7 @@ Wil je een realistischer procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en b
 
 ## Stap 2: code genereren
 
-Maak eerst een lege map voor de uitvoer van de codegeneratie. Dat kan gewoon in de Scilab-console, met [`mkdir`](https://help.scilab.org/mkdir) van Scilab. Werkmap is de toolboxmap `scilab/nodemcu_xcos` (zie [De bibliotheek bouwen](installatie.md#de-bibliotheek-bouwen); de `chdir` hoef je maar één keer per sessie te geven), dus het pad is relatief:
+Maak eerst een lege map voor de uitvoer van de codegeneratie. Dat kan gewoon in de Scilab-console, met [`mkdir`](https://help.scilab.org/mkdir) van Scilab. Vanuit de werkmap `scilab/nodemcu_xcos` (zie [Werkmap instellen](installatie.md#werkmap-instellen)) is het pad relatief:
 
 ```scilab
 mkdir("../codegen/HIL");      // = scilab/codegen/HIL; maakt ook scilab/codegen aan

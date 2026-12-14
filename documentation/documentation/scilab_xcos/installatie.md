@@ -116,15 +116,9 @@ Het board verschijnt als een COM-poort, bijvoorbeeld `COM5`; je ziet het nummer 
 :::
 ::::
 
-## De bibliotheek bouwen
+## Werkmap instellen
 
-Eenmalig, en opnieuw na elke wijziging in `macros/` of `src/c/`. In de Scilab-console:
-
-:::{note}
-Alle Scilab-commando's in deze documentatie gaan uit van de toolboxmap `scilab/nodemcu_xcos` als werkmap. Daarom begint elk voorbeeld met [`chdir`](https://help.scilab.org/chdir) naar die map; daarna zijn de paden kort en relatief (`exec("nodemcu_loader.sce", -1)`, `exec("examples/...", -1)`). Staat je repository ergens anders, pas dan alleen het pad in `chdir` aan. Met `pwd()` zie je in welke map Scilab nu staat.
-
-Feitelijk hoef je `chdir` maar **één keer per Scilab-sessie** te geven: Scilab blijft in die map staan tot je zelf een andere map kiest (ook de scripts van de toolbox veranderen de werkmap niet). De `chdir` staat alleen bij elk voorbeeld zodat je elk blok los kunt kopiëren. Na een herstart van Scilab moet je hem wel opnieuw geven.
-:::
+Alle Scilab-commando's in deze documentatie gaan ervan uit dat Scilab in de toolboxmap `scilab/nodemcu_xcos` staat. Ga daar na het starten van Scilab **één keer** naartoe met [`chdir`](https://help.scilab.org/chdir):
 
 ::::{tab-set}
 :::{tab-item} Linux (Ubuntu)
@@ -132,7 +126,6 @@ Feitelijk hoef je `chdir` maar **één keer per Scilab-sessie** te geven: Scilab
 
 ```scilab
 chdir("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
-exec("nodemcu_builder.sce", -1);
 ```
 :::
 :::{tab-item} Windows
@@ -140,10 +133,21 @@ exec("nodemcu_builder.sce", -1);
 
 ```scilab
 chdir("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
-exec("nodemcu_builder.sce", -1);
 ```
 :::
 ::::
+
+- Dit is één keer per Scilab-sessie nodig: Scilab blijft in die map tot je zelf een andere kiest (ook de scripts van de toolbox veranderen de werkmap niet). Na een herstart van Scilab geef je het opnieuw.
+- Staat je repository ergens anders, pas dan het pad aan. Met `pwd()` zie je in welke map Scilab staat.
+- Alle paden verderop zijn relatief ten opzichte van deze map, bijv. `exec("nodemcu_loader.sce", -1)`, `exec("examples/...", -1)` en `"../codegen/HIL"`.
+
+## De bibliotheek bouwen
+
+Eenmalig, en opnieuw na elke wijziging in `macros/` of `src/c/`. In de Scilab-console:
+
+```scilab
+exec("nodemcu_builder.sce", -1);
+```
 
 Dit doet twee dingen:
 
@@ -154,31 +158,15 @@ Dit doet twee dingen:
 
 In elke nieuwe Scilab-sessie:
 
-::::{tab-set}
-:::{tab-item} Linux (Ubuntu)
-:sync: linux
-
 ```scilab
-chdir("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
 exec("nodemcu_loader.sce", -1);
 xcos();
 ```
-:::
-:::{tab-item} Windows
-:sync: windows
-
-```scilab
-chdir("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
-exec("nodemcu_loader.sce", -1);
-xcos();
-```
-:::
-::::
 
 In de palettenbrowser van Xcos (*Weergave → Palettenbrowser*) staat nu **NodeMCU HIL** met negen blokken (aangemaakt met [`xcosPal`](https://help.scilab.org/xcosPal) en [`xcosPalAddBlock`](https://help.scilab.org/xcosPalAddBlock)).
 
 :::{tip}
-Zet de `chdir(...)`- en `exec("nodemcu_loader.sce", -1)`-regel in je opstartbestand, dan is het palet altijd beschikbaar. Typ `SCIHOME` in de Scilab-console om de map te zien (Linux meestal `~/.Scilab/scilab-2027.x.x`, Windows `%APPDATA%\Scilab\scilab-2027.x.x`) en maak daar een bestand `scilab.ini` met die twee regels.
+Zet de `chdir(...)` uit [Werkmap instellen](#werkmap-instellen) en `exec("nodemcu_loader.sce", -1)` in je opstartbestand, dan is het palet altijd beschikbaar. Typ `SCIHOME` in de Scilab-console om de map te zien (Linux meestal `~/.Scilab/scilab-2027.x.x`, Windows `%APPDATA%\Scilab\scilab-2027.x.x`) en maak daar een bestand `scilab.ini` met die twee regels.
 :::
 
 :::{warning}
@@ -187,24 +175,9 @@ Na het opnieuw bouwen met `nodemcu_builder.sce` kun je Scilab het best **herstar
 
 ## Controleren of het werkt
 
-::::{tab-set}
-:::{tab-item} Linux (Ubuntu)
-:sync: linux
-
 ```scilab
-chdir("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
 exec("examples/example4_klokcontrole.sce", -1);
 ```
-:::
-:::{tab-item} Windows
-:sync: windows
-
-```scilab
-chdir("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
-exec("examples/example4_klokcontrole.sce", -1);
-```
-:::
-::::
 
 Het diagram opent in Xcos. Start de simulatie: de scope toont een zaagtand (de teller loopt van 1 tot 2N). Werkt dit, dan zijn de bibliotheek, de C-functies en het palet in orde.
 

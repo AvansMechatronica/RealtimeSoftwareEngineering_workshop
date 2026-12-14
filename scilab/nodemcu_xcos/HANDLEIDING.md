@@ -55,10 +55,12 @@ Voor de achtergrond (architectuur, ontwerpkeuzes) zie [README.md](README.md).
 
 ## 2. De bibliotheek bouwen en laden (eenmalig per Scilab-sessie)
 
-Start Scilab, ga naar de map van de toolbox en voer uit:
+Start Scilab en ga **één keer** naar de map van de toolbox. Alle Scilab-commando's
+in deze handleiding gaan ervan uit dat Scilab daar staat (controleren met `pwd()`);
+na een herstart van Scilab geef je de `chdir` opnieuw.
 
 ```scilab
-cd("<pad-naar-repo>/scilab/nodemcu_xcos");
+chdir("<pad-naar-repo>/scilab/nodemcu_xcos");   // bijv. "~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos"
 exec nodemcu_builder.sce, -1;   // alleen de eerste keer, of na wijzigingen in macros/ of src/c/
 exec nodemcu_loader.sce, -1;    // elke nieuwe Scilab-sessie
 xcos();

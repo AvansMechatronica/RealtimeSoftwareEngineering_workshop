@@ -1,50 +1,19 @@
 # Voorbeelden
 
-In `scilab/nodemcu_xcos/examples` staan zeven voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos. Met `generate_all_examples.sce` maak je ze allemaal in één keer (zie hieronder).
-
-::::{tab-set}
-:::{tab-item} Linux (Ubuntu)
-:sync: linux
+In `scilab/nodemcu_xcos/examples` staan zeven voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos. Met `generate_all_examples.sce` maak je ze allemaal in één keer (zie hieronder). De commando's gaan uit van de werkmap `scilab/nodemcu_xcos` (zie [Werkmap instellen](installatie.md#werkmap-instellen)).
 
 ```scilab
-chdir("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
 exec("nodemcu_loader.sce", -1);
 exec("examples/example2_pid_adc_dac.sce", -1);
 ```
-:::
-:::{tab-item} Windows
-:sync: windows
 
-```scilab
-chdir("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
-exec("nodemcu_loader.sce", -1);
-exec("examples/example2_pid_adc_dac.sce", -1);
-```
-:::
-::::
-
-Vervang `example2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen. De `chdir` hoef je maar één keer per Scilab-sessie te geven (zie [De bibliotheek bouwen](installatie.md#de-bibliotheek-bouwen)).
+Vervang `example2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen.
 
 **Alle voorbeelden in één keer omzetten.** Het script `generate_all_examples.sce` voert alle voorbeeldscripts uit en maakt de `.zcos`-bestanden in de map `examples`, zonder ze te openen. Het laadt de bibliotheek zelf als dat nog niet gebeurd is.
 
-::::{tab-set}
-:::{tab-item} Linux (Ubuntu)
-:sync: linux
-
 ```scilab
-chdir("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
 exec("examples/generate_all_examples.sce", -1);
 ```
-:::
-:::{tab-item} Windows
-:sync: windows
-
-```scilab
-chdir("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
-exec("examples/generate_all_examples.sce", -1);
-```
-:::
-::::
 
 Wil je ze daarna ook allemaal in Xcos openen, zet dan eerst `nmv_open = %t;` en voer het script uit. Doe dit opnieuw na een update van de toolbox, zodat de diagrammen de nieuwste blokken en parameters hebben.
 
