@@ -73,30 +73,20 @@ Wil je een realistischer procesmodel, pas dan `src/c/nodemcu_hal_sim.c` aan en b
 
 ## Stap 2: code genereren
 
-Maak eerst een lege map voor de uitvoer van de codegeneratie:
+Maak eerst een lege map voor de uitvoer van de codegeneratie. Dat kan gewoon in de Scilab-console, met [`mkdir`](https://help.scilab.org/mkdir) van Scilab. Werkmap is de toolboxmap `scilab/nodemcu_xcos` (zie [De bibliotheek bouwen](installatie.md#de-bibliotheek-bouwen); de `chdir` hoef je maar één keer per sessie te geven), dus het pad is relatief:
 
-::::{tab-set}
-:::{tab-item} Linux (Ubuntu)
-:sync: linux
-
-```bash
-mkdir -p ~/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL
+```scilab
+mkdir("../codegen/HIL");      // = scilab/codegen/HIL; maakt ook scilab/codegen aan
+fullpath("../codegen/HIL")    // toont het volledige pad, handig voor het venster hieronder
 ```
-:::
-:::{tab-item} Windows
-:sync: windows
 
-```bat
-mkdir %USERPROFILE%\RealtimeSoftwareEngineering_workshop\scilab\codegen\HIL
-```
-:::
-::::
+Dit werkt op Linux en Windows hetzelfde. Bestaat de map al, dan doet `mkdir` niets.
 
 1. Simuleer eerst één keer, zodat alle parameters uit de context zijn ingevuld.
 2. Controleer dat de lege map uit het tabblad hierboven bestaat.
 3. Rechtsklik op de superblock → *Superblock mask* → **Code generation**. In het venster:
    - **Name**: `HIL`
-   - **Created files Path**: de map van hierboven (op Windows mag `C:/Users/<jij>/...` met gewone schuine strepen).
+   - **Created files Path**: het volledige pad van de map van hierboven (de uitvoer van `fullpath`; op Windows mag `C:/Users/<jij>/...` met gewone schuine strepen).
 4. Na OK maakt Xcos in die map onder andere:
 
    | Bestand | Inhoud | Gebruikt? |
@@ -114,24 +104,12 @@ mkdir %USERPROFILE%\RealtimeSoftwareEngineering_workshop\scilab\codegen\HIL
 
 Met `nodemcu_codegen` doe je de codegeneratie én het klaarzetten in één commando, zonder het venster van Xcos. De kans op een verkeerde map of naam is dan kleiner:
 
-::::{tab-set}
-:::{tab-item} Linux (Ubuntu)
-:sync: linux
-
 ```scilab
-importXcosDiagram("mijn_regeling.zcos");
-nodemcu_codegen(scs_m, "~/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
+importXcosDiagram("examples/example2_pid_adc_dac.zcos");   // of het pad naar je eigen diagram
+nodemcu_codegen(scs_m, "../codegen/HIL", "HIL")
 ```
-:::
-:::{tab-item} Windows
-:sync: windows
 
-```scilab
-importXcosDiagram("mijn_regeling.zcos");
-nodemcu_codegen(scs_m, "C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
-```
-:::
-::::
+De paden zijn relatief ten opzichte van de werkmap `scilab/nodemcu_xcos`; `nodemcu_codegen` maakt de map `../codegen/HIL` zelf aan als die nog niet bestaat. Een volledig pad mag ook.
 
 
 Het diagram zelf blijft daarbij ongewijzigd (de superblock wordt niet vervangen). Ga daarna direct naar stap 4.
@@ -140,24 +118,10 @@ Het diagram zelf blijft daarbij ongewijzigd (de superblock wordt niet vervangen)
 
 Met het **originele** diagram, in de Scilab-console:
 
-::::{tab-set}
-:::{tab-item} Linux (Ubuntu)
-:sync: linux
-
 ```scilab
-importXcosDiagram("mijn_regeling.zcos");     // maakt de variabele scs_m
-nodemcu_prepare_target(scs_m, "~/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
+importXcosDiagram("examples/example2_pid_adc_dac.zcos");   // maakt de variabele scs_m
+nodemcu_prepare_target(scs_m, "../codegen/HIL", "HIL")
 ```
-:::
-:::{tab-item} Windows
-:sync: windows
-
-```scilab
-importXcosDiagram("mijn_regeling.zcos");     // maakt de variabele scs_m
-nodemcu_prepare_target(scs_m, "C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/codegen/HIL", "HIL")
-```
-:::
-::::
 
 
 - Het tweede argument is de map uit stap 2, het derde de naam uit stap 2. Die moeten **exact** overeenkomen met de bestandsnamen (`HIL.c`, `HIL_c.sci`).

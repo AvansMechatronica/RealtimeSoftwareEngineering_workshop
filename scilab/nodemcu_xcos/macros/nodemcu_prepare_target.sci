@@ -100,6 +100,9 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
     end
 
     // ---- 2. gegenereerd blok inlezen ---------------------------------------
+    if isdir(codegen_dir) then
+        codegen_dir = fullpath(codegen_dir);   // relatief pad mag (t.o.v. pwd())
+    end
     main_c = fullfile(codegen_dir, model_name + ".c");
     sci_c  = fullfile(codegen_dir, model_name + "_c.sci");
     if ~isfile(main_c) | ~isfile(sci_c) then

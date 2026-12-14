@@ -217,7 +217,9 @@ Sla het diagram op, bijv. als `mijn_regeling.zcos`.
 1. Simuleer het diagram eerst één keer, zodat alle parameters uit de context
    zijn ingevuld.
 2. Rechtsklik op de superblock > **Superblock mask** > **Code generation**.
-3. Kies als map een **eigen, lege map**, bijv. `<repo>/scilab/codegen/HIL`,
+3. Kies als map een **eigen, lege map**, bijv. `<repo>/scilab/codegen/HIL`
+   (aanmaken in Scilab, vanuit `scilab/nodemcu_xcos`: `mkdir("../codegen/HIL")`;
+   `fullpath("../codegen/HIL")` geeft het volledige pad voor het venster),
    en kies een naam (bijv. `HIL`).
    **Niet** de map `scilab/nodemcu_xcos` zelf: Xcos schrijft daar dan een eigen
    `loader.sce`, `cleaner.sce` en `lib<naam>.so` neer.
@@ -231,7 +233,7 @@ het diagram verandert:
 
 ```scilab
 importXcosDiagram("mijn_regeling.zcos");
-nodemcu_codegen(scs_m, "<repo>/scilab/codegen/HIL", "HIL");
+nodemcu_codegen(scs_m, "../codegen/HIL", "HIL");   // relatief vanuit scilab/nodemcu_xcos
 ```
 
 ### 6.2 Target klaarzetten
@@ -239,7 +241,7 @@ In de Scilab-console (met het palet geladen), met het **originele** diagram:
 
 ```scilab
 importXcosDiagram("mijn_regeling.zcos");   // geeft de variabele scs_m
-nodemcu_prepare_target(scs_m, "<repo>/scilab/codegen/HIL", "HIL");
+nodemcu_prepare_target(scs_m, "../codegen/HIL", "HIL");   // relatief vanuit scilab/nodemcu_xcos
 ```
 
 Het derde argument is de naam uit stap 6.1.3. Optioneel kun je als vierde

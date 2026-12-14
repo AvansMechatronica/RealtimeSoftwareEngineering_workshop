@@ -6,6 +6,8 @@
 // Gebruik:
 //   importXcosDiagram("mijn_regeling.zcos");     // geeft scs_m
 //   nodemcu_codegen(scs_m, "<repo>/scilab/codegen/HIL", "HIL")
+//   nodemcu_codegen(scs_m, "../codegen/HIL", "HIL")   // relatief t.o.v. pwd(),
+//                                                     // vanuit scilab/nodemcu_xcos
 //   nodemcu_codegen(scs_m, "<repo>/scilab/codegen/HIL", "HIL", 50)   // stream 50 Hz
 //
 // Wat het doet:
@@ -64,6 +66,9 @@ function nodemcu_codegen(scs_m, codegen_dir, model_name, stream_hz)
     if ~isdir(codegen_dir) then
         mkdir(codegen_dir);
     end
+    // relatief pad (bijv. "../codegen/HIL" vanuit scilab/nodemcu_xcos) omzetten
+    // naar een volledig pad, zodat de codegeneratie niet afhangt van de werkmap
+    codegen_dir = fullpath(codegen_dir);
     // Antwoorden voor de dialoog van de codegeneratie (naam, map, extra libs).
     // Scilab zoekt functies dynamisch op, dus deze lokale versie wordt
     // gebruikt door de aangeroepen codegeneratie.
