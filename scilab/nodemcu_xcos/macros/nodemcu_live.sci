@@ -73,12 +73,42 @@ function f = nodemcu_live(window, duration, visible)
     names = [];                 // namen van de signalen (H-regel)
     T = []; V = [];             // tijd en waarden (kolom per signaal)
     axs = list(); lines_ = list(); cols = list();
+    ylims = []; ytime = [];     // y-bereik per grafiek, en wanneer het is gezet
     colors = [2, 5, 3, 6, 13, 19, 25, 32];
     tic(); lastdraw = 0;
+    host = NODEMCU_CONN.host; port = NODEMCU_CONN.port;
+    lastrx = 0;                 // tijdstip (toc) van de laatste ontvangen regel
 
     while is_handle_valid(f)
         // ---- binnenkomende regels -------------------------------------------
-        ls = nodemcu_readlines(2000);
+        try
+            ls = nodemcu_readlines(2000);
+            if ls <> [] then
+                lastrx = toc();
+            elseif toc() - lastrx > 2 then
+                // stil: een commando sturen, dan blijkt of het board er nog is
+                lastrx = toc();
+                nodemcu_send("list");
+            end
+        catch
+            // board herstart of WiFi weg: opnieuw verbinden en doorgaan
+            nodemcu_reconnect(host, port);
+            ls = [];
+            lastrx = toc();
+            // na een herstart gelden weer de beginwaarden: schuifregelaars
+            // gelijkzetten met wat het board nu gebruikt
+            [pn, pv] = nodemcu_params(%t);
+            for i = 1:np
+                k = find(pn == pnames(i));
+                if k <> [] & is_handle_valid(f) then
+                    hs = sliders(i);
+                    hs.value = pv(k(1), 1);
+                    lastsent(i) = hs.value;
+                    h = vtexts(i);
+                    h.string = msprintf("%.4g", pv(k(1), 1));
+                end
+            end
+        end
         for i = 1:size(ls, "*")
             l = ls(i);
             c = part(l, 1);
@@ -86,6 +116,11 @@ function f = nodemcu_live(window, duration, visible)
                 v = strtod(tokens(l, " "))';
                 v = v(2:$);
                 if size(v, "*") == size(names, "*") + 1 then
+                    if T <> [] then
+                        if v(1) < T($) then     // board herstart: tijd begint opnieuw
+                            T = []; V = [];
+                        end
+                    end
                     T = [T; v(1)];
                     V = [V; v(2:$)];
                 end
@@ -105,6 +140,7 @@ function f = nodemcu_live(window, duration, visible)
                     uports = unique(ports);
                     nports = size(uports, "*");
                     axs = list(); lines_ = list(); cols = list();
+                    ylims = []; ytime = [];
                     f.immediate_drawing = "off";
                     for k = 1:nports
                         a = newaxes(f);
@@ -115,8 +151,12 @@ function f = nodemcu_live(window, duration, visible)
                         a.axes_visible = ["on", "on", "on"];
                         a.box = "on";
                         if k == nports then
-                            a.x_label.text = "tijd [s]";
+                            a.x_label.text = "tijd t.o.v. nu [s]";
                         end
+                        a.data_bounds = [-window, -1; 0, 1];
+                        a.auto_scale = "off";
+                        ylims(k, 1:2) = [-1, 1];
+                        ytime(k) = -%inf;
                         idx = find(ports == uports(k));
                         cols(k) = idx;
                         lk = list();
@@ -160,7 +200,11 @@ function f = nodemcu_live(window, duration, visible)
             hs = sliders(i);
             sv = hs.value;
             if abs(sv - lastsent(i)) > 1e-9 * max(1, abs(sv)) then
-                nodemcu_send(msprintf("set %s %.6g", pnames(i), sv));
+                try
+                    nodemcu_send(msprintf("set %s %.6g", pnames(i), sv));
+                catch
+                    break       // verbinding weg: de volgende ronde verbindt opnieuw
+                end
                 lastsent(i) = sv;
                 h = vtexts(i);
                 h.string = msprintf("%.4g", sv);
@@ -179,15 +223,24 @@ function f = nodemcu_live(window, duration, visible)
                 if ymax - ymin < 1e-9 then
                     ymin = ymin - 1; ymax = ymax + 1;
                 end
-                m = 0.08 * (ymax - ymin);
                 lk = lines_(k);
                 for j = 1:size(idx, "*")
                     e = lk(j);
-                    e.data = [T, V(:, idx(j))];
+                    e.data = [T - T($), V(:, idx(j))];
                 end
-                a = axs(k);
-                a.data_bounds = [max(T($) - window, T(1)), ymin - m; ..
-                                 max(T($), T(1) + 1e-3), ymax + m];
+                // Elke wijziging van data_bounds kost Scilab ruim 1 MB geheugen
+                // dat niet vrijkomt. De tijdas staat daarom vast (-window..0)
+                // en het y-bereik verandert alleen als het signaal er niet meer
+                // in past, of na 5 s als het bereik veel te ruim is.
+                span = ylims(k, 2) - ylims(k, 1);
+                if ymin < ylims(k, 1) | ymax > ylims(k, 2) | ..
+                   (span > 4 * (ymax - ymin) & toc() - ytime(k) > 5) then
+                    m = 0.25 * (ymax - ymin);
+                    ylims(k, 1:2) = [ymin - m, ymax + m];
+                    ytime(k) = toc();
+                    a = axs(k);
+                    a.data_bounds = [-window, ylims(k, 1); 0, ylims(k, 2)];
+                end
             end
             f.immediate_drawing = "on";
         end

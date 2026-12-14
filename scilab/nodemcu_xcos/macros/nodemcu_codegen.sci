@@ -19,8 +19,12 @@
 //
 // Het diagram in Xcos (en het .zcos-bestand) blijft ongewijzigd.
 //
-// Revision: V0.1
-// Modified: 11-12-2026
+// Windows: de gegenereerde DLL wordt gelinkt tegen de import-bibliotheek van de
+// toolbox (src/c/libnodemcu_xcos.a of .lib). Bouw de toolbox dus met dezelfde
+// compiler (nodemcu_builder.sce) als waarmee je code genereert.
+//
+// Revision: V0.2
+// Modified: 14-12-2026
 
 function nodemcu_codegen(scs_m, codegen_dir, model_name, stream_hz)
     if ~exists("stream_hz", "local") then
@@ -69,11 +73,27 @@ function nodemcu_codegen(scs_m, codegen_dir, model_name, stream_hz)
     // relatief pad (bijv. "../codegen/HIL" vanuit scilab/nodemcu_xcos) omzetten
     // naar een volledig pad, zodat de codegeneratie niet afhangt van de werkmap
     codegen_dir = fullpath(codegen_dir);
+    // Linux: de nodemcu_*-functies worden pas bij het laden opgezocht, er hoeft
+    // niets extra's gelinkt te worden. Windows: een DLL moet bij het linken
+    // compleet zijn, dus daar linken we tegen de toolbox-DLL.
+    extra_libs = "";
+    if getos() == "Windows" then
+        extra_libs = nm_toolbox_lib();
+        // De standaardversie laadt extra DLL's nog een keer. De toolbox-DLL is
+        // al geladen (nodemcu_loader.sce); een tweede keer laden zou het
+        // opnieuw bouwen ervan in dezelfde sessie blokkeren.
+        prot = funcprot();
+        funcprot(0);        // geen waarschuwing over het vervangen
+        function ok = link_olibs(libs, rpat)
+            ok = %t;
+        endfunction
+        funcprot(prot);
+    end
     // Antwoorden voor de dialoog van de codegeneratie (naam, map, extra libs).
     // Scilab zoekt functies dynamisch op, dus deze lokale versie wordt
     // gebruikt door de aangeroepen codegeneratie.
     function str = x_mdialog(desc, labels, ini)
-        str = [model_name; codegen_dir; ""];
+        str = [model_name; codegen_dir; extra_libs];
     endfunction
     %scicos_prob = %f;
     %scicos_debug_gr = %f;
@@ -85,4 +105,29 @@ function nodemcu_codegen(scs_m, codegen_dir, model_name, stream_hz)
 
     // ---- target klaarzetten ------------------------------------------------
     nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz);
+endfunction
+
+// ---------------------------------------------------------------------------
+// Windows: pad van de import-bibliotheek van de toolbox, zonder extensie (die
+// voegt Scilab zelf toe: .a voor MinGW, .lib voor Visual Studio)
+function base = nm_toolbox_lib()
+    [linked, ilib] = c_link("nodemcu_adc");
+    if ~linked then
+        error("nodemcu_codegen: de C-bibliotheek van de toolbox is niet geladen; voer eerst nodemcu_loader.sce uit.");
+    end
+    if ~exists("dynamic_linkwindowslib") then
+        load("SCI/modules/dynamic_link/macros/windows/lib");
+    end
+    if dlwGetMakefileExt() == ".mak" then
+        ext = ".lib";       // Visual Studio
+    else
+        ext = ".a";         // MinGW
+    end
+    [m, p] = libraryinfo("nodemcu_xcoslib");
+    src_dir = fullpath(fullfile(p, "..", "src", "c"));
+    if ~isfile(fullfile(src_dir, "libnodemcu_xcos" + ext)) then
+        error(msprintf("nodemcu_codegen: libnodemcu_xcos%s niet gevonden in %s. De toolbox is met een andere compiler gebouwd; voer nodemcu_builder.sce en nodemcu_loader.sce opnieuw uit.", ext, src_dir));
+    end
+    // korte padnaam: de makefile zet geen aanhalingstekens om dit pad
+    base = fullfile(getshortpathname(src_dir), "libnodemcu_xcos");
 endfunction

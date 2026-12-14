@@ -69,8 +69,19 @@ xcos();
 In de palettenbrowser van Xcos (*Weergave > Palettenbrowser*) staat nu het palet
 **NodeMCU HIL** met negen blokken.
 
-Tip: zet de `exec nodemcu_loader.sce` in je `~/.scilab` (of `SCIHOME/scilab.ini`) zodat
-het palet altijd geladen is.
+### Automatisch bij het opstarten
+Laat Scilab bij elke start zelf naar deze map gaan en de bibliotheek laden, via
+het opstartbestand `SCIHOME/scilab.ini`. Voer dit één keer uit, nadat de
+bibliotheek is gebouwd (pas eerst het pad aan):
+
+```scilab
+map = "<pad-naar-repo>/scilab/nodemcu_xcos";   // Linux: "~/...", Windows: "C:/Users/<jij>/..."
+mputl(["chdir(""" + map + """);"; "exec(""nodemcu_loader.sce"", -1);"], SCIHOME + "/scilab.ini");
+```
+
+Herstart Scilab en controleer met `pwd()`. Let op: `mputl` overschrijft een
+bestaande `scilab.ini`; voeg de twee regels dan met de hand toe. Weer uitzetten:
+`deletefile(SCIHOME + "/scilab.ini")`.
 
 ---
 
@@ -225,6 +236,8 @@ Sla het diagram op, bijv. als `mijn_regeling.zcos`.
    en kies een naam (bijv. `HIL`).
    **Niet** de map `scilab/nodemcu_xcos` zelf: Xcos schrijft daar dan een eigen
    `loader.sce`, `cleaner.sce` en `lib<naam>.so` neer.
+   **Windows:** vul bij *Other object files to link with* de uitvoer van
+   `fullpath("src/c/libnodemcu_xcos")` in (zonder extensie); op Linux leeg laten.
 4. Xcos maakt in die map onder andere `HIL.c`, `HIL_c.sci` en `HIL_void_io.c`,
    en vervangt in het diagram de superblock door het gegenereerde blok.
    Sla het diagram daarna **niet** over je origineel op (of bewaar het onder een
@@ -333,7 +346,8 @@ pio device monitor
    4e argument van `nodemcu_prepare_target(scs_m, map, "HIL", 50)`.
    Het printen gebeurt in een aparte taak met lage prioriteit; als de seriële
    poort het niet bijhoudt, vallen samples weg (zichtbaar met `s`), maar de
-   regeling zelf wordt niet vertraagd.
+   regeling zelf wordt niet vertraagd. Zolang Scilab via WiFi verbonden is,
+   gaan de signalen alleen naar Scilab en niet naar Teleplot.
 6. Duurt een stap langer dan de klokperiode, dan begint de volgende stap te
    laat. Komen er tijdens één stap twee of meer interrupts binnen, dan gaat er
    een verloren (de semafoor staat al op 1): dat telt als **overrun**.
@@ -387,5 +401,7 @@ veranderde parameter), "geen klok!" als er geen klokpulsen binnenkomen, en
 | Veel overruns | Klok te snel of model te zwaar: verlaag de frequentie, gebruik minder ADC-kanalen. |
 | Motor blijft draaien na stoppen | Gebruik `q` om te stoppen (DAC naar 0 V). Heeft de versterker een enable-ingang, stuur die dan met een NODEMCU_DO aan; die gaat bij stoppen laag. |
 | Scilab crasht bij `exec ... loader.sce` (Segmentation fault in `dlopen`) | Code is gegenereerd in de toolboxmap en heeft een vreemde `loader.sce`/`lib<naam>.so` achtergelaten, of de bibliotheek is opnieuw gebouwd terwijl de oude nog geladen was. Gebruik `nodemcu_loader.sce`, genereer code in een eigen map, en herstart Scilab na het opnieuw bouwen. |
+| `undefined reference to nodemcu_...` bij de codegeneratie (Windows) | De toolbox-DLL wordt niet meegelinkt. Gebruik `nodemcu_codegen`, of vul het veld *Other object files to link with* in (6.1). |
+| *"libnodemcu_xcos.a niet gevonden"* (Windows) | De toolbox is met een andere compiler gebouwd: voer `nodemcu_builder.sce` en `nodemcu_loader.sce` opnieuw uit. |
 | `undefined reference to <functie>` bij `pio run` | Een standaardblok zonder ESP32-versie; zie de tabel in hoofdstuk 6. |
 | *"... _c.sci niet gevonden"* | Verkeerde map of naam in `nodemcu_prepare_target()`; gebruik de map en naam uit de codegeneratie. |

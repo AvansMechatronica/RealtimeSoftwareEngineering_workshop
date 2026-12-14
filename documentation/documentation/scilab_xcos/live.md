@@ -200,6 +200,7 @@ In Scilab werkt dan alles precies zoals met een echt board: `nodemcu_live()` too
 | `nodemcu_connect(host)` / `nodemcu_connect(host, poort)` | verbinding via WiFi, bijv. `"192.168.4.1"` (hotspot) of het IP-adres van het OLED-display |
 | `nodemcu_wifi(modus, naam, wachtwoord)` | verbinding kiezen: `"usb"`, `"netwerk"` of `"hotspot"`; daarna bouwen en flashen |
 | `nodemcu_disconnect()` | verbinding sluiten |
+| `nodemcu_reconnect(host, poort)` | opnieuw verbinden na een herstart van het board; `nodemcu_live`, `nodemcu_params`, `nodemcu_get` en `nodemcu_set` doen dit zelf |
 | `nodemcu_live(venster, duur)` | live venster; `venster` = getoonde tijd in s (standaard 5), `duur` = stop na zoveel s (0 = tot je het venster sluit) |
 | `nodemcu_params()` | lijst van parameters; `[namen, w] = nodemcu_params()` met `w = [waarde min max]` |
 | `nodemcu_set(naam, waarde)` | parameter zetten, geeft de toegepaste waarde |

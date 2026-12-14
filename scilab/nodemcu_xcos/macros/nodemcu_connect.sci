@@ -49,7 +49,7 @@ function nodemcu_connect(host, port)
     s.setTcpNoDelay(%t);
     rd = BufferedReader.new(InputStreamReader.new(s.getInputStream()));
     wr = PrintWriter.new(s.getOutputStream(), %t);
-    NODEMCU_CONN = struct("sock", s, "rd", rd, "wr", wr);
+    NODEMCU_CONN = struct("sock", s, "rd", rd, "wr", wr, "host", host, "port", port);
     if host == "127.0.0.1" then
         mprintf("Verbonden met de bridge op poort %d.\n", port);
     else

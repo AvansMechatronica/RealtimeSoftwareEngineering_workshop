@@ -125,6 +125,12 @@ De seriële monitor van PlatformIO heeft de poort nog open, of streamen staat ui
 
 Haal je de klok weg, dan stopt het model níet; gebruik `q` (DAC naar 0 V). Heeft de versterker een enable-ingang, stuur die dan met een `NODEMCU_DO` aan: die gaat bij stoppen laag.
 
+### `Connection reset` of steeds "Verbinding weg; opnieuw verbinden"
+
+Het board is herstart. Dat gebeurt bij het flashen, de EN-knop en vaak ook bij het openen van de seriële monitor. Scilab verbindt dan zelf opnieuw; parameters staan daarna weer op hun beginwaarde.
+
+Herstart het board **vanzelf**, vraag dan de oorzaak op met `nodemcu_send("s")` (antwoord verschijnt in `nodemcu_live`) of `s` in de seriële monitor. De regel `laatste start:` meldt bijvoorbeeld `BROWNOUT` (voeding of USB-kabel te zwak) of `CRASH`.
+
 ## Linux en Windows
 
 ::::{tab-set}
@@ -144,6 +150,8 @@ Haal je de klok weg, dan stopt het model níet; gebruik `q` (DAC naar 0 V). Heef
 - **Paden in Scilab**: gebruik gewone schuine strepen, `"C:/Users/<jij>/..."`. Backslashes werken ook, maar zijn foutgevoeliger.
 - **Paden met spaties of OneDrive**: kunnen het bouwen van de bibliotheek of de codegeneratie laten mislukken. Zet de repository bijvoorbeeld in `C:\Users\<jij>\RealtimeSoftwareEngineering_workshop`.
 - **Bouwen mislukt met "permission denied" op `libnodemcu_xcos.dll`**: de bibliotheek is nog geladen in Scilab. Herstart Scilab en bouw opnieuw.
+- **`undefined reference to nodemcu_adc`** (of een andere `nodemcu_...`) bij de codegeneratie: Windows moet bij het linken al weten waar de functies van de toolbox staan. `nodemcu_codegen` regelt dat zelf; gebruik je het menu *Code generation*, vul dan het veld *Other object files to link with* in (zie [stap 2](workflow.md#stap-2-code-genereren)).
+- **`libnodemcu_xcos.a niet gevonden`** (of `.lib`): de toolbox is met een andere compiler gebouwd dan je nu gebruikt. Voer `nodemcu_builder.sce` en `nodemcu_loader.sce` opnieuw uit.
 - **Bridge**: als de Windows-firewall vraagt of Python netwerktoegang mag hebben, sta *privé-netwerken* toe; de bridge luistert alleen op `127.0.0.1`.
 - **`run_tests.sh`**: draai het in Git Bash of MSYS2; de vergelijking met de Scilab-blokken (deel 1) wordt op Windows overgeslagen.
 :::

@@ -9,6 +9,9 @@ src/c/*.dylib
 src/c/loader.sce
 src/c/cleaner.sce
 src/c/Makefile*
+src/c/Makelib*
+src/c/Release
+src/c/Debug
 src/c/lib*
 src/c/.libs
 

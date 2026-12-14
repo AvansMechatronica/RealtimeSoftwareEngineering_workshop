@@ -88,6 +88,8 @@ Scilab gebruikt op Windows een van deze twee:
   ```
 
 Herstart Scilab en controleer: `haveacompiler()` moet `T` geven.
+
+Wissel je later van compiler (bijvoorbeeld van Visual Studio naar MinGW), bouw de toolbox dan opnieuw met `nodemcu_builder.sce`. Het bouwen en de codegeneratie moeten dezelfde compiler gebruiken.
 :::
 ::::
 
@@ -137,7 +139,7 @@ chdir("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos")
 :::
 ::::
 
-- Dit is één keer per Scilab-sessie nodig: Scilab blijft in die map tot je zelf een andere kiest (ook de scripts van de toolbox veranderen de werkmap niet). Na een herstart van Scilab geef je het opnieuw.
+- Dit is één keer per Scilab-sessie nodig: Scilab blijft in die map tot je zelf een andere kiest (ook de scripts van de toolbox veranderen de werkmap niet). Na een herstart van Scilab geef je het opnieuw, of je laat Scilab het [automatisch bij het opstarten](#automatisch-bij-het-opstarten) doen.
 - Staat je repository ergens anders, pas dan het pad aan. Met `pwd()` zie je in welke map Scilab staat.
 - Alle paden verderop zijn relatief ten opzichte van deze map, bijv. `exec("nodemcu_loader.sce", -1)`, `exec("examples/...", -1)` en `"../codegen/HIL"`.
 
@@ -165,9 +167,36 @@ xcos();
 
 In de palettenbrowser van Xcos (*Weergave → Palettenbrowser*) staat nu **NodeMCU HIL** met negen blokken (aangemaakt met [`xcosPal`](https://help.scilab.org/xcosPal) en [`xcosPalAddBlock`](https://help.scilab.org/xcosPalAddBlock)).
 
-:::{tip}
-Zet de `chdir(...)` uit [Werkmap instellen](#werkmap-instellen) en `exec("nodemcu_loader.sce", -1)` in je opstartbestand, dan is het palet altijd beschikbaar. Typ `SCIHOME` in de Scilab-console om de map te zien (Linux meestal `~/.Scilab/scilab-2027.x.x`, Windows `%APPDATA%\Scilab\scilab-2027.x.x`) en maak daar een bestand `scilab.ini` met die twee regels.
+### Automatisch bij het opstarten
+
+Scilab kan bij elke start zelf naar de toolboxmap gaan en de bibliotheek laden. Daarvoor gebruik je het opstartbestand `scilab.ini` in de map `SCIHOME`; in de voorkeuren van Scilab 2027 zit geen instelling voor de startmap.
+
+Doe dit één keer, nadat je de bibliotheek hebt gebouwd. Pas het pad in de eerste regel aan en voer beide regels uit in de Scilab-console:
+
+::::{tab-set}
+:::{tab-item} Linux (Ubuntu)
+:sync: linux
+
+```scilab
+map = "~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos";
+mputl(["chdir(""" + map + """);"; "exec(""nodemcu_loader.sce"", -1);"], SCIHOME + "/scilab.ini");
+```
 :::
+:::{tab-item} Windows
+:sync: windows
+
+```scilab
+map = "C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos";
+mputl(["chdir(""" + map + """);"; "exec(""nodemcu_loader.sce"", -1);"], SCIHOME + "/scilab.ini");
+```
+:::
+::::
+
+In `scilab.ini` staan daarna twee regels: de `chdir(...)` en `exec("nodemcu_loader.sce", -1);`. Start Scilab opnieuw en controleer met `pwd()` of je in `scilab/nodemcu_xcos` staat.
+
+- `mputl` **overschrijft** een bestaande `scilab.ini`. Heb je er al een, voeg de twee regels dan met de hand toe, bijvoorbeeld met `edit(SCIHOME + "/scilab.ini")`.
+- Typ `SCIHOME` om de map te zien (Linux meestal `~/.Scilab/scilab-2027.x.x`, Windows `%APPDATA%\Scilab\scilab-2027.x.x`). Elke Scilab-versie heeft een eigen map; na een update maak je het bestand dus opnieuw.
+- Weer uitzetten: verwijder het bestand met `deletefile(SCIHOME + "/scilab.ini")`.
 
 :::{warning}
 Na het opnieuw bouwen met `nodemcu_builder.sce` kun je Scilab het best **herstarten** voordat je `nodemcu_loader.sce` uitvoert. Een gedeelde bibliotheek die al geladen is opnieuw laden kan Scilab laten crashen (op Windows is het bestand dan bovendien vergrendeld en mislukt het bouwen).
@@ -182,5 +211,5 @@ exec("examples/example4_klokcontrole.sce", -1);
 Het diagram opent in Xcos. Start de simulatie: de scope toont een zaagtand (de teller loopt van 1 tot 2N). Werkt dit, dan zijn de bibliotheek, de C-functies en het palet in orde.
 
 :::{note}
-De toolbox is volledig getest op Ubuntu met Scilab 2027.0.0. De Windows-stappen volgen de documentatie van Scilab en PlatformIO, maar zijn nog niet op een Windows-pc doorlopen.
+De toolbox is volledig getest op Ubuntu met Scilab 2027.0.0. Op Windows zijn het bouwen van de bibliotheek en de codegeneratie met `nodemcu_codegen` getest met Scilab 2027.0.0, met MinGW en met Visual Studio.
 :::

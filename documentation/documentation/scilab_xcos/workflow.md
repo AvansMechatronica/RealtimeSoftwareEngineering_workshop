@@ -87,6 +87,7 @@ Dit werkt op Linux en Windows hetzelfde. Bestaat de map al, dan doet `mkdir` nie
 3. Rechtsklik op de superblock → *Superblock mask* → **Code generation**. In het venster:
    - **Name**: `HIL`
    - **Created files Path**: het volledige pad van de map van hierboven (de uitvoer van `fullpath`; op Windows mag `C:/Users/<jij>/...` met gewone schuine strepen).
+   - **Other object files to link with**: op Linux leeg laten. Op Windows: de uitvoer van `fullpath("src/c/libnodemcu_xcos")` (zonder extensie), anders mislukt het linken met *undefined reference to `nodemcu_...`*.
 4. Na OK maakt Xcos in die map onder andere:
 
    | Bestand | Inhoud | Gebruikt? |

@@ -65,6 +65,7 @@
 #include <Arduino.h>
 #include <stdlib.h>
 #include <string.h>
+#include <esp_system.h>
 
 #include "dio_lib.h"
 #include "nodemcu_hal.h"
@@ -130,7 +131,7 @@ static bool        oledOk = false;
 #define HIL_STREAM_DECIMATION   10
 #endif
 
-#define STREAM_TASK_STACK       4096
+#define STREAM_TASK_STACK       8192    // printf met floats + TCP-stack: ruim nemen
 #define STREAM_TASK_PRIORITY    1
 #define STREAM_TASK_CORE        0
 #define STREAM_QUEUE_LENGTH     32
@@ -146,6 +147,7 @@ typedef struct
 
 static SemaphoreHandle_t TickSemaphore = NULL;
 static TaskHandle_t      handle_ModelTask = NULL;
+static TaskHandle_t      handle_StreamTask = NULL;
 static portMUX_TYPE      statsLock = portMUX_INITIALIZER_UNLOCKED;
 
 static volatile uint32_t isrCount = 0;
@@ -161,6 +163,23 @@ static SemaphoreHandle_t cmdMutex = NULL;     // HandleCommand vanuit loop() en 
 static char              linkIp[24] = "";    // IP-adres bij WiFi (voor OLED en "s")
 
 static void HandleCommand(char *line, Print &out);
+
+// waarom is het board de laatste keer gestart? (onverwachte herstart opsporen)
+static const char *ResetReasonText(void)
+{
+    switch (esp_reset_reason())
+    {
+        case ESP_RST_POWERON:   return "spanning ingeschakeld of reset via EN/USB";
+        case ESP_RST_EXT:       return "externe reset";
+        case ESP_RST_SW:        return "software-reset";
+        case ESP_RST_PANIC:     return "CRASH (panic, zie seriele monitor)";
+        case ESP_RST_INT_WDT:   return "CRASH (interrupt-watchdog)";
+        case ESP_RST_TASK_WDT:  return "CRASH (task-watchdog)";
+        case ESP_RST_WDT:       return "CRASH (watchdog)";
+        case ESP_RST_BROWNOUT:  return "BROWNOUT (voedingsspanning te laag)";
+        default:                return "onbekend";
+    }
+}
 
 #if HIL_LINK_WIFI
 static WiFiServer *linkServer = NULL;
@@ -349,6 +368,7 @@ static void LinkService(void)
             linkClient = c;
             linkClient.setNoDelay(true);
             linkClient.println("> NodeMCU HIL runtime (WiFi)");
+            linkClient.printf("> laatste start: %s\n", ResetReasonText());
             rxLen = 0;
             Serial.printf("> WiFi: Scilab verbonden vanaf %s\n", c.remoteIP().toString().c_str());
         }
@@ -378,70 +398,128 @@ static void LinkService(void)
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////
-// StreamTask: scope-signalen naar de seriële poort (Teleplot-formaat) en,
-// bij WiFi, naar de verbonden Scilab-client (H/D-regels zoals de bridge).
+// StreamTask: scope-signalen naar de seriële poort (Teleplot-formaat) of, als
+// Scilab via WiFi verbonden is, naar die client (H/D-regels zoals de bridge).
 //
 // Naam per signaal: p<poort>_<element>, bijv. p1_2 = 2e waarde van uitgang 1.
+//
+// Belasting: deze taak deelt core 0 met de WiFi-taken. Elke TCP-write wordt
+// een eigen WiFi-pakket (NoDelay), dus regels worden verzameld en elke
+// LINK_FLUSH_MS in één keer verstuurd. Anders raakt core 0 overbelast, komt
+// de idle-taak niet meer aan de beurt en herstart de task-watchdog het board.
+
+#if HIL_LINK_WIFI
+#define LINK_FLUSH_MS           50
+#define LINK_LINE_SIZE          (32 + 16 * (HIL_N_OUT_TOTAL > 0 ? HIL_N_OUT_TOTAL : 1))
+#define LINK_BUF_SIZE           (1400 + 2 * LINK_LINE_SIZE)
+
+static char     linkBuf[LINK_BUF_SIZE];
+static size_t   linkLen = 0;
+static uint32_t linkFlushMs = 0;
+
+static void LinkFlush(void)
+{
+    if (linkLen > 0)
+    {
+        linkClient.write((const uint8_t *)linkBuf, linkLen);
+        linkLen = 0;
+    }
+    linkFlushMs = millis();
+}
+
+static void LinkAddLine(const char *line)
+{
+    if (linkLen + LINK_LINE_SIZE + 2 > sizeof(linkBuf))
+    {
+        LinkFlush();
+    }
+    int n = snprintf(linkBuf + linkLen, sizeof(linkBuf) - linkLen, "%s\r\n", line);
+    if (n > 0 && (size_t)n < sizeof(linkBuf) - linkLen)
+    {
+        linkLen += n;
+    }
+}
+
+static void LinkAddSample(const ScopeSample *sample, const int *sizes)
+{
+    static uint32_t lastHeaderMs = 0;
+    static char line[LINK_LINE_SIZE];
+
+    if (millis() - lastHeaderMs > 1000)
+    {
+        int n = snprintf(line, sizeof(line), "H");
+        for (int p = 0; p < HIL_N_OUT_PORTS; p++)
+        {
+            for (int e = 0; e < sizes[p] && n < (int)sizeof(line) - 12; e++)
+            {
+                n += snprintf(line + n, sizeof(line) - n, " p%d_%d", p + 1, e + 1);
+            }
+        }
+        LinkAddLine(line);
+        lastHeaderMs = millis();
+    }
+    int n = snprintf(line, sizeof(line), "D %.6f", (double)sample->t);
+    for (int i = 0; i < HIL_N_OUT_TOTAL && n < (int)sizeof(line) - 16; i++)
+    {
+        n += snprintf(line + n, sizeof(line) - n, " %.6g", (double)sample->value[i]);
+    }
+    LinkAddLine(line);
+}
+#endif
+
+static void SerialSample(const ScopeSample *sample, const int *sizes)
+{
+    unsigned long tMs = (unsigned long)(sample->t * 1000.0f);
+    int idx = 0;
+    for (int p = 0; p < HIL_N_OUT_PORTS; p++)
+    {
+        for (int e = 0; e < sizes[p]; e++)
+        {
+            Serial.printf(">p%d_%d:%lu:%.4f\n", p + 1, e + 1, tMs, sample->value[idx++]);
+        }
+    }
+}
 
 void StreamTask(void *pvParameters)
 {
     (void)pvParameters;
     static const int sizes[HIL_N_OUT_PORTS > 0 ? HIL_N_OUT_PORTS : 1] = HIL_OUT_SIZES;
     ScopeSample sample;
-#if HIL_LINK_WIFI
-    uint32_t lastHeaderMs = 0;
-    static char line[32 + 16 * (HIL_N_OUT_TOTAL > 0 ? HIL_N_OUT_TOTAL : 1)];
-#endif
 
     for (;;)
     {
-        bool got = false;
-        if (ScopeQueue != NULL)
-        {
-            got = (xQueueReceive(ScopeQueue, &sample, pdMS_TO_TICKS(20)) == pdTRUE);
-        }
-        else
-        {
-            vTaskDelay(pdMS_TO_TICKS(20));
-        }
+        // Altijd minstens één tik slapen, ook als de queue vol staat: zo krijgt
+        // de idle-taak van core 0 (task-watchdog) gegarandeerd rekentijd.
+        vTaskDelay(pdMS_TO_TICKS(5));
 
-        if (got)
+#if HIL_LINK_WIFI
+        bool linked = linkClient && linkClient.connected();
+        if (!linked)
         {
-            unsigned long tMs = (unsigned long)(sample.t * 1000.0f);
-            int idx = 0;
-            for (int p = 0; p < HIL_N_OUT_PORTS; p++)
+            linkLen = 0;
+        }
+#else
+        const bool linked = false;
+#endif
+        for (int i = 0; i < STREAM_QUEUE_LENGTH && ScopeQueue != NULL &&
+                        xQueueReceive(ScopeQueue, &sample, 0) == pdTRUE; i++)
+        {
+            if (!linked)
             {
-                for (int e = 0; e < sizes[p]; e++)
-                {
-                    Serial.printf(">p%d_%d:%lu:%.4f\n", p + 1, e + 1, tMs, sample.value[idx++]);
-                }
+                SerialSample(&sample, sizes);
             }
 #if HIL_LINK_WIFI
-            if (linkClient && linkClient.connected())
+            else
             {
-                if (millis() - lastHeaderMs > 1000)
-                {
-                    int n = snprintf(line, sizeof(line), "H");
-                    for (int p = 0; p < HIL_N_OUT_PORTS; p++)
-                    {
-                        for (int e = 0; e < sizes[p] && n < (int)sizeof(line) - 12; e++)
-                        {
-                            n += snprintf(line + n, sizeof(line) - n, " p%d_%d", p + 1, e + 1);
-                        }
-                    }
-                    linkClient.println(line);
-                    lastHeaderMs = millis();
-                }
-                int n = snprintf(line, sizeof(line), "D %.6f", (double)sample.t);
-                for (int i = 0; i < HIL_N_OUT_TOTAL && n < (int)sizeof(line) - 16; i++)
-                {
-                    n += snprintf(line + n, sizeof(line) - n, " %.6g", (double)sample.value[i]);
-                }
-                linkClient.println(line);
+                LinkAddSample(&sample, sizes);
             }
 #endif
         }
 #if HIL_LINK_WIFI
+        if (linked && millis() - linkFlushMs >= LINK_FLUSH_MS)
+        {
+            LinkFlush();
+        }
         LinkService();
 #endif
     }
@@ -458,6 +536,11 @@ static void PrintStats(Print &out)
     out.printf("> %s: interrupts %lu, stappen %lu, overruns %lu, max stap %lu us (budget %.0f us), scope-samples verloren %lu\n",
                "HIL", (unsigned long)isr, (unsigned long)steps, (unsigned long)ovr,
                (unsigned long)maxUs, HIL_CLOCK_PERIOD_S * 1e6, (unsigned long)streamDropCount);
+    out.printf("> laatste start: %s; vrije stack model %u, stream %u bytes; vrije heap %lu\n",
+               ResetReasonText(),
+               (unsigned)(hilState != HIL_STOPPED && handle_ModelTask ? uxTaskGetStackHighWaterMark(handle_ModelTask) : 0),
+               (unsigned)(handle_StreamTask ? uxTaskGetStackHighWaterMark(handle_StreamTask) : 0),
+               (unsigned long)ESP.getFreeHeap());
     if (linkIp[0] != '\0')
     {
         out.printf("> WiFi: %s, poort %d\n", linkIp, HIL_TCP_PORT);
@@ -469,6 +552,7 @@ void setup()
     Serial.begin(115200);
     delay(200);
     Serial.println("> NodeMCU HIL runtime (Xcos)");
+    Serial.printf("> laatste start: %s\n", ResetReasonText());
 
 #ifdef INCLUDE_OLED_DISPLAY
     oledOk = statusOled.Init();
@@ -511,7 +595,7 @@ void setup()
 #endif
 #if HIL_N_OUT_TOTAL > 0 || HIL_LINK_WIFI
     xTaskCreatePinnedToCore(StreamTask, "tsk_scope", STREAM_TASK_STACK, NULL,
-                            STREAM_TASK_PRIORITY, NULL, STREAM_TASK_CORE);
+                            STREAM_TASK_PRIORITY, &handle_StreamTask, STREAM_TASK_CORE);
 #endif
     xTaskCreatePinnedToCore(ModelTask, "tsk_xcos", MODEL_TASK_STACK, NULL,
                             MODEL_TASK_PRIORITY, &handle_ModelTask, MODEL_TASK_CORE);

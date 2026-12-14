@@ -10,5 +10,10 @@ function nodemcu_send(line)
     if typeof(NODEMCU_CONN) <> "st" then
         nodemcu_connect();
     end
-    NODEMCU_CONN.wr.println(line);
+    wr = NODEMCU_CONN.wr;
+    wr.println(line);
+    if wr.checkError() then
+        nodemcu_disconnect();
+        error("nodemcu_send: de verbinding met het board is verbroken. Maak opnieuw verbinding met nodemcu_connect.");
+    end
 endfunction
