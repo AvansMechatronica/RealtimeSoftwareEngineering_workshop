@@ -134,7 +134,7 @@ Haal je de klok weg, dan stopt het model níet; gebruik `q` (DAC naar 0 V). Heef
 - **Geen toegang tot `/dev/ttyUSB0`** (*Permission denied* bij flashen of in de bridge): voeg jezelf toe aan de groep `dialout` en meld opnieuw aan (`sudo usermod -a -G dialout $USER`).
 - **De poort verdwijnt direct na het aansluiten**: het pakket `brltty` claimt CH340-chips; verwijder het met `sudo apt remove brltty`.
 - **`haveacompiler()` geeft `F`**: installeer `build-essential`.
-- **Paden**: `~` werkt in Scilab-paden, bijv. `exec("~/RealtimeSoftwareEngineering_workshop/...")`.
+- **Paden**: `~` werkt in Scilab-paden, bijv. `chdir("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos")`. Daarna werken de relatieve paden uit de documentatie (`exec("nodemcu_loader.sce", -1)`).
 :::
 :::{tab-item} Windows
 :sync: windows

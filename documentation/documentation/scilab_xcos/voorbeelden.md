@@ -7,18 +7,18 @@ In `scilab/nodemcu_xcos/examples` staan zeven voorbeelden. Elk voorbeeld is een 
 :sync: linux
 
 ```scilab
-r = "~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos";
-exec(r + "/nodemcu_loader.sce", -1);
-exec(r + "/examples/example2_pid_adc_dac.sce", -1);
+chdir("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
+exec("nodemcu_loader.sce", -1);
+exec("examples/example2_pid_adc_dac.sce", -1);
 ```
 :::
 :::{tab-item} Windows
 :sync: windows
 
 ```scilab
-r = "C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos";
-exec(r + "/nodemcu_loader.sce", -1);
-exec(r + "/examples/example2_pid_adc_dac.sce", -1);
+chdir("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
+exec("nodemcu_loader.sce", -1);
+exec("examples/example2_pid_adc_dac.sce", -1);
 ```
 :::
 ::::
@@ -32,14 +32,16 @@ Vervang `example2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen
 :sync: linux
 
 ```scilab
-exec("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/generate_all_examples.sce", -1);
+chdir("~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
+exec("examples/generate_all_examples.sce", -1);
 ```
 :::
 :::{tab-item} Windows
 :sync: windows
 
 ```scilab
-exec("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos/examples/generate_all_examples.sce", -1);
+chdir("C:/Users/<jij>/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos");
+exec("examples/generate_all_examples.sce", -1);
 ```
 :::
 ::::
