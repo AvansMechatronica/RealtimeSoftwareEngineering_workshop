@@ -23,7 +23,7 @@ exec("examples/example2_pid_adc_dac.sce", -1);
 :::
 ::::
 
-Vervang `example2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen.
+Vervang `example2_pid_adc_dac` door de naam van het voorbeeld dat je wilt openen. De `chdir` hoef je maar één keer per Scilab-sessie te geven (zie [De bibliotheek bouwen](installatie.md#de-bibliotheek-bouwen)).
 
 **Alle voorbeelden in één keer omzetten.** Het script `generate_all_examples.sce` voert alle voorbeeldscripts uit en maakt de `.zcos`-bestanden in de map `examples`, zonder ze te openen. Het laadt de bibliotheek zelf als dat nog niet gebeurd is.
 

@@ -122,6 +122,8 @@ Eenmalig, en opnieuw na elke wijziging in `macros/` of `src/c/`. In de Scilab-co
 
 :::{note}
 Alle Scilab-commando's in deze documentatie gaan uit van de toolboxmap `scilab/nodemcu_xcos` als werkmap. Daarom begint elk voorbeeld met [`chdir`](https://help.scilab.org/chdir) naar die map; daarna zijn de paden kort en relatief (`exec("nodemcu_loader.sce", -1)`, `exec("examples/...", -1)`). Staat je repository ergens anders, pas dan alleen het pad in `chdir` aan. Met `pwd()` zie je in welke map Scilab nu staat.
+
+Feitelijk hoef je `chdir` maar **één keer per Scilab-sessie** te geven: Scilab blijft in die map staan tot je zelf een andere map kiest (ook de scripts van de toolbox veranderen de werkmap niet). De `chdir` staat alleen bij elk voorbeeld zodat je elk blok los kunt kopiëren. Na een herstart van Scilab moet je hem wel opnieuw geven.
 :::
 
 ::::{tab-set}
