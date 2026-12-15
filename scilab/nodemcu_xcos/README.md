@@ -162,7 +162,7 @@ Tijdens het draaien de scope-signalen in Scilab bekijken en parameters
 ~/.platformio/penv/bin/python tools/nodemcu_bridge.py      # of --demo zonder board
 ```
 ```scilab
-nodemcu_live()             // grafieken + schuifregelaars
+nodemcu_live()             // grafieken, waarden (gemiddeld over 0,5 s) + schuifregelaars
 nodemcu_set("Kp", 0.5)
 ```
 Of via WiFi, zonder bridge:

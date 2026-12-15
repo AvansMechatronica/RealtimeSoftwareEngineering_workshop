@@ -2,7 +2,9 @@
 //
 // Live venster voor het model dat op het board draait:
 //   - links: grafieken van de scope-signalen (de uitgangen van de superblock),
-//     één grafiek per uitgang, net als de scopes in Xcos;
+//     één grafiek per uitgang, net als de scopes in Xcos. Naast elke grafiek
+//     staat per signaal de waarde als getal: het gemiddelde over de laatste
+//     0,5 s, elke 0,5 s bijgewerkt;
 //   - rechts: een schuifregelaar per live parameter (NODEMCU_PARAM-blok).
 //     Verschuiven stuurt direct "set <naam> <waarde>" naar het board.
 //
@@ -12,12 +14,15 @@
 //   nodemcu_live(5, 30)     // stopt vanzelf na 30 s
 // Stoppen: sluit het venster.
 //
-// Revision: V0.1
-// Modified: 11-12-2026
+// Revision: V0.2
+// Modified: 15-12-2026
 
 function f = nodemcu_live(window, duration, visible)
     if ~exists("window", "local") then
         window = 5;
+    end
+    if window <= 0 then
+        window = 5;             // 0 = standaard tijdvenster
     end
     if ~exists("duration", "local") then
         duration = 0;
@@ -43,7 +48,13 @@ function f = nodemcu_live(window, duration, visible)
     end
     f.figure_size = [1000, 620];
     plotw = 0.72;                       // deel van de breedte voor grafieken
+    valuew = 0.13;                      // daarvan voor de getallen ernaast
+    tmean = 0.5;                        // middelingstijd van de getallen [s]
     panelx = 1000 * plotw + 15;
+
+    uicontrol(f, "style", "text", "units", "normalized", "fontsize", 9, ..
+              "string", "gemiddeld over 0,5 s", "backgroundcolor", [1 1 1], ..
+              "position", [plotw - valuew, 0.955, valuew, 0.035]);
 
     sliders = list(); vtexts = list(); lastsent = zeros(np, 1);
     uicontrol(f, "style", "text", "string", "Live parameters", ..
@@ -74,8 +85,9 @@ function f = nodemcu_live(window, duration, visible)
     T = []; V = [];             // tijd en waarden (kolom per signaal)
     axs = list(); lines_ = list(); cols = list();
     ylims = []; ytime = [];     // y-bereik per grafiek, en wanneer het is gezet
+    values = list();            // tekstveld per signaal (gemiddelde waarde)
     colors = [2, 5, 3, 6, 13, 19, 25, 32];
-    tic(); lastdraw = 0;
+    tic(); lastdraw = 0; lastmean = 0;
     host = NODEMCU_CONN.host; port = NODEMCU_CONN.port;
     lastrx = 0;                 // tijdstip (toc) van de laatste ontvangen regel
 
@@ -132,6 +144,10 @@ function f = nodemcu_live(window, duration, visible)
                     T = []; V = [];
                     // grafieken opnieuw opbouwen: één per uitgang p<n>
                     delete(f.children(f.children.type == "Axes"));
+                    for k = 1:size(values)
+                        delete(values(k));
+                    end
+                    values = list();
                     ports = [];
                     for k = 1:size(names, "*")
                         q = tokens(names(k), "_");
@@ -144,7 +160,7 @@ function f = nodemcu_live(window, duration, visible)
                     f.immediate_drawing = "off";
                     for k = 1:nports
                         a = newaxes(f);
-                        a.axes_bounds = [0, (k - 1) / nports, plotw, 1 / nports];
+                        a.axes_bounds = [0, (k - 1) / nports, plotw - valuew, 1 / nports];
                         a.margins = [0.1, 0.03, 0.12, 0.12];
                         a.title.text = "uitgang " + part(uports(k), 2:$);
                         a.grid = [color("gray"), color("gray")];
@@ -166,6 +182,14 @@ function f = nodemcu_live(window, duration, visible)
                             e.foreground = colors(modulo(j - 1, size(colors, "*")) + 1);
                             e.thickness = 2;
                             lk(j) = e;
+                            // getal in de kleur van de lijn, naast de grafiek
+                            h = min(0.035, 0.85 / nports / size(idx, "*"));
+                            ytop = min(0.95, 1 - (k - 1) / nports - 0.1 / nports);
+                            values(idx(j)) = uicontrol(f, "style", "text", ..
+                                "units", "normalized", "string", names(idx(j)), ..
+                                "position", [plotw - valuew, ytop - j * h, valuew - 0.005, h], ..
+                                "fontweight", "bold", "backgroundcolor", [1 1 1], ..
+                                "foregroundcolor", f.color_map(e.foreground, :));
                         end
                         legend(a, names(idx), "in_upper_left");
                         lines_(k) = lk;
@@ -214,8 +238,17 @@ function f = nodemcu_live(window, duration, visible)
         // ---- grafieken bijwerken (10x per seconde) ----------------------------
         if toc() - lastdraw > 0.1 & T <> [] & is_handle_valid(f) then
             lastdraw = toc();
-            keep = find(T >= T($) - window);
+            keep = find(T >= T($) - max(window, tmean));
             T = T(keep); V = V(keep, :);
+            // getallen: gemiddelde over de laatste tmean seconden
+            if toc() - lastmean > tmean then
+                lastmean = toc();
+                vm = mean(V(find(T > T($) - tmean), :), "r");
+                for k = 1:size(values)
+                    h = values(k);
+                    h.string = msprintf("%s = %.3f", names(k), vm(k));
+                end
+            end
             f.immediate_drawing = "off";
             for k = 1:size(axs)
                 idx = cols(k);
