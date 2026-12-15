@@ -123,7 +123,19 @@ De seriële monitor van PlatformIO heeft de poort nog open, of streamen staat ui
 
 ### Motor blijft draaien na stoppen
 
-Haal je de klok weg, dan stopt het model níet; gebruik `q` (DAC naar 0 V). Heeft de versterker een enable-ingang, stuur die dan met een `NODEMCU_DO` aan: die gaat bij stoppen laag.
+Haal je de klok weg, dan stopt het model níet; gebruik `q` (DAC naar 0 V, digitale uitgangen en PWM laag). Heeft de versterker een enable-ingang, stuur die dan met een `NODEMCU_DO` aan: die gaat bij stoppen laag.
+
+### Motor op een L298N draait altijd op volle snelheid
+
+De jumper van ENA zit nog op de module. Haal hem weg en sluit ENA aan op de eerste bit van `NODEMCU_HBRIDGE` (zie [Aansluiten](../libraries/pwm_lib.md#l298n-module)).
+
+### Motor bromt maar draait niet
+
+De duty cycle is te laag om de wrijving te overwinnen, of de spanning over de motor is te laag door het verlies in de L298N. Verhoog de duty cycle of de voedingsspanning, of probeer een lagere PWM-frequentie.
+
+### `DO-bit ... wordt door meer dan één blok aangestuurd`
+
+Een bit van `NODEMCU_PWM` of `NODEMCU_HBRIDGE` staat ook in een ander blok. Geef elk blok eigen bits; er zijn er zes.
 
 ### `Connection reset` of steeds "Verbinding weg; opnieuw verbinden"
 

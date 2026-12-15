@@ -80,7 +80,7 @@ bool dio_device::IsBitSet(uint8_t bitNumber)
 
 	if (IsValidBitNumber(bitNumber))
 	{
-		isSet = (digitalRead(bitNumber) == HIGH);
+		isSet = (digitalRead(InputPins[bitNumber]) == HIGH);
 	}
 	
 	return isSet;
@@ -153,6 +153,21 @@ int16_t dio_device::GetGPIONumberInput(uint8_t inputBitNumber)
 	if (inputBitNumber < N_INPUT_BITS)
 	{
 		gpioNumber = InputPins[inputBitNumber];
+	}
+
+	return gpioNumber;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// int16_t dio_device::GetGPIONumberOutput(uint8_t outputBitNumber)
+
+int16_t dio_device::GetGPIONumberOutput(uint8_t outputBitNumber)
+{
+	int16_t gpioNumber = -1;
+
+	if (outputBitNumber < N_OUTPUT_BITS)
+	{
+		gpioNumber = OutputPins[outputBitNumber];
 	}
 
 	return gpioNumber;

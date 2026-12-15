@@ -17,6 +17,7 @@ public:
     void ClearBit(uint8_t bitNumber);
     void ToggleBit(uint8_t bitNumber);
     int16_t GetGPIONumberInput(uint8_t inputBitNumber);
+    int16_t GetGPIONumberOutput(uint8_t outputBitNumber);
 };
 ```
 
@@ -48,3 +49,4 @@ if (io.IsBitSet(0)) {
 
 - De bibliotheek ondersteunt 6 digitale inputbits en 6 outputbits.
 - `SetOutput()` kan een volledig byte-achtig patroon sturen naar alle outputs.
+- PWM op de uitgangen (lampen, motoren, H-bruggen): zie de [PWM-bibliotheek](pwm_lib.md).

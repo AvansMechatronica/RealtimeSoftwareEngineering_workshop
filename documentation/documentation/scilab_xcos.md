@@ -2,7 +2,7 @@
 
 In dit hoofdstuk staat hoe je een regeling tekent in **Xcos** (de blokschema-omgeving van Scilab), die eerst op de pc simuleert en haar daarna als C-code op de **ESP32 (NodeMCU)** van het RTSW-board laat draaien. Het board voert het model realtime uit: elke klokpuls geeft een hardware-interrupt, en per interrupt wordt één stap van het model berekend. De klok komt van de klokgenerator op het shield (J6), van een functiegenerator, of van een interne timer van de ESP32. Dit heet *[hardware-in-the-loop](https://en.wikipedia.org/wiki/Hardware-in-the-loop_simulation)* (HIL).
 
-Je gebruikt daarvoor het Xcos-palet **NodeMCU HIL** met negen blokken: de klok, de ADC, de DAC, de encoder (quadratuurteller), de digitale ingangen en uitgangen, een signaalgenerator, een live instelbare parameter en een blok om de live verbinding te kiezen. Achter de hardwareblokken zitten dezelfde libraries als in de rest van de workshop (`workspace/libraries`). Tijdens het draaien kun je vanuit Scilab live meekijken en parameters veranderen, via USB of WiFi.
+Je gebruikt daarvoor het Xcos-palet **NodeMCU HIL** met elf blokken: de klok, de ADC, de DAC, de encoder (quadratuurteller), de digitale ingangen en uitgangen, PWM-uitgangen voor lampen en motoren, een H-brug voor motoren in twee richtingen, een signaalgenerator, een live instelbare parameter en een blok om de live verbinding te kiezen. Achter de hardwareblokken zitten dezelfde libraries als in de rest van de workshop (`workspace/libraries`). Tijdens het draaien kun je vanuit Scilab live meekijken en parameters veranderen, via USB of WiFi.
 
 De toolbox staat in de repository in `scilab/nodemcu_xcos`.
 
@@ -14,6 +14,7 @@ scilab_xcos/installatie.md
 scilab_xcos/workflow.md
 scilab_xcos/blokken.md
 scilab_xcos/voorbeelden.md
+scilab_xcos/testmodellen.md
 scilab_xcos/realtime.md
 scilab_xcos/live.md
 scilab_xcos/valkuilen.md

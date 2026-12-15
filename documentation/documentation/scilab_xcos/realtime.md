@@ -80,7 +80,7 @@ Bekijken:
    Liever in Scilab kijken, met schuifregelaars voor parameters? Zie [Live verbinding met Scilab](live.md).
 3. Open Teleplot, kies de COM-poort en 115200 baud. Elk signaal verschijnt als grafiek.
 
-De streamfrequentie is standaard **100 Hz**. Kies een andere in het blok NODEMCU_COMM, of met het vierde argument van `nodemcu_prepare_target(scs_m, map, "HIL", 50)`. Met 115200 baud passen ongeveer 500 waarden per seconde; bij veel signalen moet de frequentie dus omlaag.
+De streamfrequentie is standaard **100 Hz**. Kies een andere in het blok NODEMCU_COMM, of met het vierde argument van `nodemcu_prepare_target(scs_m, map, "HIL", 50)` of `nodemcu_codegen`. Met 115200 baud passen ongeveer 500 waarden per seconde; bij veel signalen moet de frequentie dus omlaag.
 
 Is Scilab via **WiFi** verbonden, dan gaan de scope-signalen alleen naar Scilab en stopt de uitvoer voor Teleplot zolang die verbinding open is. Beide tegelijk is te veel werk voor processorkern 0 van de ESP32.
 

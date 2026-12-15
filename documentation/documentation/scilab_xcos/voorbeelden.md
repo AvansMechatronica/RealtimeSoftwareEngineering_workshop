@@ -1,6 +1,8 @@
 # Voorbeelden
 
-In `scilab/nodemcu_xcos/examples` staan zeven voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos. Met `generate_all_examples.sce` maak je ze allemaal in één keer (zie hieronder). De commando's gaan uit van de werkmap `scilab/nodemcu_xcos` (zie [Werkmap instellen](installatie.md#werkmap-instellen)).
+Wil je eerst één in- of uitgang van het board controleren, gebruik dan de [testmodellen](testmodellen.md).
+
+In `scilab/nodemcu_xcos/examples` staan negen voorbeelden. Elk voorbeeld is een Scilab-script dat het Xcos-diagram opbouwt, opslaat als `.zcos` in dezelfde map en opent in Xcos. Met `generate_all_examples.sce` maak je ze allemaal in één keer (zie hieronder). De commando's gaan uit van de werkmap `scilab/nodemcu_xcos` (zie [Werkmap instellen](installatie.md#werkmap-instellen)).
 
 ```scilab
 exec("nodemcu_loader.sce", -1);
@@ -28,6 +30,8 @@ In alle voorbeelden heet de superblock `HIL` en staan de instelbare waarden in d
 | `example5_scopemeter.sce` | Scope-meter: ADC 0..3 en DI 1..3 bekijken | 4 analoge kanalen, 3 digitale |
 | `example6_signaalgenerator.sce` | Signaalgenerator: sinus, blok, driehoek en zaagtand op DAC 0..3 | de vier golfvormen |
 | `example7_pid_live.sce` | PID zoals voorbeeld 2, met Kp, Ki en Kd live instelbaar vanuit Scilab | ref en meting, stuurspanning |
+| `example8_pwm.sce` | PWM: lamp dimt op en neer (DO 5), motor via H-brug (DO 0..2) met live instelbare snelheid | lamp en snelheid |
+| `example9_positie_hbrug.sce` | Positieregeling zoals voorbeeld 3, met PWM via een H-brug in plaats van de DAC | ref en positie, stuurspanning |
 
 ## Voorbeeld 1: I/O-test
 
@@ -106,6 +110,32 @@ In de simulatie gelden de beginwaarden; het gedrag is dan gelijk aan voorbeeld 2
 
 Op de pc is gecontroleerd dat de gegenereerde code de parameters live overneemt en begrenst (Kp = 99 wordt 5).
 
+## Voorbeeld 8: PWM voor lamp en motor
+
+Een lamp op DO-bit 5 dimt op en neer (`NODEMCU_PWM`, gevoed door een sinus van 0 tot 1). Een motor op een L298N (`NODEMCU_HBRIDGE`, DO-bit 0, 1, 2) draait met de live parameter `snelheid`. Het [aansluiten](../libraries/pwm_lib.md#aansluiten) staat bij de PWM-bibliotheek; zonder modules volg je de uitgangen op de leds van het shield.
+
+De motor staat stil bij de start. Verander de snelheid met `nodemcu_live()` of:
+
+```scilab
+nodemcu_set("snelheid", 0.3)    // -1 .. 1, het teken is de draairichting
+```
+
+| Context | Standaard | Betekenis |
+| --- | --- | --- |
+| `f_lamp` | 0.5 | dimfrequentie van de lamp [Hz] |
+| `brug_type` | 1 | `1` = L298N, `2` = IBT-4 |
+| `brug_bits` | `[0 1 2]` | DO-bits van de H-brug; bij de IBT-4 bijv. `[0 1]` |
+
+## Voorbeeld 9: positieregeling met H-brug
+
+Dezelfde PD-regelaar als [voorbeeld 3](#voorbeeld-3-positieregeling-met-encoder), maar de motor krijgt zijn spanning via PWM en een H-brug in plaats van via de DAC en een motorversterker. `Vm` is de voedingsspanning van de H-brug (standaard 12 V): een stuurspanning van `Vm` geeft 100 % duty cycle. Daardoor houden `Kp` en `Kd` de eenheid V/rad en V·s/rad. `brug_type` en `brug_bits` werken zoals bij voorbeeld 8.
+
+In de simulatie telt encoder 0 op met de H-brug waarvan de eerste bit 0 of 1 is, en loopt de positie naar 2π rad.
+
+:::{danger}
+De motor beweegt **direct na de start** naar `ref_pos`. Voor deze opstelling gelden dezelfde waarschuwingen als bij voorbeeld 3: begin met een lage `Kp`. Draait de motor van de referentie weg, stop dan met `q` en verwissel de twee motordraden.
+:::
+
 ## Eigen diagrammen via een script
 
 `examples/nodemcu_voorbeeld_lib.sci` bevat de hulpfuncties die de voorbeelden gebruiken. Ze zorgen ook voor een nette opmaak: blokken op vaste posities, haakse verbindingen en een *klokbus* voor de activaties.
@@ -116,7 +146,7 @@ Op de pc is gecontroleerd dat de gegenereerde code de parameters live overneemt 
 | `nmv_link(d, [blok poort], [blok poort], via)` | haakse datalink; `via` is leeg (automatisch), een x-positie voor de knik, of eigen tussenpunten |
 | `nmv_split(d, [blok poort], x, y, via)` | aftakking op punt (x, y); daarna `[ks 1]` en `[ks 2]` als bron |
 | `nmv_clockbus(d, bron, rijen)` | activaties als bus: per rij een horizontale lijn op hoogte `busY` met verticale aftakkingen naar de blokken |
-| `nmv_adc`, `nmv_dac`, `nmv_di`, `nmv_do`, `nmv_gen`, `nmv_param`, `nmv_const`, `nmv_gain`, `nmv_sat`, `nmv_dlr`, `nmv_mux`, `nmv_out` | blokken met parameters |
+| `nmv_adc`, `nmv_dac`, `nmv_di`, `nmv_do`, `nmv_pwm`, `nmv_hbridge`, `nmv_gen`, `nmv_param`, `nmv_const`, `nmv_gain`, `nmv_sat`, `nmv_dlr`, `nmv_mux`, `nmv_out` | blokken met parameters |
 | `nmv_superblock(d, naam, uitgangsgroottes)` | de superblock |
 | `nmv_toplevel(sb, scopes, context, tf, titel)` | hoogste niveau met klok, superblock en scopes |
 

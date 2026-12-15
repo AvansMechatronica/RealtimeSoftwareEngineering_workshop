@@ -53,9 +53,9 @@ build_flags =
 | `port_IsBitSet(bit)` | `IsInputBitSet(bit)` op basis van `dio.GetInput()` | Zie de opmerking hieronder |
 | Lege wachtlussen | `vTaskDelay(1)` in de lus | Voorkomt dat de task watchdog afgaat |
 
-:::{admonition} Bekende fout in de dio-library
-:class: warning
-`dio_device::IsBitSet()` leest `digitalRead(bitNumber)` in plaats van de pin uit `InputPins[bitNumber]`. De systeemtests gebruiken daarom een eigen `IsInputBitSet()`, die het bit uit `GetInput()` haalt. De library zelf is (nog) niet aangepast.
+:::{admonition} Opgeloste fout in de dio-library
+:class: note
+`dio_device::IsBitSet()` las eerder `digitalRead(bitNumber)` in plaats van de pin uit `InputPins[bitNumber]`. Dat is in `workspace/libraries/dio_lib` hersteld. De systeemtests gebruiken nog een eigen `IsInputBitSet()`, die het bit uit `GetInput()` haalt. Beide geven nu hetzelfde resultaat.
 :::
 
 ### Digitale I/O van de opstelling

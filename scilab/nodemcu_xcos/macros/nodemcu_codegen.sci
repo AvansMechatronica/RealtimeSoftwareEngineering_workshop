@@ -27,9 +27,7 @@
 // Modified: 14-12-2026
 
 function nodemcu_codegen(scs_m, codegen_dir, model_name, stream_hz)
-    if ~exists("stream_hz", "local") then
-        stream_hz = 100;
-    end
+    stream_given = exists("stream_hz", "local");
     if strindex(model_name, [" ", "-"]) <> [] then
         error("nodemcu_codegen: gebruik in de naam alleen letters, cijfers en _.");
     end
@@ -104,7 +102,12 @@ function nodemcu_codegen(scs_m, codegen_dir, model_name, stream_hz)
     mprintf("Code gegenereerd in %s\n", codegen_dir);
 
     // ---- target klaarzetten ------------------------------------------------
-    nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz);
+    if stream_given then
+        nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz);
+    else
+        // streamfrequentie uit het blok NODEMCU_COMM, of anders 100 Hz
+        nodemcu_prepare_target(scs_m, codegen_dir, model_name);
+    end
 endfunction
 
 // ---------------------------------------------------------------------------

@@ -65,6 +65,8 @@ Simuleer daarna gewoon in Xcos. Er is dan geen hardware; de blokken gebruiken ee
 | ADC kanaal 0..3 | de vorige waarde van DAC-kanaal met hetzelfde nummer (loopback) |
 | ADC kanaal 4..7 | 0 V |
 | DI bit k | de vorige waarde van DO bit k (loopback) |
+| DI bit k, bij een PWM-uitgang | 1 als de duty cycle 50 % of meer is |
+| ENC kanaal 0 en 1, met NODEMCU_HBRIDGE | telt ook op met de H-brug: 100 % telt als 10 V. Eerste bit 0 of 1 hoort bij ENC 0, eerste bit 2 of 3 bij ENC 1 |
 | ENC kanaal k | telt op met de spanning van DAC-kanaal k (grof integrerend motormodel) |
 | GEN | precies dezelfde golfvorm als op het board |
 | PARAM | de beginwaarde |

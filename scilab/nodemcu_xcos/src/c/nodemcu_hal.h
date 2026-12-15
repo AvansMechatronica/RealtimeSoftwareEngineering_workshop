@@ -12,7 +12,7 @@
 //                              geen hardware, eenvoudige loopback-model
 //   target/esp32/src/
 //     nodemcu_hal_esp32.cpp    ESP32, gebruikt workspace/libraries
-//                              (adc_lib, dac_lib, qc_lib, dio_lib, spi_lib)
+//                              (adc_lib, dac_lib, qc_lib, dio_lib, pwm_lib, spi_lib)
 //
 // Een derde implementatie (bijv. host-side HIL via de seriele poort) kan later
 // worden toegevoegd zonder de blokken aan te passen.
@@ -39,6 +39,9 @@ extern "C" {
 #define NODEMCU_QC_N_CHANNELS    2   // LS7366R quadrature counters
 #define NODEMCU_DI_N_BITS        6   // GPIO 36,39,34,35,32,33
 #define NODEMCU_DO_N_BITS        6   // GPIO 25,26,27,14,12,13
+
+#define NODEMCU_HBRIDGE_EN_IN_IN 1   // L298N: bits [EN IN1 IN2]
+#define NODEMCU_HBRIDGE_IN_IN    2   // IBT-4: bits [IN1 IN2]
 
 #define NODEMCU_DAC_MIN_VOLTAGE  (-10.0)
 #define NODEMCU_DAC_MAX_VOLTAGE  (+10.0)
@@ -70,7 +73,19 @@ int     nodemcu_di_read(uint8_t bit);              // 0 of 1
 void    nodemcu_do_write(uint8_t bit, int value);  // value != 0 -> hoog
 
 ///////////////////////////////////////////////////////////////////////////////
-// Veilige toestand: alle DAC-uitgangen 0 V, alle digitale uitgangen laag.
+// PWM op digitale uitgangen. Een bit dat als PWM is geïnitialiseerd, mag niet
+// ook met nodemcu_do_write() worden aangestuurd. Mislukt de initialisatie, dan
+// blijft de uitgang laag en meldt het board dat op de seriële poort.
+//
+// Een H-brug wordt na nodemcu_hbridge_init() aangeduid met zijn eerste bit.
+
+void    nodemcu_pwm_init(uint8_t bit, double frequency, double maxDuty);
+void    nodemcu_pwm_write(uint8_t bit, double duty);              // 0..1
+void    nodemcu_hbridge_init(int type, const int *bits, double frequency, double maxDuty);
+void    nodemcu_hbridge_write(uint8_t firstBit, double speed);    // -1..+1
+
+///////////////////////////////////////////////////////////////////////////////
+// Veilige toestand: alle DAC-uitgangen 0 V, alle digitale uitgangen en PWM laag.
 // Wordt aangeroepen bij flag Ending en bij een overrun op het target.
 
 void    nodemcu_hal_safe_state(void);

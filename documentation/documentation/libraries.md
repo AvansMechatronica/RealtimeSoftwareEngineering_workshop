@@ -14,6 +14,7 @@
 - [LED Bibliotheek](libraries/led_lib.md)
 - [OLED Bibliotheek](libraries/oled_lib.md)
 - [Pulse Bibliotheek](libraries/pulse_lib.md)
+- [PWM Bibliotheek](libraries/pwm_lib.md)
 - [QC 7366 Bibliotheek](libraries/qc_7366_lib.md)
 - [SPI Bibliotheek](libraries/spi_lib.md)
 

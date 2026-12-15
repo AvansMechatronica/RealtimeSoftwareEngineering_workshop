@@ -67,7 +67,7 @@ xcos();
 ```
 
 In de palettenbrowser van Xcos (*Weergave > Palettenbrowser*) staat nu het palet
-**NodeMCU HIL** met negen blokken.
+**NodeMCU HIL** met elf blokken.
 
 ### Automatisch bij het opstarten
 Laat Scilab bij elke start zelf naar deze map gaan en de bibliotheek laden, via
@@ -140,6 +140,38 @@ kanalen naar 0 V.
 Na het stoppen gaan de bits laag. Gebruik dit bijvoorbeeld voor een
 enable-ingang van een versterker, zodat die uitgaat als het model stopt.
 
+### NODEMCU_PWM: lamp, of motor in één richting
+| Parameter | Betekenis |
+|-----------|-----------|
+| Bits | Vector met DO-bits (0..5), standaard `5`. |
+| Ingangswaarde voor 100 % | Duty cycle = ingang / deze waarde, begrensd op 0..maximum. |
+| PWM-frequentie [Hz] | 10..40000, standaard `1000`. |
+| Maximale duty cycle | 0..1, bijv. `0.5` voor een motor van 6 V op 12 V. |
+
+### NODEMCU_HBRIDGE: motor in twee richtingen
+| Parameter | Betekenis |
+|-----------|-----------|
+| Type | `1` = L298N, `2` = IBT-4. |
+| Bits | Type 1: `[EN IN1 IN2]`; type 2: `[IN1 IN2]`. |
+| Ingangswaarde voor 100 % | Snelheid = ingang / deze waarde; het teken is de draairichting. Vul de voedingsspanning in om in volt te rekenen. |
+| PWM-frequentie, maximale duty cycle | zoals bij NODEMCU_PWM. |
+
+Aansluiten op connector J9 (0–5 V):
+
+| DO-bit | 0 | 1 | 2 | 3 | 4 | 5 | GND |
+|--------|---|---|---|---|---|---|-----|
+| J9 pin | 1 | 6 | 2 | 7 | 3 | 8 | 4, 5, 9 |
+
+- Sluit een lamp of motor nooit direct aan, maar via een MOSFET-module of H-brug
+  met een eigen voeding. Verbind de GND's met elkaar.
+- L298N: haal de jumper van ENA af.
+- Elk bit mag maar in één blok staan; `nodemcu_prepare_target()` controleert dat.
+- Na het stoppen (`q`) gaan de uitgangen laag. Zonder klok houdt een uitgang de
+  laatste duty cycle.
+
+Meer uitleg staat op de workshopsite bij *Softwarebibliotheken > PWM*. Het
+losse testprogramma is `workspace/tests/pwm_output`.
+
 ### NODEMCU_GEN, NODEMCU_PARAM en NODEMCU_COMM
 Blokken zonder hardware:
 
@@ -150,7 +182,7 @@ Blokken zonder hardware:
 | NODEMCU_COMM | configuratie van de live verbinding: USB, WiFi-netwerk of hotspot (zet op het hoogste niveau) |
 
 Zie de documentatie op de workshopsite (hoofdstuk *Scilab/Xcos*) voor de
-details, de live verbinding en de voorbeelden 5 t/m 7.
+details, de live verbinding en de voorbeelden 5 t/m 9.
 
 ---
 
@@ -199,7 +231,9 @@ data-uitgangen (`OUT_f`) voor de signalen die je wilt zien en verbind die
 buiten de superblock met een `CSCOPE`. Activeer de scopes met dezelfde
 NODEMCU_CLK (via een `CLKSPLIT_f`). Op de pc tonen de scopes de simulatie; op
 het board worden precies deze uitgangen over de seriële poort gestreamd (zie
-hoofdstuk 7). Kant-en-klare voorbeelden staan in [examples/](examples/README.md).
+hoofdstuk 7). Kant-en-klare voorbeelden staan in [examples/](examples/README.md). Om één
+in- of uitgang van het board te controleren is er per device een testmodel in
+[tests/](tests/README.md).
 
 ---
 
@@ -213,6 +247,8 @@ hardware; de blokken gebruiken een eenvoudig testmodel:
 | ADC kanaal 0..3 | laatste waarde van DAC-kanaal met hetzelfde nummer (loopback) |
 | ADC kanaal 4..7 | 0 V |
 | DI bit k | laatste waarde van DO bit k (loopback) |
+| DI bit k, bij een PWM-uitgang | 1 als de duty cycle 50 % of meer is |
+| ENC kanaal 0 en 1, met NODEMCU_HBRIDGE | telt ook op met de H-brug: 100 % telt als 10 V. Eerste bit 0 of 1 hoort bij ENC 0, eerste bit 2 of 3 bij ENC 1 |
 | ENC kanaal k | telt op met de spanning van DAC-kanaal k (grof "motormodel") |
 
 Zo kun je controleren of het diagram compileert, of de dimensies kloppen en of
@@ -332,7 +368,7 @@ pio device monitor
    | Commando (+ Enter) | Actie |
    |-------|-------|
    | `s` | statistieken: aantal interrupts, stappen, overruns en de langste staptijd |
-   | `q` | model stoppen; DAC naar 0 V, DO laag |
+   | `q` | model stoppen; DAC naar 0 V, DO en PWM laag |
    | `p` | streamen van scope-signalen aan/uit |
 
 4. **Controleer de timing** met `s`: de *max stap* moet ruim onder het budget
@@ -376,7 +412,7 @@ veranderde parameter), "geen klok!" als er geen klokpulsen binnenkomen, en
 
 ## 8. Bekende beperkingen
 
-- Getest met Scilab 2027.0.0: alle 7 voorbeelden bouwen en simuleren; de
+- Getest met Scilab 2027.0.0: alle 9 voorbeelden bouwen en simuleren; de
   codegeneratie, `nodemcu_prepare_target()` en de pc-test zijn end-to-end
   gecontroleerd en het ESP32-project bouwt met die code. Nog niet op het
   echte board gedraaid.

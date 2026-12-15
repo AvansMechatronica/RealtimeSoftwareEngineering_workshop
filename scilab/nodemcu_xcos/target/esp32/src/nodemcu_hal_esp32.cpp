@@ -19,6 +19,7 @@
 #include "nodemcu_hal.h"
 
 #include "dio_lib.h"
+#include "pwm_lib.h"
 #include "spi_lib.h"
 #include "qc_7366_lib.h"
 #include "dac_4922_lib.h"
@@ -29,6 +30,8 @@ static spi_device spiBus;
 static qc7366     qc;
 static dac4922    dac;
 static adc3208    adc;
+static pwm_output pwm[NODEMCU_DO_N_BITS];      // index = DO-bit
+static h_bridge   bridge[NODEMCU_DO_N_BITS];   // index = eerste bit van de brug
 static bool       halInitialised = false;
 
 extern "C" void nodemcu_hal_init(void)
@@ -97,6 +100,49 @@ extern "C" void nodemcu_do_write(uint8_t bit, int value)
     }
 }
 
+extern "C" void nodemcu_pwm_init(uint8_t bit, double frequency, double maxDuty)
+{
+    if (bit >= NODEMCU_DO_N_BITS
+        || !pwm[bit].Init(bit, (uint32_t)(frequency + 0.5), (float)maxDuty))
+    {
+        Serial.printf("> FOUT: PWM op DO-bit %d kan niet worden gestart\n", bit);
+    }
+}
+
+extern "C" void nodemcu_pwm_write(uint8_t bit, double duty)
+{
+    if (bit < NODEMCU_DO_N_BITS)
+    {
+        pwm[bit].SetDuty((float)duty);
+    }
+}
+
+extern "C" void nodemcu_hbridge_init(int type, const int *bits, double frequency, double maxDuty)
+{
+    uint32_t f = (uint32_t)(frequency + 0.5);
+    bool     ok = false;
+
+    if (bits[0] >= 0 && bits[0] < NODEMCU_DO_N_BITS)
+    {
+        h_bridge &b = bridge[bits[0]];
+        ok = (type == NODEMCU_HBRIDGE_EN_IN_IN)
+            ? b.InitEnInIn(bits[0], bits[1], bits[2], f, (float)maxDuty)
+            : b.InitInIn(bits[0], bits[1], f, (float)maxDuty);
+    }
+    if (!ok)
+    {
+        Serial.printf("> FOUT: H-brug met eerste DO-bit %d kan niet worden gestart\n", bits[0]);
+    }
+}
+
+extern "C" void nodemcu_hbridge_write(uint8_t firstBit, double speed)
+{
+    if (firstBit < NODEMCU_DO_N_BITS)
+    {
+        bridge[firstBit].SetSpeed((float)speed);
+    }
+}
+
 extern "C" void nodemcu_hal_safe_state(void)
 {
     if (!halInitialised)
@@ -104,5 +150,10 @@ extern "C" void nodemcu_hal_safe_state(void)
         return;
     }
     dac.SetOutputVoltageAll(0.0f);
-    dio.SetOutput(0);
+    for (int i = 0; i < NODEMCU_DO_N_BITS; i++)
+    {
+        bridge[i].Stop();   // doet niets als de brug of PWM niet in gebruik is
+        pwm[i].Stop();
+    }
+    dio.SetOutput(0);       // PWM-pinnen reageren hier niet op
 }

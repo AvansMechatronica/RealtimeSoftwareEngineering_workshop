@@ -39,6 +39,7 @@ public:
     void ToggleBit(uint8_t bitNumber);
 
     int16_t GetGPIONumberInput(uint8_t inputBitNumber);
+    int16_t GetGPIONumberOutput(uint8_t outputBitNumber);
 private:
     bool IsValidBitNumber(uint8_t bitNumber);
     const uint8_t InputPins[N_INPUT_BITS] =

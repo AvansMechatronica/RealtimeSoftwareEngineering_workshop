@@ -52,6 +52,7 @@ scilab/nodemcu_xcos/
   etc/nodemcu_palette.sce      palet "NodeMCU HIL"
   examples/                    voorbeeldscripts die diagrammen opbouwen,
                                generate_all_examples.sce zet ze allemaal om
+  tests/                       testmodel per in- en uitgangsdevice (test_*.zcos)
   target/esp32/                PlatformIO-project voor het board
     src/main.cpp               klok (ISR of timer), modeltaak, streaming, commando's,
                                WiFi, OLED

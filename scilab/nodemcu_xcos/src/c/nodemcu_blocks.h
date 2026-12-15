@@ -26,6 +26,8 @@ void nodemcu_dac(scicos_block *block, scicos_flag flag);
 void nodemcu_enc(scicos_block *block, scicos_flag flag);
 void nodemcu_di (scicos_block *block, scicos_flag flag);
 void nodemcu_do (scicos_block *block, scicos_flag flag);
+void nodemcu_pwm(scicos_block *block, scicos_flag flag);
+void nodemcu_hbridge(scicos_block *block, scicos_flag flag);
 void nodemcu_gen(scicos_block *block, scicos_flag flag);
 void nodemcu_param(scicos_block *block, scicos_flag flag);
 void nodemcu_comm(scicos_block *block, scicos_flag flag);

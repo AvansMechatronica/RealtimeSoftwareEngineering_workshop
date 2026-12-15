@@ -276,6 +276,23 @@ function blk = nmv_do(bits, thr_expr, thr)
     blk.model.in = size(bits, "*");
 endfunction
 
+// PWM-uitgang(en), één richting; full_expr = ingangswaarde voor 100 %
+function blk = nmv_pwm(bits, full_expr, full)
+    blk = NODEMCU_PWM("define");
+    blk.graphics.exprs = [sci2exp(bits); full_expr; "1000"; "1"];
+    blk.model.ipar = bits(:);
+    blk.model.rpar = [full; 1000; 1];
+    blk.model.in = size(bits, "*");
+endfunction
+
+// H-brug: typ 1 = L298N, bits [EN IN1 IN2]; typ 2 = IBT-4, bits [IN1 IN2]
+function blk = nmv_hbridge(typ, bits, full_expr, full)
+    blk = NODEMCU_HBRIDGE("define");
+    blk.graphics.exprs = [string(typ); sci2exp(bits); full_expr; "1000"; "1"];
+    blk.model.ipar = [typ; bits(:)];
+    blk.model.rpar = [full; 1000; 1];
+endfunction
+
 // signaalgenerator: vorm 1 = sinus, 2 = blok, 3 = driehoek, 4 = zaagtand;
 // A_expr/f_expr als tekst (mag contextvariabelen gebruiken), A/f numeriek.
 // De klokperiode is de contextvariabele T.

@@ -8,7 +8,8 @@
 
 pal = xcosPal("NodeMCU HIL");
 blocks = ["NODEMCU_CLK", "NODEMCU_ADC", "NODEMCU_ENC", "NODEMCU_DI", ..
-          "NODEMCU_DAC", "NODEMCU_DO", "NODEMCU_GEN", "NODEMCU_PARAM", "NODEMCU_COMM"];
+          "NODEMCU_DAC", "NODEMCU_DO", "NODEMCU_PWM", "NODEMCU_HBRIDGE", "NODEMCU_GEN", ..
+          "NODEMCU_PARAM", "NODEMCU_COMM"];
 // Tweede keer laden in dezelfde sessie (bijv. na het laden via scilab.ini):
 // eerst het oude palet en de iconen weghalen. xcosPalAddBlock weigert een
 // icoon dat al in TMPDIR staat.

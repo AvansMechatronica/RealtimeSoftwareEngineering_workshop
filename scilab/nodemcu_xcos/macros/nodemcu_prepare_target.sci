@@ -78,6 +78,14 @@ function nodemcu_prepare_target(scs_m, codegen_dir, model_name, stream_hz)
         edge_str = "FALLING";
     end
 
+    // ---- elke PWM-uitgang mag maar door één blok worden aangestuurd ---------
+    [allbits, pwmbits] = nm_do_bits(scs_m);
+    for b = unique(pwmbits(:)')
+        if sum(allbits == b) > 1 then
+            error(msprintf("nodemcu_prepare_target: DO-bit %d wordt door meer dan één blok aangestuurd (NODEMCU_PWM, NODEMCU_HBRIDGE, NODEMCU_DO).", b));
+        end
+    end
+
     // ---- verbinding: NODEMCU_COMM-blok (optioneel) -------------------------
     kcomm = 0;
     for i = 1:size(scs_m.objs)
@@ -244,6 +252,35 @@ function root = nodemcu_toolbox_root()
     // De macros-map ligt direct onder de toolbox-root.
     [m, p] = libraryinfo("nodemcu_xcoslib");
     root = fullpath(fullfile(p, ".."));
+endfunction
+
+// DO-bits die in het diagram (ook in superblocks) worden gebruikt: allbits van
+// alle blokken met een digitale uitgang, pwmbits alleen van de PWM-blokken
+function [allbits, pwmbits] = nm_do_bits(scs_m)
+    allbits = [];
+    pwmbits = [];
+    for i = 1:size(scs_m.objs)
+        o = scs_m.objs(i);
+        if typeof(o) <> "Block" then
+            continue
+        end
+        select o.gui
+        case "NODEMCU_DO" then
+            allbits = [allbits; o.model.ipar(:)];
+        case "NODEMCU_PWM" then
+            allbits = [allbits; o.model.ipar(:)];
+            pwmbits = [pwmbits; o.model.ipar(:)];
+        case "NODEMCU_HBRIDGE" then
+            allbits = [allbits; o.model.ipar(2:$)];     // ipar(1) = type
+            pwmbits = [pwmbits; o.model.ipar(2:$)];
+        else
+            if typeof(o.model.rpar) == "diagram" then
+                [a, p] = nm_do_bits(o.model.rpar);
+                allbits = [allbits; a];
+                pwmbits = [pwmbits; p];
+            end
+        end
+    end
 endfunction
 
 function s = nm_c_num(v)

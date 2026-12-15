@@ -15,6 +15,8 @@ klokgenerator op een digitale ingang (hardware-interrupt).
 | `NODEMCU_DI`  | J11 pin 1,6,2,7,3,8 = GPIO 36,39,34,35,32,33 (`dio_lib`, gebufferd 0-5 V) | uit: n × 0/1 | bits (0..5)                |
 | `NODEMCU_DAC` | 2× MCP4922 (`dac_lib`)          | in: n spanningen [V], begrensd ±10 V | kanalen (0..3)                          |
 | `NODEMCU_DO`  | GPIO 25,26,27,14,12,13 (`dio_lib`) | in: n waarden               | bits (0..5), drempel                         |
+| `NODEMCU_PWM` | J9 pin 1,6,2,7,3,8 (`pwm_lib`)    | in: n waarden                   | bits (0..5), waarde voor 100 %, PWM-frequentie, max. duty |
+| `NODEMCU_HBRIDGE` | H-brug op J9 (`pwm_lib`)     | in: snelheid, teken = richting  | type (L298N / IBT-4), bits, waarde voor 100 %, PWM-frequentie, max. duty |
 | `NODEMCU_GEN` | geen (rekent op de klok)        | uit: golfvorm [V]               | sinus/blok/driehoek/zaagtand, A, f, offset, fase, T |
 | `NODEMCU_PARAM` | geen (live parameter)         | uit: p of p·u                   | naam, begin, min, max, modus; live te zetten vanuit Scilab |
 | `NODEMCU_COMM`  | geen (configuratie)           | geen                            | live verbinding: USB / WiFi-netwerk / hotspot, SSID, wachtwoord, poort, streamfrequentie |
@@ -108,7 +110,7 @@ Voor een uitgebreide stap-voor-stap uitleg zie [HANDLEIDING.md](HANDLEIDING.md).
 ## Status
 
 Getest met Scilab 2027.0.0 en PlatformIO (pioarduino, `esp32doit-devkit-v1`):
-- de bibliotheek bouwt en laadt; alle 7 voorbeelden bouwen en simuleren
+- de bibliotheek bouwt en laadt; alle 9 voorbeelden bouwen en simuleren
   (`examples/generate_all_examples.sce`);
 - codegeneratie (ook zonder dialoog met `nodemcu_codegen`) → het model draait
   op de pc met de simulatie-HAL (`target/host_test/run_tests.sh`) en het
@@ -136,7 +138,8 @@ macros/                      interface functions + Scilab-functies (nodemcu_code
 src/c/                       computational functions, HAL-interface, host-HAL,
                              parametertabel
 tools/nodemcu_bridge.py      brug USB-serieel <-> TCP voor de live verbinding
-examples/                    7 voorbeelden + generate_all_examples.sce
+examples/                    9 voorbeelden + generate_all_examples.sce
+tests/                       testmodel per in- en uitgangsdevice + generate_all_tests.sce
 etc/nodemcu_palette.sce      palet "NodeMCU HIL"
 images/                      (TODO) iconen
 target/esp32/                PlatformIO-project voor het board

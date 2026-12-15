@@ -112,10 +112,39 @@ Ingang in **volt**, begrensd op −10..+10 V. Bij het stoppen gaan de kanalen na
 
 | Parameter | Betekenis |
 | --- | --- |
-| Bits | Vector met DO-bits (0..5) → GPIO 25, 26, 27, 14, 12, 13. |
+| Bits | Vector met DO-bits (0..5) → GPIO 25, 26, 27, 14, 12, 13 (connector J9 pin 1, 6, 2, 7, 3, 8). |
 | Drempel | Uitgang hoog als ingang > drempel (standaard 0,5). |
 
 Bij het stoppen gaan de bits laag. Heeft een aangesloten versterker een enable-ingang, stuur die dan via een NODEMCU_DO aan: dan gaat hij uit als het model stopt.
+
+### NODEMCU_PWM: lamp, of motor in één richting
+
+PWM op een of meer digitale uitgangen. Library: [pwm_lib](../libraries/pwm_lib.md); daar staat ook hoe je de modules [aansluit op J9](../libraries/pwm_lib.md#aansluiten).
+
+| Parameter | Betekenis |
+| --- | --- |
+| Bits | Vector met DO-bits (0..5), standaard `5`. De ingang moet even veel waarden hebben. |
+| Ingangswaarde voor 100 % | Duty cycle = ingang / deze waarde, begrensd op 0..maximum. Met `1` is de ingang een fractie; vul je de voedingsspanning in (bijv. `12`), dan is de ingang de gemiddelde spanning in volt. |
+| PWM-frequentie [Hz] | 10..40000, standaard `1000`. Zie [PWM-frequentie kiezen](../libraries/pwm_lib.md#pwm-frequentie-kiezen). |
+| Maximale duty cycle | 0..1, standaard `1`. Bijvoorbeeld `0.5` voor een motor van 6 V op een voeding van 12 V. |
+
+### NODEMCU_HBRIDGE: motor in twee richtingen
+
+Een H-brug zoals de L298N-module of de IBT-4. De ingang is één getal; het teken bepaalt de draairichting.
+
+| Parameter | Betekenis |
+| --- | --- |
+| Type | `1` = L298N (PWM op EN, richting op IN1/IN2), `2` = IBT-4 (PWM op IN1 of IN2) |
+| Bits | Type 1: `[EN IN1 IN2]`, standaard `[0 1 2]`. Type 2: `[IN1 IN2]`, bijv. `[0 1]`. |
+| Ingangswaarde voor 100 % | Snelheid = ingang / deze waarde, begrensd op −maximum..+maximum. Vul de voedingsspanning van de brug in om een regelaar in volt te laten rekenen. |
+| PWM-frequentie [Hz] | zoals bij NODEMCU_PWM |
+| Maximale duty cycle | zoals bij NODEMCU_PWM |
+
+Voor beide blokken geldt:
+
+- De klokperiode `T` van het model bepaalt hoe vaak de duty cycle verandert, niet de PWM-frequentie. De PWM zelf loopt in de hardware van de ESP32.
+- Bij het stoppen gaan de uitgangen laag. Haal je alleen de klok weg, dan stopt het model niet en **houdt de uitgang de laatste duty cycle**; stop met `q`.
+- Een DO-bit van een PWM-blok mag niet ook in een ander blok staan (PWM, H-brug of NODEMCU_DO). `nodemcu_prepare_target` controleert dit en geeft anders een foutmelding.
 
 ### NODEMCU_GEN: signaalgenerator
 
