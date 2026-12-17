@@ -17,6 +17,7 @@ scilab_xcos/voorbeelden.md
 scilab_xcos/testmodellen.md
 scilab_xcos/realtime.md
 scilab_xcos/live.md
+scilab_xcos/maglev.md
 scilab_xcos/valkuilen.md
 scilab_xcos/uitbreiden.md
 scilab_xcos/referenties.md

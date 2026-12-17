@@ -48,4 +48,5 @@ test/
 
 # diagrammen die door de voorbeeldscripts worden aangemaakt
 examples/*.zcos
+tests/*.zcos
 target/esp32/include/wifi_config.h
