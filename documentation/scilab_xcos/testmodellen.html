@@ -1,0 +1,328 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testmodellen &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Realtime-gedrag en scopes" href="realtime.html" />
+    <link rel="prev" title="Voorbeelden" href="voorbeelden.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installatie.html">Installatie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="blokken.html">Blokreferentie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Testmodellen</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#een-test-uitvoeren">Een test uitvoeren</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#aansluitingen">Aansluitingen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#wat-je-moet-zien">Wat je moet zien</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#simuleren-op-de-pc">Simuleren op de pc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#modellen-opnieuw-maken">Modellen opnieuw maken</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="live.html">Live verbinding met Scilab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maglev.html">Project: magnetische zweefbal (maglev)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="valkuilen.html">Tips en valkuilen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uitbreiden.html">Uitbreiden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="referenties.html">Referenties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../scilab_xcos.html#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+      <li class="breadcrumb-item active">Testmodellen</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/scilab_xcos/testmodellen.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="testmodellen">
+<h1>Testmodellen<a class="headerlink" href="#testmodellen" title="Link to this heading"></a></h1>
+<p>In <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos/tests</span></code> staat voor elk in- en uitgangsdevice van het shield een Xcos-model dat alleen dat device test. Gebruik ze om een board of een nieuwe aansluiting te controleren voordat je een regeling maakt. De opbouw is gelijk aan die van de <a class="reference internal" href="voorbeelden.html"><span class="std std-doc">voorbeelden</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Model</p></th>
+<th class="head"><p>Device</p></th>
+<th class="head"><p>Wat doet het</p></th>
+<th class="head"><p>Live parameters</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_adc</span></code></p></td>
+<td><p>ADC, kanaal 0..7</p></td>
+<td><p>leest alle kanalen; 4 en 5 zijn de potmeters, 6 en 7 de drukknoppen op het shield</p></td>
+<td><p>geen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_di</span></code></p></td>
+<td><p>digitale ingangen, bit 0..5</p></td>
+<td><p>toont de bits boven elkaar en als getal 0..63</p></td>
+<td><p>geen</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_enc</span></code></p></td>
+<td><p>encoder 0 en 1</p></td>
+<td><p>toont de tellerstand en het aantal omwentelingen</p></td>
+<td><p>geen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_dac</span></code></p></td>
+<td><p>DAC, kanaal 0..3</p></td>
+<td><p>driehoek, zaagtand, blok en sinus op kanaal 0, 1, 2 en 3</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">patroon</span></code>, <code class="docutils literal notranslate"><span class="pre">dac0</span></code>..<code class="docutils literal notranslate"><span class="pre">dac3</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_do</span></code></p></td>
+<td><p>digitale uitgangen, bit 0..5</p></td>
+<td><p>de bits tellen binair van 0 tot 63</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">patroon</span></code>, <code class="docutils literal notranslate"><span class="pre">do0</span></code>..<code class="docutils literal notranslate"><span class="pre">do5</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_pwm</span></code></p></td>
+<td><p>PWM, bit 0..5</p></td>
+<td><p>de uitgangen dimmen na elkaar op en neer</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">patroon</span></code>, <code class="docutils literal notranslate"><span class="pre">pwm0</span></code>..<code class="docutils literal notranslate"><span class="pre">pwm5</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_hbrug_l298n</span></code></p></td>
+<td><p>L298N, bit 0, 1, 2</p></td>
+<td><p>motor, staat stil bij de start</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">snelheid</span></code>, <code class="docutils literal notranslate"><span class="pre">zwaai</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_hbrug_ibt4</span></code></p></td>
+<td><p>IBT-4, bit 3, 4</p></td>
+<td><p>motor, staat stil bij de start</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">snelheid</span></code>, <code class="docutils literal notranslate"><span class="pre">zwaai</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>De klokingang test je met <a class="reference internal" href="voorbeelden.html#voorbeeld-4-klokcontrole"><span class="std std-ref">voorbeeld 4</span></a>.</p>
+<section id="een-test-uitvoeren">
+<h2>Een test uitvoeren<a class="headerlink" href="#een-test-uitvoeren" title="Link to this heading"></a></h2>
+<p>De commando’s gaan uit van de werkmap <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos</span></code> (zie <a class="reference internal" href="installatie.html#werkmap-instellen"><span class="std std-ref">Werkmap instellen</span></a>). Open het model met <code class="docutils literal notranslate"><span class="pre">xcos(&quot;tests/test_adc.zcos&quot;)</span></code>, of zet het meteen klaar voor het board:</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">importXcosDiagram</span><span class="p">(</span><span class="s">&quot;tests/test_adc.zcos&quot;</span><span class="p">);</span>
+<span class="n">nodemcu_codegen</span><span class="p">(</span><span class="n">scs_m</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;../codegen/HIL&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;HIL&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Bouw en flash daarna zoals in <a class="reference internal" href="workflow.html#stap-4-bouwen-en-flashen"><span class="std std-ref">stap 4</span></a> van de werkwijze. Bekijk de signalen met <a class="reference internal" href="live.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">nodemcu_live()</span></code></span></a> of met <a class="reference internal" href="realtime.html#scopes-op-het-board-teleplot"><span class="std std-ref">Teleplot</span></a>.</p>
+<div class="admonition danger">
+<p class="admonition-title">Gevaar</p>
+<p><code class="docutils literal notranslate"><span class="pre">test_dac</span></code>, <code class="docutils literal notranslate"><span class="pre">test_do</span></code> en <code class="docutils literal notranslate"><span class="pre">test_pwm</span></code> sturen de uitgangen <strong>direct na de start</strong> aan. Koppel eerst motorversterkers en H-bruggen los.</p>
+</div>
+</section>
+<section id="aansluitingen">
+<h2>Aansluitingen<a class="headerlink" href="#aansluitingen" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Device</p></th>
+<th class="head"><p>Connector</p></th>
+<th class="head"><p>Signalen</p></th>
+<th class="head"><p>GND</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>ADC 0, 1, 2, 3 (−10..+10 V)</p></td>
+<td><p>J3</p></td>
+<td><p>pin 5, 4, 3, 2</p></td>
+<td><p>pin 1, 6, 7, 8, 9</p></td>
+</tr>
+<tr class="row-odd"><td><p>DAC 0, 1, 2, 3 (−10..+10 V)</p></td>
+<td><p>J5</p></td>
+<td><p>pin 1, 2, 3, 4</p></td>
+<td><p>pin 6, 7, 8, 9</p></td>
+</tr>
+<tr class="row-even"><td><p>Encoder 0: A, B, index</p></td>
+<td><p>J7</p></td>
+<td><p>pin 1, 6, 2</p></td>
+<td><p>pin 7, 9</p></td>
+</tr>
+<tr class="row-odd"><td><p>Encoder 1: A, B, index</p></td>
+<td><p>J7</p></td>
+<td><p>pin 3, 8, 4</p></td>
+<td><p>pin 7, 9</p></td>
+</tr>
+<tr class="row-even"><td><p>DI-bit 0..5 (0–5 V)</p></td>
+<td><p>J11</p></td>
+<td><p>pin 1, 6, 2, 7, 3, 8</p></td>
+<td><p>pin 4, 5, 9</p></td>
+</tr>
+<tr class="row-odd"><td><p>DO-bit 0..5, PWM en H-brug (0–5 V)</p></td>
+<td><p>J9</p></td>
+<td><p>pin 1, 6, 2, 7, 3, 8</p></td>
+<td><p>pin 4, 5, 9</p></td>
+</tr>
+</tbody>
+</table>
+<p>Pin 5 van J7 is +5 V (voeding voor de encoder), pin 5 van J5 is de referentiespanning van 2,5 V.</p>
+<div class="admonition warning">
+<p class="admonition-title">Waarschuwing</p>
+<p>Verbind J5 en J3 niet met een rechte DE9-kabel. Pin 1 van J5 is DAC 0, maar pin 1 van J3 is GND: je sluit dan DAC 0 kort. Gebruik losse draden, bijvoorbeeld J5 pin 1 naar J3 pin 5 en GND aan GND.</p>
+</div>
+<p>De aansluiting van de L298N en de IBT-4 staat bij de <a class="reference internal" href="../libraries/pwm_lib.html#aansluiten"><span class="std std-ref">PWM-bibliotheek</span></a>.</p>
+</section>
+<section id="wat-je-moet-zien">
+<h2>Wat je moet zien<a class="headerlink" href="#wat-je-moet-zien" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Model</p></th>
+<th class="head"><p>Zo test je</p></th>
+<th class="head"><p>Goed als</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_adc</span></code></p></td>
+<td><p>Draai aan de twee potmeters en druk op B1 en B2. Zet daarna een bekende spanning op J3.</p></td>
+<td><p>Kanaal 4 en 5 lopen van 0 tot 2,5 V. Kanaal 6 en 7 zijn 2,5 V en gaan bij indrukken naar 0 V. Kanaal 0..3 geven de aangelegde spanning; een open ingang geeft ongeveer 0 V.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_di</span></code></p></td>
+<td><p>Maak op J11 telkens één ingang hoog, of sluit J6 pin 8 (10 Hz) aan.</p></td>
+<td><p>Alleen het bijbehorende bit verandert.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_enc</span></code></p></td>
+<td><p>Zet <code class="docutils literal notranslate"><span class="pre">ppr</span></code> goed, draai de as of knop één omwenteling en daarna terug.</p></td>
+<td><p>De teller loopt op en af, en scope 2 verandert met 1. Met de quadratuur-interface tellen beide kanalen gelijk. De indexpuls zet de teller op 0.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_dac</span></code></p></td>
+<td><p>Bekijk de vier golfvormen met een oscilloscoop. Meet daarna met <code class="docutils literal notranslate"><span class="pre">patroon</span></code> op 0 een vaste spanning met een multimeter.</p></td>
+<td><p>Elk kanaal heeft zijn eigen golfvorm, en de gemeten spanning is gelijk aan <code class="docutils literal notranslate"><span class="pre">dac0</span></code>..<code class="docutils literal notranslate"><span class="pre">dac3</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_do</span></code></p></td>
+<td><p>Kijk naar de leds op het shield en meet op J9.</p></td>
+<td><p>Bit 0 knippert met 2 Hz en elk volgend bit half zo snel.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_pwm</span></code></p></td>
+<td><p>Kijk naar de leds en meet met een oscilloscoop op J9. Zet voor een lamp <code class="docutils literal notranslate"><span class="pre">patroon</span></code> op 0 en <code class="docutils literal notranslate"><span class="pre">pwm5</span></code> op de gewenste waarde.</p></td>
+<td><p>Over de leds loopt een golf van bit 0 naar bit 5. De PWM-frequentie is 1000 Hz.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_hbrug_...</span></code></p></td>
+<td><p>Begin zonder motor en kijk naar de leds. Verhoog daarna met motor <code class="docutils literal notranslate"><span class="pre">snelheid</span></code> in kleine stappen.</p></td>
+<td><p>De motor draait beide kanten op; bij 0 stopt hij.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Bij de uitgangstests is de uitgang <code class="docutils literal notranslate"><span class="pre">patroon</span></code> × testsignaal + handwaarde. Verander de live parameters met de schuifregelaars van <code class="docutils literal notranslate"><span class="pre">nodemcu_live()</span></code>, of met:</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="n">nodemcu_set</span><span class="p">(</span><span class="s">&quot;patroon&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w">       </span><span class="c1">// golfvormen uit</span>
+<span class="n">nodemcu_set</span><span class="p">(</span><span class="s">&quot;dac2&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">7.5</span><span class="p">)</span><span class="w">       </span><span class="c1">// vaste spanning op DAC 2</span>
+</pre></div>
+</div>
+<p>Bij de H-brugtests geeft <code class="docutils literal notranslate"><span class="pre">snelheid</span></code> (−1..1) een vaste snelheid. Met <code class="docutils literal notranslate"><span class="pre">zwaai</span></code> (0..1) draait de motor langzaam heen en weer. Is de voeding hoger dan de motorspanning, verlaag dan eerst <code class="docutils literal notranslate"><span class="pre">max_duty</span></code> in de context.</p>
+</section>
+<section id="simuleren-op-de-pc">
+<h2>Simuleren op de pc<a class="headerlink" href="#simuleren-op-de-pc" title="Link to this heading"></a></h2>
+<p>Zonder board blijven <code class="docutils literal notranslate"><span class="pre">test_adc</span></code>, <code class="docutils literal notranslate"><span class="pre">test_di</span></code> en <code class="docutils literal notranslate"><span class="pre">test_enc</span></code> op 0, want niets stuurt de ingangen aan. De uitgangstests tonen het ingestelde signaal. Zet voor de H-brugtests <code class="docutils literal notranslate"><span class="pre">zwaai_start</span> <span class="pre">=</span> <span class="pre">1</span></code> in de context, en zet die waarde weer op 0 voordat je code voor het board genereert.</p>
+</section>
+<section id="modellen-opnieuw-maken">
+<h2>Modellen opnieuw maken<a class="headerlink" href="#modellen-opnieuw-maken" title="Link to this heading"></a></h2>
+<p>De modellen worden gemaakt door de scripts <code class="docutils literal notranslate"><span class="pre">test_*.sce</span></code> in dezelfde map. Na een wijziging in een script maak je ze allemaal opnieuw met:</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">exec</span><span class="p">(</span><span class="s">&quot;tests/generate_all_tests.sce&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="voorbeelden.html" class="btn btn-neutral float-left" title="Voorbeelden" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="realtime.html" class="btn btn-neutral float-right" title="Realtime-gedrag en scopes" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

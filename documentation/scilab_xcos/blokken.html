@@ -1,0 +1,660 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blokreferentie &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Voorbeelden" href="voorbeelden.html" />
+    <link rel="prev" title="Werkwijze: van diagram tot board" href="workflow.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installatie.html">Installatie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Blokreferentie</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#nodemcu-blokken">NodeMCU-blokken</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-clk-de-klok-interrupt">NODEMCU_CLK: de klok-interrupt</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#klokbron-aansluiten">Klokbron aansluiten</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-adc-analoge-ingangen-mcp3208">NODEMCU_ADC: analoge ingangen (MCP3208)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-enc-encoder-ls7366r">NODEMCU_ENC: encoder (LS7366R)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-di-digitale-ingangen">NODEMCU_DI: digitale ingangen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-dac-analoge-uitgangen-2-mcp4922">NODEMCU_DAC: analoge uitgangen (2× MCP4922)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-do-digitale-uitgangen">NODEMCU_DO: digitale uitgangen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-pwm-lamp-of-motor-in-een-richting">NODEMCU_PWM: lamp, of motor in één richting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-hbridge-motor-in-twee-richtingen">NODEMCU_HBRIDGE: motor in twee richtingen</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-gen-signaalgenerator">NODEMCU_GEN: signaalgenerator</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-param-live-instelbare-parameter">NODEMCU_PARAM: live instelbare parameter</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#nodemcu-comm-live-verbinding-kiezen">NODEMCU_COMM: live verbinding kiezen</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#standaard-xcos-blokken-op-de-esp32">Standaard Xcos-blokken op de ESP32</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#discrete-pid-als-een-dlr-blok">Discrete PID als één DLR-blok</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testmodellen.html">Testmodellen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="live.html">Live verbinding met Scilab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maglev.html">Project: magnetische zweefbal (maglev)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="valkuilen.html">Tips en valkuilen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uitbreiden.html">Uitbreiden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="referenties.html">Referenties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../scilab_xcos.html#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+      <li class="breadcrumb-item active">Blokreferentie</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/scilab_xcos/blokken.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="blokreferentie">
+<h1>Blokreferentie<a class="headerlink" href="#blokreferentie" title="Link to this heading"></a></h1>
+<section id="nodemcu-blokken">
+<h2>NodeMCU-blokken<a class="headerlink" href="#nodemcu-blokken" title="Link to this heading"></a></h2>
+<p>Dubbelklik op een blok in Xcos om de parameters in te stellen. Parameters mogen namen uit de context gebruiken (bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">T</span></code> of <code class="docutils literal notranslate"><span class="pre">Kp</span></code>).</p>
+<section id="nodemcu-clk-de-klok-interrupt">
+<span id="nodemcu_clk-de-klok-interrupt"></span><h3>NODEMCU_CLK: de klok-interrupt<a class="headerlink" href="#nodemcu-clk-de-klok-interrupt" title="Link to this heading"></a></h3>
+<p>De activatiebron van het model. Precies <strong>één</strong> per diagram, op het <strong>hoogste niveau</strong> (niet in een superblock).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Periode [s]</p></td>
+<td><p>De klokperiode, standaard <code class="docutils literal notranslate"><span class="pre">0.002</span></code> (500 Hz) (in de voorbeelden de contextvariabele <code class="docutils literal notranslate"><span class="pre">T</span></code>). Op de pc wordt hiermee gesimuleerd. Op het board is het bij klokbron 1 de periode van de timer; bij klokbron 0 bepaalt de aangesloten klok het tempo en moet de periode daarmee overeenkomen.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ingangsbit</p></td>
+<td><p>Bij klokbron 0: op welke digitale ingang (0..5) de klok zit.</p></td>
+</tr>
+<tr class="row-even"><td><p>Flank</p></td>
+<td><p>Bij klokbron 0: <code class="docutils literal notranslate"><span class="pre">1</span></code> = stijgende flank, <code class="docutils literal notranslate"><span class="pre">0</span></code> = dalende flank.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Klokbron</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> = digitale ingang (bijv. de klokgenerator van het shield op J6, of een functiegenerator); <code class="docutils literal notranslate"><span class="pre">1</span></code> = <strong>interne timer</strong> van de ESP32 met precies de opgegeven periode (<strong>standaard</strong>). In de voorbeelden de contextvariabele <code class="docutils literal notranslate"><span class="pre">clk_bron</span></code>, standaard <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Welke klokbron kies je?</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p></p></th>
+<th class="head"><p>Klokbron 0: digitale ingang</p></th>
+<th class="head"><p>Klokbron 1: interne timer</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Bedrading</p></td>
+<td><p>kabel J6 → J11 (of functiegenerator)</p></td>
+<td><p>geen</p></td>
+</tr>
+<tr class="row-odd"><td><p>Periode</p></td>
+<td><p>vaste waarden van J6 (10 kHz … 1 Hz) of de functiegenerator</p></td>
+<td><p>elke periode vanaf 10 µs</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">T</span></code> klopt vanzelf</p></td>
+<td><p>nee, zelf afstemmen op de klok</p></td>
+<td><p>ja</p></td>
+</tr>
+<tr class="row-odd"><td><p>Standaard</p></td>
+<td><p>nee</p></td>
+<td><p><strong>ja</strong> (in het blok en in alle voorbeelden: 500 Hz, <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">0.002</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>Doel</p></td>
+<td><p>interrupts van een <strong>externe</strong> bron leren gebruiken, synchroon lopen met andere apparatuur</p></td>
+<td><p>snel en zonder extra apparatuur een eigen periode</p></td>
+</tr>
+</tbody>
+</table>
+<p>Bij klokbron 1 gebruikt de firmware een hardware-timer van de ESP32 (<code class="docutils literal notranslate"><span class="pre">timerBegin</span></code>/<code class="docutils literal notranslate"><span class="pre">timerAlarm</span></code>), net als <code class="docutils literal notranslate"><span class="pre">InitializePeriodicTimer</span></code> in de ControlLoop-voorbeelden. De rest (ISR, semafoor, modeltaak, overruns) is precies hetzelfde.</p>
+</section>
+<section id="klokbron-aansluiten">
+<h3>Klokbron aansluiten<a class="headerlink" href="#klokbron-aansluiten" title="Link to this heading"></a></h3>
+<p>Dit geldt voor <strong>klokbron 0</strong> (digitale ingang). Bij klokbron 1 (interne timer) hoef je niets aan te sluiten.</p>
+<p>Het NodeMCU-Shield heeft zelf een <strong>klokgenerator</strong> op connector <strong>J6</strong> (DE9-bus) met vaste frequenties. Die kun je direct als klok voor het model gebruiken; een externe functiegenerator is niet nodig.</p>
+<p><img alt="Klokgenerator op connector J6" src="../../_images/xcos_j6_klokgenerator.png" /></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>J6 pin</p></th>
+<th class="head"><p>Frequentie</p></th>
+<th class="head"><p>Bijbehorende <code class="docutils literal notranslate"><span class="pre">T</span></code></p></th>
+<th class="head"><p>Bruikbaar als modelklok?</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>1 MHz</p></td>
+<td><p>–</p></td>
+<td><p>nee, veel te snel</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>100 kHz</p></td>
+<td><p>–</p></td>
+<td><p>nee, veel te snel</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>10 kHz</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.0001</span></code></p></td>
+<td><p>alleen voor heel kleine modellen (budget 100 µs)</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>7</strong></p></td>
+<td><p><strong>1 kHz</strong></p></td>
+<td><p><strong><code class="docutils literal notranslate"><span class="pre">0.001</span></code></strong></p></td>
+<td><p><strong>ja, aanbevolen bij klokbron 0</strong> (zet dan <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">0.001</span></code>)</p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>100 Hz</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.01</span></code></p></td>
+<td><p>ja, voor trage processen of veel rekenwerk</p></td>
+</tr>
+<tr class="row-odd"><td><p>8</p></td>
+<td><p>10 Hz</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0.1</span></code></p></td>
+<td><p>ja, handig om stap voor stap te volgen</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>1 Hz</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code></p></td>
+<td><p>ja, voor demonstraties</p></td>
+</tr>
+<tr class="row-odd"><td><p>5, 9</p></td>
+<td><p>GND</p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p>De klok gaat naar een <strong>digitale ingang op connector J11</strong> (DE9-stekker). Die ingangen zijn op het shield <strong>gebufferd</strong> met een 74LVC245 (5 V → 3,3 V) en hebben een pull-down van 4,7 kΩ. Je kunt er dus een signaal van <strong>0–5 V</strong> (of 0–3,3 V) op zetten; een open ingang leest 0.</p>
+<p><img alt="Gebufferde digitale ingangen op connector J11" src="../../_images/xcos_j11_digitale_ingangen.png" /></p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>DI-bit (<code class="docutils literal notranslate"><span class="pre">NODEMCU_CLK</span></code>, <code class="docutils literal notranslate"><span class="pre">NODEMCU_DI</span></code>)</p></th>
+<th class="head"><p>0</p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>3</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>5</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Signaal</p></td>
+<td><p>IN_0</p></td>
+<td><p>IN_1</p></td>
+<td><p>IN_2</p></td>
+<td><p>IN_3</p></td>
+<td><p>IN_4</p></td>
+<td><p>IN_5</p></td>
+</tr>
+<tr class="row-odd"><td><p>J11 pin</p></td>
+<td><p>1</p></td>
+<td><p>6</p></td>
+<td><p>2</p></td>
+<td><p>7</p></td>
+<td><p>3</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-even"><td><p>GPIO op de ESP32</p></td>
+<td><p>36</p></td>
+<td><p>39</p></td>
+<td><p>34</p></td>
+<td><p>35</p></td>
+<td><p>32</p></td>
+<td><p>33</p></td>
+</tr>
+</tbody>
+</table>
+<p>J11 pin 4, 5 en 9 zijn GND.</p>
+<p><strong>Aanbevolen aansluiting:</strong> verbind <strong>J6 pin 7 (1 kHz)</strong> met <strong>J11 pin 1 (IN_0)</strong> en verbind de GND-pinnen (J6 pin 5 met J11 pin 5). Stel in <code class="docutils literal notranslate"><span class="pre">NODEMCU_CLK</span></code> ingangsbit <code class="docutils literal notranslate"><span class="pre">0</span></code> in en zet in de context <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">0.001</span></code>. Wil je een andere frequentie, kies dan een andere pin van J6 en pas <code class="docutils literal notranslate"><span class="pre">T</span></code> aan volgens de tabel.</p>
+<div class="admonition important">
+<p class="admonition-title">Belangrijk</p>
+<p><code class="docutils literal notranslate"><span class="pre">T</span></code> in je model moet passen bij de gekozen pin van J6. Rekent het model met <code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">0.001</span></code> terwijl de klok op 100 Hz staat, dan loopt alle tijd in je regelaar (integrator, differentiator, signaalgenerator) een factor 10 verkeerd. Het OLED-display toont de gemeten klokfrequentie, zodat je dit direct kunt controleren.</p>
+</div>
+<p>Gebruik je toch een externe functiegenerator: een blokgolf van 0–5 V (of 0–3,3 V) op een pin van J11 werkt ook. Geen negatieve spanningen en niet meer dan 5 V.</p>
+<div class="admonition note">
+<p class="admonition-title">Notitie</p>
+<p>Staat de <a class="reference internal" href="live.html#wifi-instellen"><span class="std std-ref">WiFi-verbinding</span></a> aan, gebruik dan niet DI-bit 0 of 1 (GPIO 36/39) als klokingang: die kunnen met WiFi valse pulsen krijgen. Kies DI-bit 2..5 of klokbron 1 (interne timer).</p>
+</div>
+</section>
+<section id="nodemcu-adc-analoge-ingangen-mcp3208">
+<span id="nodemcu_adc-analoge-ingangen-mcp3208"></span><h3>NODEMCU_ADC: analoge ingangen (MCP3208)<a class="headerlink" href="#nodemcu-adc-analoge-ingangen-mcp3208" title="Link to this heading"></a></h3>
+<p>Datasheet: <a class="reference external" href="https://ww1.microchip.com/downloads/en/DeviceDoc/21298e.pdf">MCP3208</a>. Library: <a class="reference internal" href="../libraries/adc_3208_lib.html"><span class="std std-doc">adc_3208_lib</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kanalen</p></td>
+<td><p>Vector met kanaalnummers, bijv. <code class="docutils literal notranslate"><span class="pre">[0</span> <span class="pre">1]</span></code> geeft een uitgang met 2 waarden.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Uitgang in <strong>volt</strong>. Kanaal 0..3: −10..+10 V; kanaal 4..7: 0..2,5 V. Elk kanaal is een aparte SPI-transactie (tientallen µs).</p>
+</section>
+<section id="nodemcu-enc-encoder-ls7366r">
+<span id="nodemcu_enc-encoder-ls7366r"></span><h3>NODEMCU_ENC: encoder (LS7366R)<a class="headerlink" href="#nodemcu-enc-encoder-ls7366r" title="Link to this heading"></a></h3>
+<p>Datasheet: <a class="reference external" href="https://lsicsi.com/datasheets/LS7366R.pdf">LS7366R</a>. Library: <a class="reference internal" href="../libraries/qc_7366_lib.html"><span class="std std-doc">qc_7366_lib</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kanaal</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> of <code class="docutils literal notranslate"><span class="pre">1</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Schaalfactor</p></td>
+<td><p>Uitgang = telwaarde × schaalfactor. Voor radialen: <code class="docutils literal notranslate"><span class="pre">2*%pi/(N*pulsen_per_omwenteling)</span></code>, met N de telmodus (standaard x1, zie <code class="docutils literal notranslate"><span class="pre">qc_7366_lib.cpp</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p>Teller op 0 bij start</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> = de teller wordt bij het starten gewist.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="nodemcu-di-digitale-ingangen">
+<span id="nodemcu_di-digitale-ingangen"></span><h3>NODEMCU_DI: digitale ingangen<a class="headerlink" href="#nodemcu-di-digitale-ingangen" title="Link to this heading"></a></h3>
+<p>Library: <a class="reference internal" href="../libraries/dio_lib.html"><span class="std std-doc">dio_lib</span></a>. De ingangen zitten op connector J11 en zijn gebufferd voor 0–5 V; zie de tabel bij <a class="reference internal" href="#klokbron-aansluiten">Klokbron aansluiten</a> voor de pinnen.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Bits</p></td>
+<td><p>Vector met DI-bits (0..5). Uitgang <code class="docutils literal notranslate"><span class="pre">0</span></code> of <code class="docutils literal notranslate"><span class="pre">1</span></code> per bit.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="nodemcu-dac-analoge-uitgangen-2-mcp4922">
+<span id="nodemcu_dac-analoge-uitgangen-2-mcp4922"></span><h3>NODEMCU_DAC: analoge uitgangen (2× MCP4922)<a class="headerlink" href="#nodemcu-dac-analoge-uitgangen-2-mcp4922" title="Link to this heading"></a></h3>
+<p>Datasheet: <a class="reference external" href="https://ww1.microchip.com/downloads/en/DeviceDoc/22250A.pdf">MCP4922</a>. Library: <a class="reference internal" href="../libraries/dac_4922_lib.html"><span class="std std-doc">dac_4922_lib</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Kanalen</p></td>
+<td><p>Vector met kanaalnummers (0..3). De ingang moet even veel waarden hebben.</p></td>
+</tr>
+</tbody>
+</table>
+<p>Ingang in <strong>volt</strong>, begrensd op −10..+10 V. Bij het stoppen gaan de kanalen naar 0 V.</p>
+</section>
+<section id="nodemcu-do-digitale-uitgangen">
+<span id="nodemcu_do-digitale-uitgangen"></span><h3>NODEMCU_DO: digitale uitgangen<a class="headerlink" href="#nodemcu-do-digitale-uitgangen" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Bits</p></td>
+<td><p>Vector met DO-bits (0..5) → GPIO 25, 26, 27, 14, 12, 13 (connector J9 pin 1, 6, 2, 7, 3, 8).</p></td>
+</tr>
+<tr class="row-odd"><td><p>Drempel</p></td>
+<td><p>Uitgang hoog als ingang &gt; drempel (standaard 0,5).</p></td>
+</tr>
+</tbody>
+</table>
+<p>Bij het stoppen gaan de bits laag. Heeft een aangesloten versterker een enable-ingang, stuur die dan via een NODEMCU_DO aan: dan gaat hij uit als het model stopt.</p>
+</section>
+<section id="nodemcu-pwm-lamp-of-motor-in-een-richting">
+<span id="nodemcu_pwm-lamp-of-motor-in-één-richting"></span><h3>NODEMCU_PWM: lamp, of motor in één richting<a class="headerlink" href="#nodemcu-pwm-lamp-of-motor-in-een-richting" title="Link to this heading"></a></h3>
+<p>PWM op een of meer digitale uitgangen. Library: <a class="reference internal" href="../libraries/pwm_lib.html"><span class="std std-doc">pwm_lib</span></a>; daar staat ook hoe je de modules <a class="reference internal" href="../libraries/pwm_lib.html#aansluiten"><span class="std std-ref">aansluit op J9</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Bits</p></td>
+<td><p>Vector met DO-bits (0..5), standaard <code class="docutils literal notranslate"><span class="pre">5</span></code>. De ingang moet even veel waarden hebben.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Ingangswaarde voor 100 %</p></td>
+<td><p>Duty cycle = ingang / deze waarde, begrensd op 0..maximum. Met <code class="docutils literal notranslate"><span class="pre">1</span></code> is de ingang een fractie; vul je de voedingsspanning in (bijv. <code class="docutils literal notranslate"><span class="pre">12</span></code>), dan is de ingang de gemiddelde spanning in volt.</p></td>
+</tr>
+<tr class="row-even"><td><p>PWM-frequentie [Hz]</p></td>
+<td><p>10..40000, standaard <code class="docutils literal notranslate"><span class="pre">1000</span></code>. Zie <a class="reference internal" href="../libraries/pwm_lib.html#pwm-frequentie-kiezen"><span class="std std-ref">PWM-frequentie kiezen</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Maximale duty cycle</p></td>
+<td><p>0..1, standaard <code class="docutils literal notranslate"><span class="pre">1</span></code>. Bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">0.5</span></code> voor een motor van 6 V op een voeding van 12 V.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="nodemcu-hbridge-motor-in-twee-richtingen">
+<span id="nodemcu_hbridge-motor-in-twee-richtingen"></span><h3>NODEMCU_HBRIDGE: motor in twee richtingen<a class="headerlink" href="#nodemcu-hbridge-motor-in-twee-richtingen" title="Link to this heading"></a></h3>
+<p>Een H-brug zoals de L298N-module of de IBT-4. De ingang is één getal; het teken bepaalt de draairichting.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Type</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> = L298N (PWM op EN, richting op IN1/IN2), <code class="docutils literal notranslate"><span class="pre">2</span></code> = IBT-4 (PWM op IN1 of IN2)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Bits</p></td>
+<td><p>Type 1: <code class="docutils literal notranslate"><span class="pre">[EN</span> <span class="pre">IN1</span> <span class="pre">IN2]</span></code>, standaard <code class="docutils literal notranslate"><span class="pre">[0</span> <span class="pre">1</span> <span class="pre">2]</span></code>. Type 2: <code class="docutils literal notranslate"><span class="pre">[IN1</span> <span class="pre">IN2]</span></code>, bijv. <code class="docutils literal notranslate"><span class="pre">[0</span> <span class="pre">1]</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p>Ingangswaarde voor 100 %</p></td>
+<td><p>Snelheid = ingang / deze waarde, begrensd op −maximum..+maximum. Vul de voedingsspanning van de brug in om een regelaar in volt te laten rekenen.</p></td>
+</tr>
+<tr class="row-odd"><td><p>PWM-frequentie [Hz]</p></td>
+<td><p>zoals bij NODEMCU_PWM</p></td>
+</tr>
+<tr class="row-even"><td><p>Maximale duty cycle</p></td>
+<td><p>zoals bij NODEMCU_PWM</p></td>
+</tr>
+</tbody>
+</table>
+<p>Voor beide blokken geldt:</p>
+<ul class="simple">
+<li><p>De klokperiode <code class="docutils literal notranslate"><span class="pre">T</span></code> van het model bepaalt hoe vaak de duty cycle verandert, niet de PWM-frequentie. De PWM zelf loopt in de hardware van de ESP32.</p></li>
+<li><p>Bij het stoppen gaan de uitgangen laag. Haal je alleen de klok weg, dan stopt het model niet en <strong>houdt de uitgang de laatste duty cycle</strong>; stop met <code class="docutils literal notranslate"><span class="pre">q</span></code>.</p></li>
+<li><p>Een DO-bit van een PWM-blok mag niet ook in een ander blok staan (PWM, H-brug of NODEMCU_DO). <code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code> controleert dit en geeft anders een foutmelding.</p></li>
+</ul>
+</section>
+<section id="nodemcu-gen-signaalgenerator">
+<span id="nodemcu_gen-signaalgenerator"></span><h3>NODEMCU_GEN: signaalgenerator<a class="headerlink" href="#nodemcu-gen-signaalgenerator" title="Link to this heading"></a></h3>
+<p>Geen hardware: het blok berekent bij elke klokflank een golfvorm. Koppel de uitgang aan een <code class="docutils literal notranslate"><span class="pre">NODEMCU_DAC</span></code> om het signaal naar buiten te brengen (zie <a class="reference internal" href="voorbeelden.html#voorbeeld-6-signaalgenerator"><span class="std std-ref">voorbeeld 6</span></a>).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Golfvorm</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">1</span></code> = sinus, <code class="docutils literal notranslate"><span class="pre">2</span></code> = blok, <code class="docutils literal notranslate"><span class="pre">3</span></code> = driehoek, <code class="docutils literal notranslate"><span class="pre">4</span></code> = zaagtand</p></td>
+</tr>
+<tr class="row-odd"><td><p>Amplitude [V]</p></td>
+<td><p>piekwaarde A; het signaal loopt van offset − A tot offset + A</p></td>
+</tr>
+<tr class="row-even"><td><p>Frequentie [Hz]</p></td>
+<td><p>f</p></td>
+</tr>
+<tr class="row-odd"><td><p>Offset [V]</p></td>
+<td><p>gelijkspanning die wordt opgeteld</p></td>
+</tr>
+<tr class="row-even"><td><p>Beginfase [graden]</p></td>
+<td><p>fase bij de start</p></td>
+</tr>
+<tr class="row-odd"><td><p>Klokperiode T [s]</p></td>
+<td><p>standaard <code class="docutils literal notranslate"><span class="pre">T</span></code> uit de context; moet de periode zijn van de klok die het blok activeert</p></td>
+</tr>
+</tbody>
+</table>
+<p>De fase loopt per klokflank op met f·T. Op de pc en op het board is de golfvorm daardoor precies gelijk. De DAC-uitgang is een trap met stapjes van T: voor een mooie sinus wil je minstens zo’n 20 punten per periode, dus f &lt; 1/(20·T) (25 Hz bij T = 2 ms).</p>
+</section>
+<section id="nodemcu-param-live-instelbare-parameter">
+<span id="nodemcu_param-live-instelbare-parameter"></span><h3>NODEMCU_PARAM: live instelbare parameter<a class="headerlink" href="#nodemcu-param-live-instelbare-parameter" title="Link to this heading"></a></h3>
+<p>Geen hardware: een parameter met een naam die je op het board tijdens het draaien kunt veranderen, vanuit Scilab (<code class="docutils literal notranslate"><span class="pre">nodemcu_set</span></code>, <code class="docutils literal notranslate"><span class="pre">nodemcu_live</span></code>) of met <code class="docutils literal notranslate"><span class="pre">set</span> <span class="pre">&lt;naam&gt;</span> <span class="pre">&lt;waarde&gt;</span></code> in de seriële monitor. Zie <a class="reference internal" href="live.html"><span class="std std-doc">Live verbinding met Scilab</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Naam</p></td>
+<td><p>1 tot 15 letters, cijfers of <code class="docutils literal notranslate"><span class="pre">_</span></code>, bijv. <code class="docutils literal notranslate"><span class="pre">Kp</span></code>; hoofdlettergevoelig</p></td>
+</tr>
+<tr class="row-odd"><td><p>Beginwaarde</p></td>
+<td><p>waarde bij de start, en in de simulatie op de pc</p></td>
+</tr>
+<tr class="row-even"><td><p>Minimum, Maximum</p></td>
+<td><p>het board begrenst elke nieuwe waarde hierop</p></td>
+</tr>
+<tr class="row-odd"><td><p>Modus</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> = constante (<code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">p</span></code>, met activatie-ingang), <code class="docutils literal notranslate"><span class="pre">1</span></code> = versterking (<code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">p·u</span></code>, erft de activatie van de ingang)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="nodemcu-comm-live-verbinding-kiezen">
+<span id="nodemcu_comm-live-verbinding-kiezen"></span><h3>NODEMCU_COMM: live verbinding kiezen<a class="headerlink" href="#nodemcu-comm-live-verbinding-kiezen" title="Link to this heading"></a></h3>
+<p>Een configuratieblok zonder poorten: zet het op het <strong>hoogste niveau</strong> van het diagram, naast <code class="docutils literal notranslate"><span class="pre">NODEMCU_CLK</span></code>. Het rekent niets; bij het klaarzetten van het target (<code class="docutils literal notranslate"><span class="pre">nodemcu_prepare_target</span></code> of <code class="docutils literal notranslate"><span class="pre">nodemcu_codegen</span></code>) worden de instellingen gebruikt om de firmware in te stellen. Zie <a class="reference internal" href="live.html"><span class="std std-doc">Live verbinding met Scilab</span></a>.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Verbinding</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> = USB (bridge), <code class="docutils literal notranslate"><span class="pre">1</span></code> = WiFi-netwerk, <code class="docutils literal notranslate"><span class="pre">2</span></code> = hotspot op de ESP32. In de voorbeelden de contextvariabele <code class="docutils literal notranslate"><span class="pre">verbinding</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Netwerknaam (SSID)</p></td>
+<td><p>bij 1: de naam van je WiFi-netwerk (<strong>niet eduroam</strong>, dat wordt geweigerd; gebruik op school 2); bij 2: de naam van de hotspot</p></td>
+</tr>
+<tr class="row-even"><td><p>Wachtwoord</p></td>
+<td><p>bij 1: het wachtwoord van je netwerk; bij 2: het wachtwoord van de hotspot (minstens 8 tekens)</p></td>
+</tr>
+<tr class="row-odd"><td><p>TCP-poort</p></td>
+<td><p>standaard <code class="docutils literal notranslate"><span class="pre">47270</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Streamfrequentie [Hz]</p></td>
+<td><p>hoe vaak de scope-signalen naar Scilab/Teleplot gaan (standaard 100)</p></td>
+</tr>
+</tbody>
+</table>
+<p>Staat er geen NODEMCU_COMM in het diagram, dan geldt de keuze die je met <code class="docutils literal notranslate"><span class="pre">nodemcu_wifi()</span></code> hebt gemaakt.</p>
+<div class="admonition warning">
+<p class="admonition-title">Waarschuwing</p>
+<p>Het wachtwoord komt in het <code class="docutils literal notranslate"><span class="pre">.zcos</span></code>-bestand te staan. Zet een diagram met het wachtwoord van een echt netwerk niet in een openbare repository; gebruik dan liever de hotspot, of <code class="docutils literal notranslate"><span class="pre">nodemcu_wifi()</span></code> (dat schrijft naar een bestand dat buiten git blijft).</p>
+</div>
+</section>
+</section>
+<section id="standaard-xcos-blokken-op-de-esp32">
+<h2>Standaard Xcos-blokken op de ESP32<a class="headerlink" href="#standaard-xcos-blokken-op-de-esp32" title="Link to this heading"></a></h2>
+<p>De gegenereerde code roept ook de functies van standaard Xcos-blokken aan. Op de pc zitten die in Scilab; voor de ESP32 staan eigen versies in <code class="docutils literal notranslate"><span class="pre">target/esp32/src/scicos_std_blocks.c</span></code>:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Xcos-blok</p></th>
+<th class="head"><p>Functie</p></th>
+<th class="head"><p>Opmerking</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><a class="reference external" href="https://help.scilab.org/CONST_m"><code class="docutils literal notranslate"><span class="pre">CONST_m</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cstblk4_m</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">CONST</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">cstblk4</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://help.scilab.org/BIGSOM_f"><code class="docutils literal notranslate"><span class="pre">BIGSOM_f</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sum</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">Σ</span> <span class="pre">rpar(k)·u_k</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://help.scilab.org/SUMMATION"><code class="docutils literal notranslate"><span class="pre">SUMMATION</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">summation</span></code></p></td>
+<td><p>alleen datatype double</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">GAINBLK</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gainblk</span></code></p></td>
+<td><p>scalair of matrix</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://help.scilab.org/DLR"><code class="docutils literal notranslate"><span class="pre">DLR</span></code></a>, <code class="docutils literal notranslate"><span class="pre">DLSS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">dsslti4</span></code></p></td>
+<td><p>discrete overdrachtsfunctie / toestandsmodel</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://help.scilab.org/SATURATION"><code class="docutils literal notranslate"><span class="pre">SATURATION</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">satur</span></code></p></td>
+<td><p>zet <em>zero crossing</em> op 0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference external" href="https://help.scilab.org/MUX"><code class="docutils literal notranslate"><span class="pre">MUX</span></code></a>, <code class="docutils literal notranslate"><span class="pre">DEMUX</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">multiplex</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference external" href="https://help.scilab.org/Counter"><code class="docutils literal notranslate"><span class="pre">Counter</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">counter</span></code></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">SPLIT_f</span></code>, <code class="docutils literal notranslate"><span class="pre">CLKSPLIT_f</span></code>, <code class="docutils literal notranslate"><span class="pre">CLKINV_f</span></code>, <code class="docutils literal notranslate"><span class="pre">OUT_f</span></code></p></td>
+<td><p>–</p></td>
+<td><p>verdwijnen bij de codegeneratie</p></td>
+</tr>
+</tbody>
+</table>
+<p>Deze functies zijn op de pc vergeleken met de originele Scilab-functies (6150 vergelijkingen op willekeurige invoer, geen verschillen).</p>
+<p>Let op de variant: de oudere blokken <code class="docutils literal notranslate"><span class="pre">CONST_f</span></code>, <code class="docutils literal notranslate"><span class="pre">GAIN_f</span></code>, <code class="docutils literal notranslate"><span class="pre">GAINBLK_f</span></code> en <code class="docutils literal notranslate"><span class="pre">SUM_f</span></code> gebruiken andere functies en werken (nog) <strong>niet</strong> op de ESP32. Gebruik <code class="docutils literal notranslate"><span class="pre">CONST_m</span></code>, <code class="docutils literal notranslate"><span class="pre">GAINBLK</span></code> en <code class="docutils literal notranslate"><span class="pre">SUMMATION</span></code> of <code class="docutils literal notranslate"><span class="pre">BIGSOM_f</span></code>.</p>
+<div class="admonition note">
+<p class="admonition-title">Notitie</p>
+<p>Gebruik je een blok dat niet in de tabel staat, dan meldt <code class="docutils literal notranslate"><span class="pre">pio</span> <span class="pre">run</span></code> <em>undefined reference to <code class="docutils literal notranslate"><span class="pre">&lt;functie&gt;</span></code></em>. Zie <a class="reference internal" href="uitbreiden.html"><span class="std std-doc">Uitbreiden</span></a> om er een toe te voegen.</p>
+</div>
+</section>
+<section id="discrete-pid-als-een-dlr-blok">
+<span id="discrete-pid-als-één-dlr-blok"></span><h2>Discrete PID als één DLR-blok<a class="headerlink" href="#discrete-pid-als-een-dlr-blok" title="Link to this heading"></a></h2>
+<p>Een PID-regelaar met achterwaartse Euler:</p>
+<div class="math notranslate nohighlight">
+\[C(z) = K_p + K_i T \frac{z}{z-1} + \frac{K_d}{T}\frac{z-1}{z}
+     = \frac{(K_p + K_i T + K_d/T)\,z^2 - (K_p + 2K_d/T)\,z + K_d/T}{z^2 - z}\]</div>
+<p>In het <code class="docutils literal notranslate"><span class="pre">DLR</span></code>-blok vul je in:</p>
+<ul class="simple">
+<li><p>teller: <code class="docutils literal notranslate"><span class="pre">(Kp+Ki*T+Kd/T)*z^2-(Kp+2*Kd/T)*z+Kd/T</span></code></p></li>
+<li><p>noemer: <code class="docutils literal notranslate"><span class="pre">z^2-z</span></code></p></li>
+</ul>
+<p>met <code class="docutils literal notranslate"><span class="pre">T</span></code>, <code class="docutils literal notranslate"><span class="pre">Kp</span></code>, <code class="docutils literal notranslate"><span class="pre">Ki</span></code>, <code class="docutils literal notranslate"><span class="pre">Kd</span></code> in de context.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Xcos zet de teller en noemer als tekst op het blok. Een lange formule loopt dan over de blokken ernaast heen. Definieer de polynomen daarom liever in de context, met <code class="docutils literal notranslate"><span class="pre">%z</span></code> als variabele:</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="n">PIDnum</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="p">(</span><span class="n">Kp</span><span class="o">+</span><span class="n">Ki</span><span class="o">*</span><span class="n">T</span><span class="o">+</span><span class="n">Kd</span><span class="o">/</span><span class="n">T</span><span class="p">)</span><span class="o">*</span><span class="no">%z</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="p">(</span><span class="n">Kp</span><span class="o">+</span><span class="mi">2</span><span class="o">*</span><span class="n">Kd</span><span class="o">/</span><span class="n">T</span><span class="p">)</span><span class="o">*</span><span class="no">%z</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Kd</span><span class="o">/</span><span class="n">T</span><span class="p">;</span>
+<span class="n">PIDden</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="no">%z</span><span class="o">^</span><span class="mi">2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="no">%z</span><span class="p">;</span>
+</pre></div>
+</div>
+<p>en vul in het <code class="docutils literal notranslate"><span class="pre">DLR</span></code>-blok alleen <code class="docutils literal notranslate"><span class="pre">PIDnum</span></code> en <code class="docutils literal notranslate"><span class="pre">PIDden</span></code> in. Zo doen voorbeeld 2 en 3 het ook.</p>
+</div>
+<p>Achtergrond: <a class="reference external" href="https://nl.wikipedia.org/wiki/PID-regelaar">PID-regelaar</a>. Let op: deze vorm heeft geen <a class="reference external" href="https://en.wikipedia.org/wiki/Integral_windup">anti-windup</a>. Zie <a class="reference internal" href="valkuilen.html#regelaars"><span class="std std-ref">Tips en valkuilen</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="workflow.html" class="btn btn-neutral float-left" title="Werkwijze: van diagram tot board" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="voorbeelden.html" class="btn btn-neutral float-right" title="Voorbeelden" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,611 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project: magnetische zweefbal (maglev) &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Tips en valkuilen" href="valkuilen.html" />
+    <link rel="prev" title="Live verbinding met Scilab" href="live.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installatie.html">Installatie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="blokken.html">Blokreferentie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testmodellen.html">Testmodellen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="live.html">Live verbinding met Scilab</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Project: magnetische zweefbal (maglev)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#hoe-het-werkt">Hoe het werkt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#materiaallijst">Materiaallijst</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#mechanische-opbouw">Mechanische opbouw</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#de-geprinte-globe">De geprinte globe</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#elektrische-schakeling">Elektrische schakeling</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#de-stroombron">De stroombron</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#aansluitingen-op-het-board">Aansluitingen op het board</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#breadboard">Breadboard</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#het-xcos-model">Het Xcos-model</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#de-regelaar">De regelaar</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#instellingen-in-de-context">Instellingen in de context</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#live-instellen-en-monitors">Live instellen en monitors</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#simulatie">Simulatie</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#in-bedrijf-nemen">In bedrijf nemen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#bestanden">Bestanden</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="valkuilen.html">Tips en valkuilen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uitbreiden.html">Uitbreiden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="referenties.html">Referenties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../scilab_xcos.html#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+      <li class="breadcrumb-item active">Project: magnetische zweefbal (maglev)</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/scilab_xcos/maglev.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="project-magnetische-zweefbal-maglev">
+<h1>Project: magnetische zweefbal (maglev)<a class="headerlink" href="#project-magnetische-zweefbal-maglev" title="Link to this heading"></a></h1>
+<p>In dit hoofdstuk bouw je een magnetische zweefbal: een lichte bol met een kleine magneet hangt vrij onder een elektromagneet. Een hall-sensor meet hoe ver de bol van de spoel hangt. Het RTSW-board regelt de spoelstroom duizend keer per seconde bij, zodat de bol blijft zweven. Zonder regeling valt de bol of schiet hij tegen de spoel.</p>
+<p>Het project gebruikt alles uit de vorige hoofdstukken: ADC en DAC van het board, een PID-regelaar in Xcos, live instelbare parameters en live scopes. Je vindt alle bestanden in <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos/maglev</span></code>.</p>
+<div class="admonition important">
+<p class="admonition-title">Belangrijk</p>
+<p>De zweefbal is van zichzelf instabiel. Een regelaar die bij de <a class="reference internal" href="voorbeelden.html"><span class="std std-doc">voorbeelden</span></a> nog “een beetje traag” werkt, laat de bol hier gewoon vallen. Werk daarom met de klok op 1 kHz (<code class="docutils literal notranslate"><span class="pre">T</span> <span class="pre">=</span> <span class="pre">0.001</span></code>) en begin met de instellingen uit dit hoofdstuk.</p>
+</div>
+<section id="hoe-het-werkt">
+<h2>Hoe het werkt<a class="headerlink" href="#hoe-het-werkt" title="Link to this heading"></a></h2>
+<p><img alt="Veld van de elektromagneet en de kracht op de magneet in de bol" src="../../_images/xcos_maglev_veld.svg" /></p>
+<p>De elektromagneet trekt de magneet in de bol omhoog en de zwaartekracht trekt hem omlaag. Hoe dichter de bol bij de spoel komt, hoe sterker de aantrekking wordt. Er is dus maar één hoogte waarop de krachten precies gelijk zijn, en die is niet stabiel:</p>
+<ul class="simple">
+<li><p>Zakt de bol een fractie, dan wordt de magneetkracht kleiner en valt hij verder.</p></li>
+<li><p>Stijgt de bol een fractie, dan wordt de magneetkracht groter en schiet hij tegen de spoel.</p></li>
+</ul>
+<p>De regelaar lost dat op door de stroom aan te passen. Zakt de bol, dan gaat de stroom omhoog. Stijgt hij, dan gaat de stroom omlaag. Het D-deel (de snelheid) is hier onmisbaar: zonder demping blijft de bol slingeren en valt hij alsnog.</p>
+<p>Twee hall-sensoren meten het veld:</p>
+<ul class="simple">
+<li><p><strong>H1</strong> zit onder de spoel en meet het veld van de magneet in de bol, maar ook het veld van de spoel zelf.</p></li>
+<li><p><strong>H2</strong> zit boven op de spoel en meet vooral het spoelveld. De regelaar trekt een deel van H2 van H1 af (factor <code class="docutils literal notranslate"><span class="pre">kc</span></code>), zodat alleen de positie van de bol overblijft.</p></li>
+</ul>
+</section>
+<section id="materiaallijst">
+<h2>Materiaallijst<a class="headerlink" href="#materiaallijst" title="Link to this heading"></a></h2>
+<p>Alle hoofdonderdelen zijn te koop bij <a class="reference external" href="https://www.tinytronics.nl">Tinytronics</a>. De prijzen zijn opgezocht op 15-12-2026 en kunnen veranderd zijn.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Aantal</p></th>
+<th class="head"><p>Onderdeel</p></th>
+<th class="head"><p>Functie</p></th>
+<th class="head"><p>Prijs</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Elektromagneet 12 V, 25 kg (XP4020, ca. 21 Ω)</p></td>
+<td><p>trekt de bol omhoog</p></td>
+<td><p>€ 9,75</p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>Hall-sensor OH49E (SS49E-compatibel)</p></td>
+<td><p>H1 positie, H2 spoelcompensatie</p></td>
+<td><p>€ 0,70</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>IRLZ44N logic-level MOSFET</p></td>
+<td><p>schakelt de spoelstroom</p></td>
+<td><p>€ 2,00</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>TO-220 koelblok met montageset</p></td>
+<td><p>koeling MOSFET</p></td>
+<td><p>€ 0,80</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>LM358 dubbele opamp</p></td>
+<td><p>regelt de stroombron</p></td>
+<td><p>€ 0,90</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>Cementweerstand 5 W, 5 Ω</p></td>
+<td><p>shunt, meet de spoelstroom</p></td>
+<td><p>€ 0,50</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Schottky-diode 1N5822</p></td>
+<td><p>vrijloopdiode over de spoel</p></td>
+<td><p>€ 0,15</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>Adapter 12 V, 2 A</p></td>
+<td><p>voeding spoel</p></td>
+<td><p>€ 9,00</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>DC-jack naar schroefklem</p></td>
+<td><p>aansluiting adapter</p></td>
+<td><p>€ 1,00</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>Neodymium magneet 10 × 5 mm, N35</p></td>
+<td><p>in de bol (1 nodig, rest reserve)</p></td>
+<td><p>€ 3,20</p></td>
+</tr>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>Elco 1000 µF, 25 V</p></td>
+<td><p>buffert de 12 V</p></td>
+<td><p>ca. € 0,50</p></td>
+</tr>
+<tr class="row-odd"><td><p></p></td>
+<td><p><strong>Totaal</strong></p></td>
+<td><p></p></td>
+<td><p><strong>ca. € 28</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p>Daarnaast heb je kleine onderdelen nodig die vaak al in de practicumbak liggen:</p>
+<ul class="simple">
+<li><p>Schottky-diode 1N5819 (D2, beveiliging van de opamp-ingang).</p></li>
+<li><p>Weerstanden: 10 kΩ, 2,7 kΩ, 3 × 1 kΩ en 100 Ω.</p></li>
+<li><p>3 condensatoren van 10 nF (ontstoring van de hall-sensoren en de shunt).</p></li>
+<li><p>Een breadboard en draadjes.</p></li>
+<li><p>Een standaard of statief waaraan de spoel ondersteboven hangt.</p></li>
+<li><p>Een geprinte bol (zie <a class="reference internal" href="#mechanische-opbouw">Mechanische opbouw</a>) of een pingpongbal.</p></li>
+</ul>
+<p><strong>Alternatieven.</strong> De kleinere elektromagneet XP3022 (10 kg, € 7,00) werkt ook, maar de bol hangt dan dichter bij de spoel. Dezelfde onderdelen zijn ook te koop bij Kiwi Electronics, Botland of AliExpress.</p>
+</section>
+<section id="mechanische-opbouw">
+<h2>Mechanische opbouw<a class="headerlink" href="#mechanische-opbouw" title="Link to this heading"></a></h2>
+<p><img alt="Opstelling van spoel, sensoren en bol" src="../../_images/xcos_maglev_opstelling.svg" /></p>
+<ul class="simple">
+<li><p>Hang de elektromagneet met de kern naar beneden aan een standaard. Gebruik geen ijzeren standaard vlak bij de spoel.</p></li>
+<li><p>Lijm H1 plat tegen de onderkant van de kern, met de bedrukte kant naar beneden.</p></li>
+<li><p>Lijm H2 op de bovenkant van de spoel.</p></li>
+<li><p>De bol zweeft ongeveer 10 mm onder de kern. Leg er bij de eerste proeven een zachte ondergrond onder.</p></li>
+</ul>
+<section id="de-geprinte-globe">
+<h3>De geprinte globe<a class="headerlink" href="#de-geprinte-globe" title="Link to this heading"></a></h3>
+<p><img alt="Geprinte globe: noord- en zuidhelft en een doorsnede met de magneetbuis" src="../../_images/xcos_maglev_globe.png" /></p>
+<p>In plaats van een pingpongbal kun je een wereldbol van 40 mm printen. De bol bestaat uit een noordhelft, een zuidhelft en een uitlijnring. In de noordhelft zit een buis waarin de magneet van 10 × 5 mm vlak onder de noordpool klemt. De wand is 1 mm dik, met de continenten 0,5 tot 2 mm in reliëf. Met de magneet weegt de bol ongeveer 12 g.</p>
+<p>De bestanden staan in <code class="docutils literal notranslate"><span class="pre">maglev/support/globe</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">globe_noord.stl</span></code>, <code class="docutils literal notranslate"><span class="pre">globe_zuid.stl</span></code>, <code class="docutils literal notranslate"><span class="pre">globe_uitlijnring.stl</span></code>: de losse onderdelen.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">globe.3mf</span></code>: alles in één printbestand.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">maak_globe.py</span></code>: het parametrische script. Hiermee pas je de diameter, wanddikte of magneetmaat aan.</p></li>
+</ul>
+<div class="admonition important">
+<p class="admonition-title">Belangrijk</p>
+<p>Plaats de magneet met de goede pool naar boven, anders stoot de spoel de bol af. Houd de magneet voor het inlijmen onder de ingeschakelde spoel: hij moet worden aangetrokken.</p>
+</div>
+</section>
+</section>
+<section id="elektrische-schakeling">
+<h2>Elektrische schakeling<a class="headerlink" href="#elektrische-schakeling" title="Link to this heading"></a></h2>
+<p><img alt="Aansluitschema van de zweefbal op het RTSW-board" src="../../_images/xcos_maglev_aansluitschema.svg" /></p>
+<section id="de-stroombron">
+<h3>De stroombron<a class="headerlink" href="#de-stroombron" title="Link to this heading"></a></h3>
+<p>De DAC van het board geeft hooguit een paar milliampère, terwijl de spoel tot ongeveer 0,4 A nodig heeft. Daarom stuurt DAC0 een stroombron aan, gebouwd met de LM358 en de IRLZ44N:</p>
+<ul class="simple">
+<li><p>De deler van 10 kΩ en 2,7 kΩ brengt de DAC-spanning (0..10 V) terug naar 0..2,1 V. De 1N5819 voorkomt dat een negatieve DAC-spanning de opamp-ingang beschadigt.</p></li>
+<li><p>De opamp regelt de MOSFET zo dat de spanning over de shunt van 5 Ω gelijk is aan die 0..2,1 V.</p></li>
+<li><p>De spoelstroom is daardoor evenredig met de DAC-spanning: <strong>I = 0,0425 A/V × U<sub>DAC</sub></strong>, dus 0..0,43 A voor 0..10 V.</p></li>
+</ul>
+<p>Omdat het board een stroom instelt en geen spanning, maakt de weerstand van de spoel (die warm wordt) niet uit. De 1N5822 over de spoel vangt de spanningspiek op als de stroom snel daalt.</p>
+</section>
+<section id="aansluitingen-op-het-board">
+<h3>Aansluitingen op het board<a class="headerlink" href="#aansluitingen-op-het-board" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Signaal</p></th>
+<th class="head"><p>Board</p></th>
+<th class="head"><p>Bereik</p></th>
+<th class="head"><p>In het model</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>H1 (hall onder de spoel)</p></td>
+<td><p>ADC 0</p></td>
+<td><p>±10 V (gebruikt 0..5 V)</p></td>
+<td><p>meting positie</p></td>
+</tr>
+<tr class="row-odd"><td><p>H2 (hall op de spoel)</p></td>
+<td><p>ADC 1</p></td>
+<td><p>±10 V (gebruikt 0..5 V)</p></td>
+<td><p>spoelcompensatie</p></td>
+</tr>
+<tr class="row-even"><td><p>Shuntspanning</p></td>
+<td><p>ADC 4</p></td>
+<td><p>0..2,5 V</p></td>
+<td><p>spoelstroom (monitor)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Stuurspanning stroombron</p></td>
+<td><p>DAC 0</p></td>
+<td><p>0..10 V</p></td>
+<td><p>stuurspanning <code class="docutils literal notranslate"><span class="pre">u</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Voeding hall-sensoren</p></td>
+<td><p>5 V en GND</p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>Voeding spoel</p></td>
+<td><p>12 V-adapter</p></td>
+<td><p></p></td>
+<td><p>GND verbonden met board-GND</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="breadboard">
+<h3>Breadboard<a class="headerlink" href="#breadboard" title="Link to this heading"></a></h3>
+<p><img alt="Breadboard-opbouw in Fritzing" src="../../_images/xcos_maglev_breadboard.png" /></p>
+<p>Het Fritzing-bestand staat in <code class="docutils literal notranslate"><span class="pre">maglev/support/fritzing/maglev_breadboard.fzz</span></code>. Bovenaan het breadboard lopen de 12 V en GND, onderaan de 5 V en GND. Houd de draden van de spoel en de shunt kort en leg de GND van de 12 V en die van het board op één punt samen.</p>
+</section>
+</section>
+<section id="het-xcos-model">
+<h2>Het Xcos-model<a class="headerlink" href="#het-xcos-model" title="Link to this heading"></a></h2>
+<p>Het script <code class="docutils literal notranslate"><span class="pre">maglev_zweefbal.sce</span></code> bouwt twee diagrammen:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Bestand</p></th>
+<th class="head"><p>Wat</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maglev_hil.zcos</span></code></p></td>
+<td><p>Het model voor het board: superblock <code class="docutils literal notranslate"><span class="pre">HIL</span></code> met ADC 0, 1, 4 en DAC 0. Dit genereer je en zet je op de ESP32.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maglev_simulatie.zcos</span></code></p></td>
+<td><p>Dezelfde regelaar met een model van spoel, magneet en bol. Hiermee probeer je instellingen uit zonder hardware.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">exec</span><span class="p">(</span><span class="s">&quot;nodemcu_loader.sce&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+<span class="nb">exec</span><span class="p">(</span><span class="s">&quot;maglev/maglev_zweefbal.sce&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Daarna werk je met <code class="docutils literal notranslate"><span class="pre">maglev_hil.zcos</span></code> zoals in <a class="reference internal" href="workflow.html"><span class="std std-doc">Werkwijze</span></a>: code genereren, compileren en uploaden.</p>
+<section id="de-regelaar">
+<h3>De regelaar<a class="headerlink" href="#de-regelaar" title="Link to this heading"></a></h3>
+<p><img alt="Blokschema van de regelaar in het superblock HIL" src="../../_images/xcos_maglev_regelaar.svg" /></p>
+<p>De regelaar doet elke klokperiode het volgende:</p>
+<ol class="arabic simple">
+<li><p><strong>Positie bepalen:</strong> <code class="docutils literal notranslate"><span class="pre">y</span> <span class="pre">=</span> <span class="pre">teken·(H1</span> <span class="pre">−</span> <span class="pre">kc·H2</span> <span class="pre">−</span> <span class="pre">Vq·(1</span> <span class="pre">−</span> <span class="pre">kc))</span></code>. <code class="docutils literal notranslate"><span class="pre">Vq</span></code> is de rustspanning van de hall-sensoren (2,5 V) en <code class="docutils literal notranslate"><span class="pre">teken</span></code> draait het signaal om als de magneet andersom zit.</p></li>
+<li><p><strong>Referentie:</strong> <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">=</span> <span class="pre">ref</span> <span class="pre">+</span> <span class="pre">A_sin·sin(2π·f_sin·t)</span></code>. Met de sinus laat je de bol op en neer bewegen om de regeling te testen.</p></li>
+<li><p><strong>Fout:</strong> <code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">r</span> <span class="pre">−</span> <span class="pre">y</span></code>.</p></li>
+<li><p><strong>PID:</strong> <code class="docutils literal notranslate"><span class="pre">u</span> <span class="pre">=</span> <span class="pre">u0</span> <span class="pre">+</span> <span class="pre">Kp·e</span> <span class="pre">+</span> <span class="pre">Ki·∫e</span> <span class="pre">+</span> <span class="pre">Kd·de/dt</span></code>. Het D-deel is gefilterd met tijdconstante <code class="docutils literal notranslate"><span class="pre">Tf</span></code>, zodat ruis van de sensor niet versterkt wordt.</p></li>
+<li><p><strong>Begrenzing:</strong> <code class="docutils literal notranslate"><span class="pre">u</span></code> wordt begrensd op 0..10 V en gaat naar DAC 0.</p></li>
+</ol>
+<p><code class="docutils literal notranslate"><span class="pre">u0</span></code> is de stuurspanning waarbij de bol op de gewenste hoogte precies in evenwicht hangt. De PID hoeft daardoor alleen kleine afwijkingen te corrigeren.</p>
+</section>
+<section id="instellingen-in-de-context">
+<h3>Instellingen in de context<a class="headerlink" href="#instellingen-in-de-context" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Naam</p></th>
+<th class="head"><p>Standaard</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">T</span></code></p></td>
+<td><p>0.001</p></td>
+<td><p>klokperiode [s], 1 kHz</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">clk_bron</span></code></p></td>
+<td><p>1</p></td>
+<td><p>1 = interne timer, 0 = klokgenerator via J6 → J11</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">verbinding</span></code></p></td>
+<td><p>0</p></td>
+<td><p>live verbinding: 0 = USB, 1 = WiFi-netwerk, 2 = hotspot</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Kp</span></code></p></td>
+<td><p>80</p></td>
+<td><p>proportionele versterking [V/V]</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Ki</span></code></p></td>
+<td><p>300</p></td>
+<td><p>integrerende versterking [1/s]</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Kd</span></code></p></td>
+<td><p>1.5</p></td>
+<td><p>differentiërende versterking [s]</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Tf</span></code></p></td>
+<td><p>0.002</p></td>
+<td><p>filtertijd van het D-deel [s]</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">u0</span></code></p></td>
+<td><p>4.7</p></td>
+<td><p>stuurspanning in het werkpunt [V]</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ref</span></code></p></td>
+<td><p>0.2</p></td>
+<td><p>gewenste positie, als sensorspanning [V]</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">A_sin</span></code>, <code class="docutils literal notranslate"><span class="pre">f_sin</span></code></p></td>
+<td><p>0.02, 1</p></td>
+<td><p>amplitude [V] en frequentie [Hz] van de testsinus</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Vq</span></code></p></td>
+<td><p>2.5</p></td>
+<td><p>rustspanning hall-sensor [V]</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">kc</span></code></p></td>
+<td><p>4</p></td>
+<td><p>compensatiefactor H2</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">teken</span></code></p></td>
+<td><p>1</p></td>
+<td><p>+1 of −1, richting van het sensorsignaal</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Rs</span></code></p></td>
+<td><p>5</p></td>
+<td><p>shuntweerstand [Ω], voor de stroommonitor</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="live-instellen-en-monitors">
+<h3>Live instellen en monitors<a class="headerlink" href="#live-instellen-en-monitors" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Kp</span></code>, <code class="docutils literal notranslate"><span class="pre">Ki</span></code>, <code class="docutils literal notranslate"><span class="pre">Kd</span></code>, <code class="docutils literal notranslate"><span class="pre">u0</span></code> en <code class="docutils literal notranslate"><span class="pre">ref</span></code> zijn NODEMCU_PARAM-blokken. Je kunt ze dus tijdens het zweven aanpassen met <code class="docutils literal notranslate"><span class="pre">nodemcu_live()</span></code> of <code class="docutils literal notranslate"><span class="pre">nodemcu_set()</span></code> (zie <a class="reference internal" href="live.html"><span class="std std-doc">Live meekijken en instellen</span></a>):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Bereik</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Kp</span></code></p></td>
+<td><p>0..300</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Ki</span></code></p></td>
+<td><p>0..2000</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Kd</span></code></p></td>
+<td><p>0..5</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">u0</span></code></p></td>
+<td><p>0..10 V</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ref</span></code></p></td>
+<td><p>0..2 V</p></td>
+</tr>
+</tbody>
+</table>
+<p>Het model heeft scopes voor alle regelsignalen:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Scope</p></th>
+<th class="head"><p>Signalen</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1</p></td>
+<td><p>referentie <code class="docutils literal notranslate"><span class="pre">r</span></code> en positie <code class="docutils literal notranslate"><span class="pre">y</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>2</p></td>
+<td><p>fout <code class="docutils literal notranslate"><span class="pre">e</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>3</p></td>
+<td><p>P-, I- en D-deel afzonderlijk</p></td>
+</tr>
+<tr class="row-odd"><td><p>4</p></td>
+<td><p>stuurspanning <code class="docutils literal notranslate"><span class="pre">u</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>5</p></td>
+<td><p>spoelstroom [A], uit de shuntspanning op ADC 4</p></td>
+</tr>
+<tr class="row-odd"><td><p>6</p></td>
+<td><p>ruwe sensorspanningen H1 en H2</p></td>
+</tr>
+<tr class="row-even"><td><p>7</p></td>
+<td><p>werkelijke positie [mm] (alleen in de simulatie)</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="simulatie">
+<h2>Simulatie<a class="headerlink" href="#simulatie" title="Link to this heading"></a></h2>
+<p><img alt="Simulatie met de standaardinstellingen: positie, r en y, PID-delen, stuurspanning en stroom" src="../../_images/xcos_maglev_simulatie.png" /></p>
+<p>Het procesmodel in <code class="docutils literal notranslate"><span class="pre">maglev_simulatie.zcos</span></code> bevat de bol (12 g), de magneetkracht als functie van afstand en stroom, de vertraging van de spoel (<code class="docutils literal notranslate"><span class="pre">tau</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">ms</span></code>), het hall-signaal en een aanslag tegen de kern en de bodem. De bol start op 12 mm en hangt binnen 0,5 s stil op 10 mm.</p>
+<p>Resultaten met de standaardinstellingen:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">A_sin</span></code></p></th>
+<th class="head"><p>Positie van de bol</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>stil op 10,00 mm na ca. 0,5 s</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.02</p></td>
+<td><p>beweegt tussen 9,4 en 10,9 mm</p></td>
+</tr>
+<tr class="row-even"><td><p>0.03</p></td>
+<td><p>beweegt tussen 9,1 en 11,7 mm</p></td>
+</tr>
+<tr class="row-odd"><td><p>0.04</p></td>
+<td><p>valt: de stroom loopt tegen de grens van 10 V</p></td>
+</tr>
+</tbody>
+</table>
+<p>De demping is in het lineaire model ongeveer ζ = 0,75. Gebruik de simulatie om eerst te zien wat een andere <code class="docutils literal notranslate"><span class="pre">Kp</span></code> of <code class="docutils literal notranslate"><span class="pre">Kd</span></code> doet, voordat je het op de echte zweefbal probeert.</p>
+</section>
+<section id="in-bedrijf-nemen">
+<h2>In bedrijf nemen<a class="headerlink" href="#in-bedrijf-nemen" title="Link to this heading"></a></h2>
+<p>Het model is een startpunt. De echte waarden van <code class="docutils literal notranslate"><span class="pre">Vq</span></code>, <code class="docutils literal notranslate"><span class="pre">kc</span></code>, <code class="docutils literal notranslate"><span class="pre">ref</span></code> en <code class="docutils literal notranslate"><span class="pre">u0</span></code> hangen af van jouw spoel, sensoren en magneet. Bepaal ze in deze volgorde:</p>
+<ol class="arabic simple">
+<li><p><strong>Vq meten.</strong> Zet de spoel uit en houd de bol weg. Lees H1 en H2 af in scope 6 en vul het gemiddelde in als <code class="docutils literal notranslate"><span class="pre">Vq</span></code>.</p></li>
+<li><p><strong>kc bepalen.</strong> Houd de bol weg en zet met <code class="docutils literal notranslate"><span class="pre">u0</span></code> een vaste stroom (bijvoorbeeld 5 V), met <code class="docutils literal notranslate"><span class="pre">Kp</span> <span class="pre">=</span> <span class="pre">Ki</span> <span class="pre">=</span> <span class="pre">Kd</span> <span class="pre">=</span> <span class="pre">0</span></code>. Kies <code class="docutils literal notranslate"><span class="pre">kc</span></code> zo dat <code class="docutils literal notranslate"><span class="pre">y</span></code> in scope 1 niet verandert als je <code class="docutils literal notranslate"><span class="pre">u0</span></code> aanpast.</p></li>
+<li><p><strong>teken controleren.</strong> Breng de bol met de hand dichter bij de spoel. <code class="docutils literal notranslate"><span class="pre">y</span></code> moet dan stijgen. Daalt <code class="docutils literal notranslate"><span class="pre">y</span></code>, zet dan <code class="docutils literal notranslate"><span class="pre">teken</span> <span class="pre">=</span> <span class="pre">-1</span></code>.</p></li>
+<li><p><strong>ref kiezen.</strong> Houd de bol op de gewenste hoogte (ca. 10 mm) en lees <code class="docutils literal notranslate"><span class="pre">y</span></code> af. Dat wordt <code class="docutils literal notranslate"><span class="pre">ref</span></code>.</p></li>
+<li><p><strong>u0 zoeken.</strong> Verhoog <code class="docutils literal notranslate"><span class="pre">u0</span></code> met de bol op die hoogte tot hij net gedragen wordt.</p></li>
+<li><p><strong>Regelaar aanzetten.</strong> Begin met <code class="docutils literal notranslate"><span class="pre">Ki</span> <span class="pre">=</span> <span class="pre">0</span></code> en een lage <code class="docutils literal notranslate"><span class="pre">Kp</span></code>, verhoog <code class="docutils literal notranslate"><span class="pre">Kd</span></code> tot de bol niet meer slingert en voeg dan pas <code class="docutils literal notranslate"><span class="pre">Ki</span></code> toe.</p></li>
+</ol>
+<div class="admonition important">
+<p class="admonition-title">Belangrijk</p>
+<p>De magneet in de bol wordt ook zonder stroom door de ijzeren kern aangetrokken. Komt de bol te dicht bij de kern, dan blijft hij plakken en kan de regelaar hem niet meer losmaken. Begin daarom met de bol iets verder weg en zet <code class="docutils literal notranslate"><span class="pre">ref</span></code> niet te hoog.</p>
+</div>
+<p>Let ook op:</p>
+<ul class="simple">
+<li><p>De MOSFET en de shunt worden warm bij een hoge stroom. Gebruik het koelblok.</p></li>
+<li><p>Draait de klok niet op 1 kHz (controleer met <code class="docutils literal notranslate"><span class="pre">s</span></code> in de seriële monitor, zie <a class="reference internal" href="realtime.html"><span class="std std-doc">Realtime gedrag</span></a>), dan wordt de regeling instabiel.</p></li>
+</ul>
+</section>
+<section id="bestanden">
+<h2>Bestanden<a class="headerlink" href="#bestanden" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pad in <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos/maglev</span></code></p></th>
+<th class="head"><p>Inhoud</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maglev_zweefbal.sce</span></code></p></td>
+<td><p>bouwt beide Xcos-diagrammen</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">maglev_hil.zcos</span></code></p></td>
+<td><p>model voor het board</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maglev_simulatie.zcos</span></code></p></td>
+<td><p>model met procesmodel</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">README.md</span></code></p></td>
+<td><p>korte handleiding</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">support/schema/</span></code></p></td>
+<td><p>aansluitschema, opstelling en veldtekening (svg en png)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">support/fritzing/</span></code></p></td>
+<td><p>Fritzing-breadboard (<code class="docutils literal notranslate"><span class="pre">.fzz</span></code> en png)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">support/globe/</span></code></p></td>
+<td><p>STL- en 3MF-bestanden van de globe en <code class="docutils literal notranslate"><span class="pre">maak_globe.py</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="live.html" class="btn btn-neutral float-left" title="Live verbinding met Scilab" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="valkuilen.html" class="btn btn-neutral float-right" title="Tips en valkuilen" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

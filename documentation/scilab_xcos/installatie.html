@@ -1,0 +1,376 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installatie &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" />
+    <link rel="next" title="Werkwijze: van diagram tot board" href="workflow.html" />
+    <link rel="prev" title="Overzicht en architectuur" href="overzicht.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overzicht.html">Overzicht en architectuur</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Installatie</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#benodigde-software">Benodigde software</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#plaats-van-de-workshopbestanden">Plaats van de workshopbestanden</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#scilab-installeren">Scilab installeren</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#c-compiler">C-compiler</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#usb-verbinding-met-het-board">USB-verbinding met het board</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#werkmap-instellen">Werkmap instellen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#de-bibliotheek-bouwen">De bibliotheek bouwen</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#de-bibliotheek-laden">De bibliotheek laden</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#automatisch-bij-het-opstarten">Automatisch bij het opstarten</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#controleren-of-het-werkt">Controleren of het werkt</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="workflow.html">Werkwijze: van diagram tot board</a></li>
+<li class="toctree-l2"><a class="reference internal" href="blokken.html">Blokreferentie</a></li>
+<li class="toctree-l2"><a class="reference internal" href="voorbeelden.html">Voorbeelden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testmodellen.html">Testmodellen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="realtime.html">Realtime-gedrag en scopes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="live.html">Live verbinding met Scilab</a></li>
+<li class="toctree-l2"><a class="reference internal" href="maglev.html">Project: magnetische zweefbal (maglev)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="valkuilen.html">Tips en valkuilen</a></li>
+<li class="toctree-l2"><a class="reference internal" href="uitbreiden.html">Uitbreiden</a></li>
+<li class="toctree-l2"><a class="reference internal" href="referenties.html">Referenties</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../scilab_xcos.html#in-het-kort">In het kort</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+      <li class="breadcrumb-item active">Installatie</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/scilab_xcos/installatie.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="installatie">
+<h1>Installatie<a class="headerlink" href="#installatie" title="Link to this heading"></a></h1>
+<p>De toolbox werkt op <strong>Linux (Ubuntu)</strong> en <strong>Windows</strong>. Waar de stappen verschillen, staan ze in tabbladen; kies je besturingssysteem en de keuze geldt voor alle tabbladen op de pagina.</p>
+<section id="benodigde-software">
+<h2>Benodigde software<a class="headerlink" href="#benodigde-software" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Software</p></th>
+<th class="head"><p>Waarvoor</p></th>
+<th class="head"><p>Opmerking</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Scilab 2027 (of 2024+)</p></td>
+<td><p>Xcos, simulatie, codegeneratie</p></td>
+<td><p>Getest met Scilab 2027.0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p>C-compiler</p></td>
+<td><p>Scilab compileert de NODEMCU-blokken voor de simulatie op de pc</p></td>
+<td><p>zie hieronder</p></td>
+</tr>
+<tr class="row-even"><td><p>PlatformIO</p></td>
+<td><p>Bouwen en flashen voor de ESP32</p></td>
+<td><p>Dezelfde installatie als in <a class="reference internal" href="../install.html"><span class="std std-doc">Visual Studio Code en PlatformIO</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Teleplot (VS Code-extensie)</p></td>
+<td><p>Scope-signalen van het board bekijken</p></td>
+<td><p>Optioneel</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="plaats-van-de-workshopbestanden">
+<h2>Plaats van de workshopbestanden<a class="headerlink" href="#plaats-van-de-workshopbestanden" title="Link to this heading"></a></h2>
+<p>In deze handleiding gaan we uit van de volgende plaats van de repository. Staat hij bij jou ergens anders, pas de paden dan overal aan.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-0" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-0-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="linux" for="sd-tab-item-0">
+Linux (Ubuntu)</label><div class="sd-tab-content docutils" id="sd-tab-item-0-content">
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>~/RealtimeSoftwareEngineering_workshop
+</pre></div>
+</div>
+<p>In Scilab schrijf je dat als <code class="docutils literal notranslate"><span class="pre">&quot;/home/&lt;jij&gt;/RealtimeSoftwareEngineering_workshop&quot;</span></code> of <code class="docutils literal notranslate"><span class="pre">&quot;~/RealtimeSoftwareEngineering_workshop&quot;</span></code>.</p>
+</div>
+<input id="sd-tab-item-1" name="sd-tab-set-0" type="radio">
+<label aria-controls="sd-tab-item-1-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="windows" for="sd-tab-item-1">
+Windows</label><div class="sd-tab-content docutils" id="sd-tab-item-1-content">
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>C:\Users\&lt;jij&gt;\RealtimeSoftwareEngineering_workshop
+</pre></div>
+</div>
+<p>In Scilab mag je gewone schuine strepen gebruiken: <code class="docutils literal notranslate"><span class="pre">&quot;C:/Users/&lt;jij&gt;/RealtimeSoftwareEngineering_workshop&quot;</span></code>. Zet de map <strong>niet</strong> in OneDrive en liefst niet in een pad met spaties.</p>
+</div>
+</div>
+</section>
+<section id="scilab-installeren">
+<h2>Scilab installeren<a class="headerlink" href="#scilab-installeren" title="Link to this heading"></a></h2>
+<p>Scilab download je van <a class="reference external" href="https://www.scilab.org/download">scilab.org/download</a>.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-2" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-2-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="linux" for="sd-tab-item-2">
+Linux (Ubuntu)</label><div class="sd-tab-content docutils" id="sd-tab-item-2-content">
+<p>Download het Linux-archief (<code class="docutils literal notranslate"><span class="pre">scilab-2027.x.x.bin.x86_64-linux-gnu.tar.xz</span></code>) en pak het uit in je thuismap:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tar<span class="w"> </span>-xf<span class="w"> </span>~/Downloads/scilab-2027*.tar.xz<span class="w"> </span>-C<span class="w"> </span>~
+mv<span class="w"> </span>~/scilab-2027*<span class="w"> </span>~/scilab
+~/scilab/bin/scilab
+</pre></div>
+</div>
+<p>Gebruik de versie van scilab.org, niet het (oudere) pakket uit <code class="docutils literal notranslate"><span class="pre">apt</span></code>.</p>
+</div>
+<input id="sd-tab-item-3" name="sd-tab-set-1" type="radio">
+<label aria-controls="sd-tab-item-3-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="windows" for="sd-tab-item-3">
+Windows</label><div class="sd-tab-content docutils" id="sd-tab-item-3-content">
+<p>Download het installatieprogramma (<code class="docutils literal notranslate"><span class="pre">scilab-2027.x.x_x64.exe</span></code>) en voer het uit. Scilab komt standaard in <code class="docutils literal notranslate"><span class="pre">C:\Program</span> <span class="pre">Files\scilab-2027.x.x</span></code> en staat daarna in het Startmenu.</p>
+</div>
+</div>
+</section>
+<section id="c-compiler">
+<h2>C-compiler<a class="headerlink" href="#c-compiler" title="Link to this heading"></a></h2>
+<p>Scilab heeft een C-compiler nodig om de NODEMCU-blokken voor de simulatie te bouwen (<code class="docutils literal notranslate"><span class="pre">nodemcu_builder.sce</span></code>). Zie ook <a class="reference external" href="https://help.scilab.org/supported_compilers">Supported compilers</a> en <a class="reference external" href="https://help.scilab.org/haveacompiler"><code class="docutils literal notranslate"><span class="pre">haveacompiler</span></code></a>.</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-4" name="sd-tab-set-2" type="radio">
+<label aria-controls="sd-tab-item-4-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="linux" for="sd-tab-item-4">
+Linux (Ubuntu)</label><div class="sd-tab-content docutils" id="sd-tab-item-4-content">
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>build-essential
+</pre></div>
+</div>
+<p>Controleer in Scilab: <code class="docutils literal notranslate"><span class="pre">haveacompiler()</span></code> moet <code class="docutils literal notranslate"><span class="pre">T</span></code> geven.</p>
+</div>
+<input id="sd-tab-item-5" name="sd-tab-set-2" type="radio">
+<label aria-controls="sd-tab-item-5-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="windows" for="sd-tab-item-5">
+Windows</label><div class="sd-tab-content docutils" id="sd-tab-item-5-content">
+<p>Scilab gebruikt op Windows een van deze twee:</p>
+<ul>
+<li><p><strong>Visual Studio</strong> met de werklast <em>Desktopontwikkeling met C++</em> (de gratis Community-editie of de <em>Build Tools</em> is genoeg), of</p></li>
+<li><p><strong>MinGW</strong> via de ATOMS-toolbox <a class="reference external" href="https://atoms.scilab.org/toolboxes/mingw">mingw</a>. Volg de stappen op die pagina: eerst het gcc-pakket installeren, dan opnieuw aanmelden in Windows, dan in Scilab:</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">atomsInstall</span><span class="p">(</span><span class="s">&quot;mingw&quot;</span><span class="p">);</span>
+</pre></div>
+</div>
+</li>
+</ul>
+<p>Herstart Scilab en controleer: <code class="docutils literal notranslate"><span class="pre">haveacompiler()</span></code> moet <code class="docutils literal notranslate"><span class="pre">T</span></code> geven.</p>
+<p>Wissel je later van compiler (bijvoorbeeld van Visual Studio naar MinGW), bouw de toolbox dan opnieuw met <code class="docutils literal notranslate"><span class="pre">nodemcu_builder.sce</span></code>. Het bouwen en de codegeneratie moeten dezelfde compiler gebruiken.</p>
+</div>
+</div>
+</section>
+<section id="usb-verbinding-met-het-board">
+<h2>USB-verbinding met het board<a class="headerlink" href="#usb-verbinding-met-het-board" title="Link to this heading"></a></h2>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-6" name="sd-tab-set-3" type="radio">
+<label aria-controls="sd-tab-item-6-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="linux" for="sd-tab-item-6">
+Linux (Ubuntu)</label><div class="sd-tab-content docutils" id="sd-tab-item-6-content">
+<p>Het board verschijnt als <code class="docutils literal notranslate"><span class="pre">/dev/ttyUSB0</span></code> (of <code class="docutils literal notranslate"><span class="pre">/dev/ttyACM0</span></code>). Om die poort zonder <code class="docutils literal notranslate"><span class="pre">sudo</span></code> te mogen gebruiken, moet je lid zijn van de groep <code class="docutils literal notranslate"><span class="pre">dialout</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>usermod<span class="w"> </span>-a<span class="w"> </span>-G<span class="w"> </span>dialout<span class="w"> </span><span class="nv">$USER</span>
+</pre></div>
+</div>
+<p>Meld je daarna af en weer aan. Verdwijnt de poort meteen na het aansluiten (bekend bij CH340-chips op Ubuntu 22.04 en nieuwer), verwijder dan het pakket <code class="docutils literal notranslate"><span class="pre">brltty</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>apt<span class="w"> </span>remove<span class="w"> </span>brltty
+</pre></div>
+</div>
+</div>
+<input id="sd-tab-item-7" name="sd-tab-set-3" type="radio">
+<label aria-controls="sd-tab-item-7-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="windows" for="sd-tab-item-7">
+Windows</label><div class="sd-tab-content docutils" id="sd-tab-item-7-content">
+<p>Het board verschijnt als een COM-poort, bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">COM5</span></code>; je ziet het nummer in <em>Apparaatbeheer → Poorten (COM &amp; LPT)</em>. Verschijnt er geen COM-poort, installeer dan het stuurprogramma van de USB-chip op het board (CP210x van Silicon Labs of CH340 van WCH).</p>
+</div>
+</div>
+</section>
+<section id="werkmap-instellen">
+<h2>Werkmap instellen<a class="headerlink" href="#werkmap-instellen" title="Link to this heading"></a></h2>
+<p>Alle Scilab-commando’s in deze documentatie gaan ervan uit dat Scilab in de toolboxmap <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos</span></code> staat. Ga daar na het starten van Scilab <strong>één keer</strong> naartoe met <a class="reference external" href="https://help.scilab.org/chdir"><code class="docutils literal notranslate"><span class="pre">chdir</span></code></a>:</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-8" name="sd-tab-set-4" type="radio">
+<label aria-controls="sd-tab-item-8-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="linux" for="sd-tab-item-8">
+Linux (Ubuntu)</label><div class="sd-tab-content docutils" id="sd-tab-item-8-content">
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">chdir</span><span class="p">(</span><span class="s">&quot;~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos&quot;</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<input id="sd-tab-item-9" name="sd-tab-set-4" type="radio">
+<label aria-controls="sd-tab-item-9-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="windows" for="sd-tab-item-9">
+Windows</label><div class="sd-tab-content docutils" id="sd-tab-item-9-content">
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">chdir</span><span class="p">(</span><span class="s">&quot;C:/Users/&lt;jij&gt;/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos&quot;</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<ul class="simple">
+<li><p>Dit is één keer per Scilab-sessie nodig: Scilab blijft in die map tot je zelf een andere kiest (ook de scripts van de toolbox veranderen de werkmap niet). Na een herstart van Scilab geef je het opnieuw, of je laat Scilab het <a class="reference internal" href="#automatisch-bij-het-opstarten">automatisch bij het opstarten</a> doen.</p></li>
+<li><p>Staat je repository ergens anders, pas dan het pad aan. Met <code class="docutils literal notranslate"><span class="pre">pwd()</span></code> zie je in welke map Scilab staat.</p></li>
+<li><p>Alle paden verderop zijn relatief ten opzichte van deze map, bijv. <code class="docutils literal notranslate"><span class="pre">exec(&quot;nodemcu_loader.sce&quot;,</span> <span class="pre">-1)</span></code>, <code class="docutils literal notranslate"><span class="pre">exec(&quot;examples/...&quot;,</span> <span class="pre">-1)</span></code> en <code class="docutils literal notranslate"><span class="pre">&quot;../codegen/HIL&quot;</span></code>.</p></li>
+</ul>
+</section>
+<section id="de-bibliotheek-bouwen">
+<h2>De bibliotheek bouwen<a class="headerlink" href="#de-bibliotheek-bouwen" title="Link to this heading"></a></h2>
+<p>Eenmalig, en opnieuw na elke wijziging in <code class="docutils literal notranslate"><span class="pre">macros/</span></code> of <code class="docutils literal notranslate"><span class="pre">src/c/</span></code>. In de Scilab-console:</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">exec</span><span class="p">(</span><span class="s">&quot;nodemcu_builder.sce&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Dit doet twee dingen:</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://help.scilab.org/genlib"><code class="docutils literal notranslate"><span class="pre">genlib</span></code></a> maakt de Scilab-bibliotheek <code class="docutils literal notranslate"><span class="pre">nodemcu_xcoslib</span></code> van de interface functions in <code class="docutils literal notranslate"><span class="pre">macros/</span></code>;</p></li>
+<li><p><a class="reference external" href="https://help.scilab.org/ilib_for_link"><code class="docutils literal notranslate"><span class="pre">ilib_for_link</span></code></a> compileert de C-functies in <code class="docutils literal notranslate"><span class="pre">src/c/</span></code> met de simulatie-HAL tot een gedeelde bibliotheek (<code class="docutils literal notranslate"><span class="pre">libnodemcu_xcos.so</span></code> op Linux, <code class="docutils literal notranslate"><span class="pre">libnodemcu_xcos.dll</span></code> op Windows).</p></li>
+</ul>
+</section>
+<section id="de-bibliotheek-laden">
+<h2>De bibliotheek laden<a class="headerlink" href="#de-bibliotheek-laden" title="Link to this heading"></a></h2>
+<p>In elke nieuwe Scilab-sessie:</p>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">exec</span><span class="p">(</span><span class="s">&quot;nodemcu_loader.sce&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+<span class="nb">xcos</span><span class="p">();</span>
+</pre></div>
+</div>
+<p>In de palettenbrowser van Xcos (<em>Weergave → Palettenbrowser</em>) staat nu <strong>NodeMCU HIL</strong> met elf blokken (aangemaakt met <a class="reference external" href="https://help.scilab.org/xcosPal"><code class="docutils literal notranslate"><span class="pre">xcosPal</span></code></a> en <a class="reference external" href="https://help.scilab.org/xcosPalAddBlock"><code class="docutils literal notranslate"><span class="pre">xcosPalAddBlock</span></code></a>).</p>
+<section id="automatisch-bij-het-opstarten">
+<h3>Automatisch bij het opstarten<a class="headerlink" href="#automatisch-bij-het-opstarten" title="Link to this heading"></a></h3>
+<p>Scilab kan bij elke start zelf naar de toolboxmap gaan en de bibliotheek laden. Daarvoor gebruik je het opstartbestand <code class="docutils literal notranslate"><span class="pre">scilab.ini</span></code> in de map <code class="docutils literal notranslate"><span class="pre">SCIHOME</span></code>; in de voorkeuren van Scilab 2027 zit geen instelling voor de startmap.</p>
+<p>Doe dit één keer, nadat je de bibliotheek hebt gebouwd. Pas het pad in de eerste regel aan en voer beide regels uit in de Scilab-console:</p>
+<div class="sd-tab-set docutils">
+<input checked="checked" id="sd-tab-item-10" name="sd-tab-set-5" type="radio">
+<label aria-controls="sd-tab-item-10-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="linux" for="sd-tab-item-10">
+Linux (Ubuntu)</label><div class="sd-tab-content docutils" id="sd-tab-item-10-content">
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="n">map</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&quot;~/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos&quot;</span><span class="p">;</span>
+<span class="nb">mputl</span><span class="p">([</span><span class="s">&quot;chdir(&quot;&quot;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">map</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&quot;&quot;);&quot;</span><span class="p">;</span><span class="w"> </span><span class="s">&quot;exec(&quot;&quot;nodemcu_loader.sce&quot;&quot;, -1);&quot;</span><span class="p">],</span><span class="w"> </span><span class="no">SCIHOME</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;/scilab.ini&quot;</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+<input id="sd-tab-item-11" name="sd-tab-set-5" type="radio">
+<label aria-controls="sd-tab-item-11-content" class="sd-tab-label" data-sync-group="tab" data-sync-id="windows" for="sd-tab-item-11">
+Windows</label><div class="sd-tab-content docutils" id="sd-tab-item-11-content">
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="n">map</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s">&quot;C:/Users/&lt;jij&gt;/RealtimeSoftwareEngineering_workshop/scilab/nodemcu_xcos&quot;</span><span class="p">;</span>
+<span class="nb">mputl</span><span class="p">([</span><span class="s">&quot;chdir(&quot;&quot;&quot;</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">map</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;&quot;&quot;);&quot;</span><span class="p">;</span><span class="w"> </span><span class="s">&quot;exec(&quot;&quot;nodemcu_loader.sce&quot;&quot;, -1);&quot;</span><span class="p">],</span><span class="w"> </span><span class="no">SCIHOME</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="s">&quot;/scilab.ini&quot;</span><span class="p">);</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>In <code class="docutils literal notranslate"><span class="pre">scilab.ini</span></code> staan daarna twee regels: de <code class="docutils literal notranslate"><span class="pre">chdir(...)</span></code> en <code class="docutils literal notranslate"><span class="pre">exec(&quot;nodemcu_loader.sce&quot;,</span> <span class="pre">-1);</span></code>. Start Scilab opnieuw en controleer met <code class="docutils literal notranslate"><span class="pre">pwd()</span></code> of je in <code class="docutils literal notranslate"><span class="pre">scilab/nodemcu_xcos</span></code> staat.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mputl</span></code> <strong>overschrijft</strong> een bestaande <code class="docutils literal notranslate"><span class="pre">scilab.ini</span></code>. Heb je er al een, voeg de twee regels dan met de hand toe, bijvoorbeeld met <code class="docutils literal notranslate"><span class="pre">edit(SCIHOME</span> <span class="pre">+</span> <span class="pre">&quot;/scilab.ini&quot;)</span></code>.</p></li>
+<li><p>Typ <code class="docutils literal notranslate"><span class="pre">SCIHOME</span></code> om de map te zien (Linux meestal <code class="docutils literal notranslate"><span class="pre">~/.Scilab/scilab-2027.x.x</span></code>, Windows <code class="docutils literal notranslate"><span class="pre">%APPDATA%\Scilab\scilab-2027.x.x</span></code>). Elke Scilab-versie heeft een eigen map; na een update maak je het bestand dus opnieuw.</p></li>
+<li><p>Weer uitzetten: verwijder het bestand met <code class="docutils literal notranslate"><span class="pre">deletefile(SCIHOME</span> <span class="pre">+</span> <span class="pre">&quot;/scilab.ini&quot;)</span></code>.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Waarschuwing</p>
+<p>Na het opnieuw bouwen met <code class="docutils literal notranslate"><span class="pre">nodemcu_builder.sce</span></code> kun je Scilab het best <strong>herstarten</strong> voordat je <code class="docutils literal notranslate"><span class="pre">nodemcu_loader.sce</span></code> uitvoert. Een gedeelde bibliotheek die al geladen is opnieuw laden kan Scilab laten crashen (op Windows is het bestand dan bovendien vergrendeld en mislukt het bouwen).</p>
+</div>
+</section>
+</section>
+<section id="controleren-of-het-werkt">
+<h2>Controleren of het werkt<a class="headerlink" href="#controleren-of-het-werkt" title="Link to this heading"></a></h2>
+<div class="highlight-scilab notranslate"><div class="highlight"><pre><span></span><span class="nb">exec</span><span class="p">(</span><span class="s">&quot;examples/example4_klokcontrole.sce&quot;</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mi">1</span><span class="p">);</span>
+</pre></div>
+</div>
+<p>Het diagram opent in Xcos. Start de simulatie: de scope toont een zaagtand (de teller loopt van 1 tot 2N). Werkt dit, dan zijn de bibliotheek, de C-functies en het palet in orde.</p>
+<div class="admonition note">
+<p class="admonition-title">Notitie</p>
+<p>De toolbox is volledig getest op Ubuntu met Scilab 2027.0.0. Op Windows zijn het bouwen van de bibliotheek en de codegeneratie met <code class="docutils literal notranslate"><span class="pre">nodemcu_codegen</span></code> getest met Scilab 2027.0.0, met MinGW en met Visual Studio.</p>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Voettekst">
+        <a href="overzicht.html" class="btn btn-neutral float-left" title="Overzicht en architectuur" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Vorige</a>
+        <a href="workflow.html" class="btn btn-neutral float-right" title="Werkwijze: van diagram tot board" accesskey="n" rel="next">Volgende <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
