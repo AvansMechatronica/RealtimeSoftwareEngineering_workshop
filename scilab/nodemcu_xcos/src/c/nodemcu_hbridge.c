@@ -5,8 +5,10 @@
 // Motor in twee richtingen via een H-brug op de digitale uitgangen.
 //
 // Parameters (gezet door macros/NODEMCU_HBRIDGE.sci):
-//   ipar[0]       type: 1 = EN/IN1/IN2 (L298N), 2 = IN1/IN2 (IBT-4)
-//   ipar[1..]     uitgangsbits: [EN IN1 IN2] bij type 1, [IN1 IN2] bij type 2
+//   ipar[0]       type: 1 = EN/IN1/IN2 (L298N), 2 = IN1/IN2 (IBT-4),
+//                 3 = RPWM/LPWM/EN (IBT-2, BTS7960)
+//   ipar[1..]     uitgangsbits: [EN IN1 IN2] bij type 1, [IN1 IN2] bij type 2,
+//                 [RPWM LPWM EN] bij type 3
 //   rpar[0]       ingangswaarde die bij 100 % hoort
 //   rpar[1]       PWM-frequentie [Hz]
 //   rpar[2]       maximale duty cycle (0..1)
@@ -16,8 +18,8 @@
 //
 // Bij flag Ending gaan alle uitgangen van de brug laag (veilige toestand).
 //
-// Revision: V0.1
-// Modified: 15-12-2026
+// Revision: V0.2
+// Modified: 20-12-2026
 //
 ///////////////////////////////////////////////////////////////////////////////
 

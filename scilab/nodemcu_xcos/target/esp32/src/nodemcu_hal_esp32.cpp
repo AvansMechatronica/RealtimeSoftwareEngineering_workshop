@@ -125,9 +125,18 @@ extern "C" void nodemcu_hbridge_init(int type, const int *bits, double frequency
     if (bits[0] >= 0 && bits[0] < NODEMCU_DO_N_BITS)
     {
         h_bridge &b = bridge[bits[0]];
-        ok = (type == NODEMCU_HBRIDGE_EN_IN_IN)
-            ? b.InitEnInIn(bits[0], bits[1], bits[2], f, (float)maxDuty)
-            : b.InitInIn(bits[0], bits[1], f, (float)maxDuty);
+        if (type == NODEMCU_HBRIDGE_EN_IN_IN)
+        {
+            ok = b.InitEnInIn(bits[0], bits[1], bits[2], f, (float)maxDuty);
+        }
+        else if (type == NODEMCU_HBRIDGE_IN_IN_EN)
+        {
+            ok = b.InitInInEn(bits[0], bits[1], bits[2], f, (float)maxDuty);
+        }
+        else
+        {
+            ok = b.InitInIn(bits[0], bits[1], f, (float)maxDuty);
+        }
     }
     if (!ok)
     {

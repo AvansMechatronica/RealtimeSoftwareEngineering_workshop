@@ -11,7 +11,7 @@ In `scilab/nodemcu_xcos/tests` staat voor elk in- en uitgangsdevice van het shie
 | `test_do` | digitale uitgangen, bit 0..5 | de bits tellen binair van 0 tot 63 | `patroon`, `do0`..`do5` |
 | `test_pwm` | PWM, bit 0..5 | de uitgangen dimmen na elkaar op en neer | `patroon`, `pwm0`..`pwm5` |
 | `test_hbrug_l298n` | L298N, bit 0, 1, 2 | motor, staat stil bij de start | `snelheid`, `zwaai` |
-| `test_hbrug_ibt4` | IBT-4, bit 3, 4 | motor, staat stil bij de start | `snelheid`, `zwaai` |
+| `test_hbrug_ibt4` | IBT-4 of IBT-2, bit 3, 4 | motor, staat stil bij de start | `snelheid`, `zwaai` |
 
 De klokingang test je met [voorbeeld 4](voorbeelden.md#voorbeeld-4-klokcontrole).
 
@@ -47,7 +47,7 @@ Pin 5 van J7 is +5 V (voeding voor de encoder), pin 5 van J5 is de referentiespa
 Verbind J5 en J3 niet met een rechte DE9-kabel. Pin 1 van J5 is DAC 0, maar pin 1 van J3 is GND: je sluit dan DAC 0 kort. Gebruik losse draden, bijvoorbeeld J5 pin 1 naar J3 pin 5 en GND aan GND.
 :::
 
-De aansluiting van de L298N en de IBT-4 staat bij de [PWM-bibliotheek](../libraries/pwm_lib.md#aansluiten).
+De aansluiting van de L298N, de IBT-4 en de IBT-2 staat bij de [PWM-bibliotheek](../libraries/pwm_lib.md#aansluiten).
 
 ## Wat je moet zien
 

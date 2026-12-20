@@ -16,7 +16,7 @@ klokgenerator op een digitale ingang (hardware-interrupt).
 | `NODEMCU_DAC` | 2× MCP4922 (`dac_lib`)          | in: n spanningen [V], begrensd ±10 V | kanalen (0..3)                          |
 | `NODEMCU_DO`  | GPIO 25,26,27,14,12,13 (`dio_lib`) | in: n waarden               | bits (0..5), drempel                         |
 | `NODEMCU_PWM` | J9 pin 1,6,2,7,3,8 (`pwm_lib`)    | in: n waarden                   | bits (0..5), waarde voor 100 %, PWM-frequentie, max. duty |
-| `NODEMCU_HBRIDGE` | H-brug op J9 (`pwm_lib`)     | in: snelheid, teken = richting  | type (L298N / IBT-4), bits, waarde voor 100 %, PWM-frequentie, max. duty |
+| `NODEMCU_HBRIDGE` | H-brug op J9 (`pwm_lib`)     | in: snelheid, teken = richting  | type (L298N / IBT-4, IBT-2), bits, waarde voor 100 %, PWM-frequentie, max. duty |
 | `NODEMCU_GEN` | geen (rekent op de klok)        | uit: golfvorm [V]               | sinus/blok/driehoek/zaagtand, A, f, offset, fase, T |
 | `NODEMCU_PARAM` | geen (live parameter)         | uit: p of p·u                   | naam, begin, min, max, modus; live te zetten vanuit Scilab |
 | `NODEMCU_COMM`  | geen (configuratie)           | geen                            | live verbinding: USB / WiFi-netwerk / hotspot, SSID, wachtwoord, poort, streamfrequentie |

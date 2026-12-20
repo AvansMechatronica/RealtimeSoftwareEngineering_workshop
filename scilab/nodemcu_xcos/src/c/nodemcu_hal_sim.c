@@ -132,7 +132,7 @@ void nodemcu_pwm_write(uint8_t bit, double duty)
 
 void nodemcu_hbridge_init(int type, const int *bits, double frequency, double maxDuty)
 {
-    int n = (type == NODEMCU_HBRIDGE_EN_IN_IN) ? 3 : 2;
+    int n = (type == NODEMCU_HBRIDGE_IN_IN) ? 2 : 3;
     int i;
 
     for (i = 0; i < n; i++)
@@ -174,6 +174,10 @@ void nodemcu_hbridge_write(uint8_t firstBit, double speed)
     {
         simDo[bits[0]] = (speed > 0.0 && duty >= 0.5);
         simDo[bits[1]] = (speed < 0.0 && duty >= 0.5);
+        if (simBridgeType[firstBit] == NODEMCU_HBRIDGE_IN_IN_EN)
+        {
+            simDo[bits[2]] = 1;     // brug aan zolang het model draait
+        }
     }
 }
 

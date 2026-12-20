@@ -113,7 +113,7 @@ function scs_m = nmt_stream(scs_m, hz)
     end
 endfunction
 
-// H-brugtest voor type 1 (L298N) of 2 (IBT-4)
+// H-brugtest voor type 1 (L298N), 2 (IBT-4) of 3 (IBT-2)
 function scs_m = nmt_hbridge_test(typ, bits, title)
     context = nmt_context([
         msprintf("bits     = %s;   // DO-bits van de H-brug", sci2exp(bits))

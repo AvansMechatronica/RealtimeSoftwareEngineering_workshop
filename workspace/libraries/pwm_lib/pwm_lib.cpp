@@ -2,8 +2,8 @@
 //
 // pwm_lib.cpp
 //
-// Revision: 	V2.0
-// Modified: 	15-12-2026
+// Revision: 	V2.1
+// Modified: 	20-12-2026
 //
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -156,6 +156,30 @@ bool h_bridge::InitInIn(uint8_t bitIn1, uint8_t bitIn2, uint32_t frequency, floa
 }
 
 ///////////////////////////////////////////////////////////////////////////////
+// bool h_bridge::InitInInEn(...)
+
+bool h_bridge::InitInInEn(uint8_t bitRpwm, uint8_t bitLpwm, uint8_t bitEn, uint32_t frequency, float maxDuty)
+{
+	dio_device dio;
+	int16_t gpioEn = dio.GetGPIONumberOutput(bitEn);
+
+	isInitialised = false;
+	if (gpioEn < 0 || bitEn == bitRpwm || bitEn == bitLpwm
+		|| !InitInIn(bitRpwm, bitLpwm, frequency, maxDuty))
+	{
+		isInitialised = false;
+		return false;
+	}
+
+	type = H_BRIDGE_IN_IN_EN;
+	this->bitEn = bitEn;
+	pinMode(gpioEn, OUTPUT);
+	Stop();
+
+	return true;
+}
+
+///////////////////////////////////////////////////////////////////////////////
 // void h_bridge::SetSpeed(float speed)
 
 void h_bridge::SetSpeed(float speed)
@@ -201,6 +225,10 @@ void h_bridge::SetSpeed(float speed)
 		other.Stop();
 		active.SetDuty(duty);
 		this->speed = reverse ? -active.GetDuty() : active.GetDuty();
+		if (type == H_BRIDGE_IN_IN_EN)
+		{
+			dio_device().SetBit(bitEn);		// after the PWM inputs are set
+		}
 	}
 }
 
@@ -217,5 +245,13 @@ float h_bridge::GetSpeed(void)
 
 void h_bridge::Stop(void)
 {
+	if (isInitialised && type == H_BRIDGE_IN_IN_EN)
+	{
+		dio_device().ClearBit(bitEn);		// bridge off first
+	}
 	SetSpeed(0.0f);
+	if (isInitialised && type == H_BRIDGE_IN_IN_EN)
+	{
+		dio_device().ClearBit(bitEn);		// SetSpeed() enabled it again
+	}
 }

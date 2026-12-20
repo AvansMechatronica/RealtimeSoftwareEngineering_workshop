@@ -13,7 +13,7 @@ een klok, één superblock `HIL` en scopes.
 | `test_do` | digitale uitgangen, bit 0..5 | de bits tellen binair van 0 tot 63 | `patroon`, `do0`..`do5` |
 | `test_pwm` | PWM, bit 0..5 | de uitgangen dimmen na elkaar op en neer | `patroon`, `pwm0`..`pwm5` |
 | `test_hbrug_l298n` | L298N, bit 0, 1, 2 | motor, staat stil bij de start | `snelheid`, `zwaai` |
-| `test_hbrug_ibt4` | IBT-4, bit 3, 4 | motor, staat stil bij de start | `snelheid`, `zwaai` |
+| `test_hbrug_ibt4` | IBT-4 of IBT-2, bit 3, 4 | motor, staat stil bij de start | `snelheid`, `zwaai` |
 
 De scripts (`test_*.sce`) maken de `.zcos`-bestanden. Verander je een script,
 voer dan `generate_all_tests.sce` uit om alle modellen opnieuw te maken:

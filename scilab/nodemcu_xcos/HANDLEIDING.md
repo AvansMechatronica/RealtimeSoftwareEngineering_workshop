@@ -151,7 +151,7 @@ enable-ingang van een versterker, zodat die uitgaat als het model stopt.
 ### NODEMCU_HBRIDGE: motor in twee richtingen
 | Parameter | Betekenis |
 |-----------|-----------|
-| Type | `1` = L298N, `2` = IBT-4. |
+| Type | `1` = L298N, `2` = IBT-4 of IBT-2 (BTS7960). |
 | Bits | Type 1: `[EN IN1 IN2]`; type 2: `[IN1 IN2]`. |
 | Ingangswaarde voor 100 % | Snelheid = ingang / deze waarde; het teken is de draairichting. Vul de voedingsspanning in om in volt te rekenen. |
 | PWM-frequentie, maximale duty cycle | zoals bij NODEMCU_PWM. |
@@ -165,6 +165,9 @@ Aansluiten op connector J9 (0–5 V):
 - Sluit een lamp of motor nooit direct aan, maar via een MOSFET-module of H-brug
   met een eigen voeding. Verbind de GND's met elkaar.
 - L298N: haal de jumper van ENA af.
+- IBT-2: RPWM = eerste bit, LPWM = tweede bit; R_EN, L_EN en VCC op 5 V
+  (bijv. J7 pin 5), of R_EN/L_EN op een eigen DO-bit (NODEMCU_DO, constante 1)
+  zodat de brug na het stoppen uit staat. Bij 0/0 remt de IBT-2 de motor.
 - Elk bit mag maar in één blok staan; `nodemcu_prepare_target()` controleert dat.
 - Na het stoppen (`q`) gaan de uitgangen laag. Zonder klok houdt een uitgang de
   laatste duty cycle.

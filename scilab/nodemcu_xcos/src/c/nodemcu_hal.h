@@ -42,6 +42,7 @@ extern "C" {
 
 #define NODEMCU_HBRIDGE_EN_IN_IN 1   // L298N: bits [EN IN1 IN2]
 #define NODEMCU_HBRIDGE_IN_IN    2   // IBT-4: bits [IN1 IN2]
+#define NODEMCU_HBRIDGE_IN_IN_EN 3   // IBT-2: bits [RPWM LPWM EN]
 
 #define NODEMCU_DAC_MIN_VOLTAGE  (-10.0)
 #define NODEMCU_DAC_MAX_VOLTAGE  (+10.0)

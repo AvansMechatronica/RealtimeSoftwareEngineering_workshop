@@ -285,7 +285,8 @@ function blk = nmv_pwm(bits, full_expr, full)
     blk.model.in = size(bits, "*");
 endfunction
 
-// H-brug: typ 1 = L298N, bits [EN IN1 IN2]; typ 2 = IBT-4, bits [IN1 IN2]
+// H-brug: typ 1 = L298N, bits [EN IN1 IN2]; typ 2 = IBT-4, bits [IN1 IN2];
+// typ 3 = IBT-2, bits [RPWM LPWM EN]
 function blk = nmv_hbridge(typ, bits, full_expr, full)
     blk = NODEMCU_HBRIDGE("define");
     blk.graphics.exprs = [string(typ); sci2exp(bits); full_expr; "1000"; "1"];

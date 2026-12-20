@@ -7,18 +7,23 @@
  *   DO bit 3, 4      IBT-4 module: IN1, IN2
  *   DO bit 5         lamp, or motor in one direction, via a MOSFET module
  *
+ * With USE_IBT2 set to 1, bit 3, 4 and 5 drive an IBT-2 (BTS7960) module
+ * instead of the IBT-4 and the lamp:
+ *
+ *   DO bit 3, 4, 5   IBT-2 module: RPWM, LPWM, R_EN and L_EN together
+ *
  * Without any module connected you can follow the test on the six output LEDs
  * of the shield. Everything is off after start-up. Commands in the serial
  * monitor (115200 baud):
  *
  *   lamp <0..100>      intensity in %
  *   l298 <-100..100>   speed in %, the sign is the direction
- *   ibt4 <-100..100>   speed in %, the sign is the direction
+ *   ibt4 <-100..100>   speed in %, the sign is the direction (IBT-2 with USE_IBT2)
  *   demo               lamp fades, both motors run forward and reverse
  *   stop               everything off
  *
- * Revision: V2.0
- * Modified: 15-12-2026
+ * Revision: V2.1
+ * Modified: 20-12-2026
  */ 
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -49,6 +54,8 @@
 #define BIT_IBT4_IN1	3
 #define BIT_IBT4_IN2	4
 #define BIT_LAMP		5
+#define BIT_IBT2_EN		5	// R_EN and L_EN, only with USE_IBT2
+#define USE_IBT2		0	// 1: IBT-2 on bit 3, 4, 5 instead of IBT-4 and lamp
 
 #define PWM_FREQUENCY	1000	// [Hz]
 #define MAX_DUTY		1.0f	// lower this if the supply voltage is higher than the motor voltage
@@ -96,9 +103,13 @@ void ActuatorTask(void *pvParameters)
 
 	dio.Init();
 	dio.SetOutput(0);
-	bool ok = lamp.Init(BIT_LAMP, PWM_FREQUENCY);
-	ok = l298.InitEnInIn(BIT_L298_ENA, BIT_L298_IN1, BIT_L298_IN2, PWM_FREQUENCY, MAX_DUTY) && ok;
+	bool ok = l298.InitEnInIn(BIT_L298_ENA, BIT_L298_IN1, BIT_L298_IN2, PWM_FREQUENCY, MAX_DUTY);
+#if USE_IBT2
+	ok = ibt4.InitInInEn(BIT_IBT4_IN1, BIT_IBT4_IN2, BIT_IBT2_EN, PWM_FREQUENCY, MAX_DUTY) && ok;
+#else
+	ok = lamp.Init(BIT_LAMP, PWM_FREQUENCY) && ok;
 	ok = ibt4.InitInIn(BIT_IBT4_IN1, BIT_IBT4_IN2, PWM_FREQUENCY, MAX_DUTY) && ok;
+#endif
 	ts_printf("> ActuatorTask started, PWM init %s\n", ok ? "ok" : "FAILED");
 
 	while (true)

@@ -127,7 +127,32 @@ Heb je te weinig uitgangen, laat dan de ENA-jumper zitten en gebruik `InitInIn` 
 
 Verkopers geven een motorspanning van 5–15 V op. Een officiële datasheet van de module is er niet: controleer de aansluitingen en de maximale spanning op je eigen exemplaar, en meet of de motor bij 0/0 uitloopt of remt.
 
-Andere bruggen met twee PWM-ingangen werken op dezelfde manier, zoals de IBT-2 (RPWM en LPWM; sluit R_EN en L_EN aan op 5 V).
+### IBT-2 (BTS7960)
+
+De IBT-2 wordt op dezelfde manier aangestuurd als de IBT-4: PWM op RPWM voor vooruit, PWM op LPWM voor achteruit. Je gebruikt dus ook `InitInIn` (en in Xcos `NODEMCU_HBRIDGE` type 2). Daarnaast heeft de module twee enable-ingangen, R_EN en L_EN, die hoog moeten zijn, en een eigen 5 V-voeding voor de logica (VCC).
+
+| J9 | IBT-2 (8-polige header) |
+| --- | --- |
+| pin 7 (bit 3) | 1 RPWM |
+| pin 3 (bit 4) | 2 LPWM |
+| 5 V | 3 R_EN en 4 L_EN, aan elkaar |
+| — | 5 R_IS en 6 L_IS (stroommeting, niet aansluiten) |
+| 5 V | 7 VCC |
+| pin 5 | 8 GND |
+
+Voor de 5 V kun je J7 pin 5 gebruiken (de encodervoeding); de logica van de IBT-2 gebruikt maar een paar mA.
+
+| `SetSpeed` | RPWM | LPWM | Motor |
+| --- | --- | --- | --- |
+| positief | PWM | 0 | vooruit |
+| negatief | 0 | PWM | achteruit |
+| 0 | 0 | 0 | remt (beide lage schakelaars aan) |
+
+- Bij 0/0 wordt de motor kortgesloten en **remt** hij, anders dan bij de L298N. Wil je dat de motor bij het stoppen uitloopt, sluit R_EN en L_EN dan aan op een vrij DO-bit (bijv. bit 5) en zet dat met `pinMode`/`digitalWrite` hoog, of in Xcos met een `NODEMCU_DO`-blok met een constante 1. Na het stoppen gaat het bit laag en schakelt de brug helemaal uit.
+- De motorspanning is 6–27 V; de module kan veel stroom leveren (tientallen ampère). Zet een zekering in de motorvoeding en verbind de GND van de voeding met GND van het board.
+- Kies een PWM-frequentie van 1–20 kHz; de BTS7960 is gemaakt voor maximaal ongeveer 25 kHz.
+
+Andere bruggen met twee PWM-ingangen werken op dezelfde manier.
 
 ## PWM-frequentie kiezen
 
@@ -135,7 +160,7 @@ Andere bruggen met twee PWM-ingangen werken op dezelfde manier, zoals de IBT-2 (
 | --- | --- | --- |
 | Lamp of led | 500 – 1000 Hz | geen zichtbaar knipperen |
 | Motor via L298N | 1 – 5 kHz | de bipolaire transistors schakelen traag; hoger geeft meer verlies en warmte |
-| Motor via MOSFET-brug (IBT-4) | 1 – 20 kHz | vanaf ongeveer 16 kHz hoor je de PWM niet meer |
+| Motor via MOSFET-brug (IBT-4, IBT-2) | 1 – 20 kHz | vanaf ongeveer 16 kHz hoor je de PWM niet meer |
 
 Dit zijn richtwaarden. Wordt de module heet, verlaag dan de frequentie. De resolutie hangt van de frequentie af: 14 bits tot ongeveer 4,8 kHz, 11 bits bij 20 kHz en 10 bits bij 40 kHz.
 
