@@ -36,3 +36,12 @@ De procesparameters zijn schattingen. Meet en pas aan in de context:
 - `teken`: zo kiezen dat y groter wordt als de bal dichter bij de spoel komt.
 - `u0`: stuurspanning waarbij de bal ongeveer blijft hangen.
 Let ook op: de magneet in de bal trekt de ijzerkern al aan zonder stroom. Kies de zweefhoogte zo dat die kracht kleiner is dan het gewicht, anders klikt de bal tegen de spoel.
+
+## Hardware
+In `support/` staan de tekeningen en de hardware:
+- `schema/`: aansluitschema, opstelling en veldtekening.
+- `fritzing/`: breadboard-opbouw.
+- `kicad/`: KiCad-schema en printplaat (64 × 50 mm) met 78L05 voor de hall-sensoren, pin-headers naar het board en de sensoren, Gerbers (`maglev_gerbers.zip`) en `componentenlijst.md` met Tinytronics-links (ca. € 32).
+- `globe/`: 3D-print van de zwevende wereldbol.
+
+Uitleg staat in de documentatie, hoofdstuk *Project: magnetische zweefbal (maglev)*.

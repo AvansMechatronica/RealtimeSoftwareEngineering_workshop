@@ -26,29 +26,41 @@ Twee hall-sensoren meten het veld:
 
 ## Materiaallijst
 
-Alle hoofdonderdelen zijn te koop bij [Tinytronics](https://www.tinytronics.nl). De prijzen zijn opgezocht op 15-12-2026 en kunnen veranderd zijn.
+Alle onderdelen zijn te koop bij [Tinytronics](https://www.tinytronics.nl). De lijst hoort bij de printplaat uit [Printplaat (KiCad)](#printplaat-kicad). De prijzen zijn opgezocht op 20-12-2026 en kunnen veranderd zijn. De volledige lijst met links per onderdeel staat in `maglev/support/kicad/componentenlijst.md`.
 
-| Aantal | Onderdeel | Functie | Prijs |
+**Op de print**
+
+| Ref | Aantal | Onderdeel | Prijs |
 | --- | --- | --- | --- |
-| 1 | Elektromagneet 12 V, 25 kg (XP4020, ca. 21 Ω) | trekt de bol omhoog | € 9,75 |
-| 2 | Hall-sensor OH49E (SS49E-compatibel) | H1 positie, H2 spoelcompensatie | € 0,70 |
-| 1 | IRLZ44N logic-level MOSFET | schakelt de spoelstroom | € 2,00 |
-| 1 | TO-220 koelblok met montageset | koeling MOSFET | € 0,80 |
-| 1 | LM358 dubbele opamp | regelt de stroombron | € 0,90 |
-| 1 | Cementweerstand 5 W, 5 Ω | shunt, meet de spoelstroom | € 0,50 |
-| 1 | Schottky-diode 1N5822 | vrijloopdiode over de spoel | € 0,15 |
-| 1 | Adapter 12 V, 2 A | voeding spoel | € 9,00 |
-| 1 | DC-jack naar schroefklem | aansluiting adapter | € 1,00 |
-| 4 | Neodymium magneet 10 × 5 mm, N35 | in de bol (1 nodig, rest reserve) | € 3,20 |
-| 1 | Elco 1000 µF, 25 V | buffert de 12 V | ca. € 0,50 |
-| | **Totaal** | | **ca. € 28** |
+| U1 | 1 | LM358 dubbele opamp + 8-pins IC-voetje | € 1,50 |
+| U2 | 1 | 78L05 5V-regelaar (TO-92), voeding hall-sensoren | € 0,35 |
+| Q1 | 1 | IRLZ44N logic-level MOSFET + TO-220-koellichaamset | € 2,80 |
+| RS1 | 1 | Cementweerstand 5 Ω, 5 W (shunt) | € 0,50 |
+| D1, D2 | 2 | Schottky-diode 1N5822 (vrijloopdiode, beveiliging opamp-ingang) | € 0,30 |
+| R1..R6 | 6 | Weerstanden ¼ W: 2 × 10 kΩ, 2,7 kΩ, 2 × 1 kΩ, 150 Ω (pakjes van 10) | € 2,00 |
+| C1, C2, C5 | 3 | 10 nF keramisch | € 0,30 |
+| C4, C6, C7 | 3 | 100 nF keramisch (pakje van 10) | € 0,70 |
+| C8 | 1 | 1 µF keramisch | € 0,20 |
+| C3 | 1 | Elco 1000 µF, 25 V (pakje van 5) | € 1,10 |
+| J3 | 1 | DC-jack 5,5/2,1 mm voor printmontage | € 0,50 |
+| J2 | 1 | Schroefklem 2-polig, 5,08 mm (spoel) | € 0,75 |
+| J1, J4, J5 | 1 | Pin-header 1 × 40, 2,54 mm (afbreken: 1 × 5 en 2 × 3) | € 0,40 |
+| | | **Subtotaal print** | **€ 11,40** |
 
-Daarnaast heb je kleine onderdelen nodig die vaak al in de practicumbak liggen:
+**Buiten de print**
 
-- Schottky-diode 1N5819 (D2, beveiliging van de opamp-ingang).
-- Weerstanden: 10 kΩ, 2,7 kΩ, 3 × 1 kΩ en 100 Ω.
-- 3 condensatoren van 10 nF (ontstoring van de hall-sensoren en de shunt).
-- Een breadboard en draadjes.
+| Aantal | Onderdeel | Prijs |
+| --- | --- | --- |
+| 1 | Elektromagneet 12 V, 25 kg (JF-XP4020, ca. 21 Ω) | € 9,75 |
+| 2 | Hall-sensor OH49E (SS49E-compatibel) | € 0,70 |
+| 1 | Adapter 12 V, 2 A met DC-jack | € 9,00 |
+| 1 (+ reserve) | Neodymium magneet 10 × 5 mm, N35 (in de bol) | € 0,80 per stuk |
+| | **Totaal, inclusief print-onderdelen** | **ca. € 32** |
+
+Daarnaast heb je nodig:
+
+- De printplaat zelf. Laat hem maken bij bijvoorbeeld JLCPCB of Aisler (5 stuks ca. € 5–15 plus verzending).
+- Dupont-kabeltjes (female) naar het RTSW-board en naar de hall-sensoren.
 - Een standaard of statief waaraan de spoel ondersteboven hangt.
 - Een geprinte bol (zie [Mechanische opbouw](#mechanische-opbouw)) of een pingpongbal.
 
@@ -87,7 +99,7 @@ Plaats de magneet met de goede pool naar boven, anders stoot de spoel de bol af.
 
 De DAC van het board geeft hooguit een paar milliampère, terwijl de spoel tot ongeveer 0,4 A nodig heeft. Daarom stuurt DAC0 een stroombron aan, gebouwd met de LM358 en de IRLZ44N:
 
-- De deler van 10 kΩ en 2,7 kΩ brengt de DAC-spanning (0..10 V) terug naar 0..2,1 V. De 1N5819 voorkomt dat een negatieve DAC-spanning de opamp-ingang beschadigt.
+- De deler van 10 kΩ en 2,7 kΩ brengt de DAC-spanning (0..10 V) terug naar 0..2,1 V. Een Schottky-diode (D2) voorkomt dat een negatieve DAC-spanning de opamp-ingang beschadigt.
 - De opamp regelt de MOSFET zo dat de spanning over de shunt van 5 Ω gelijk is aan die 0..2,1 V.
 - De spoelstroom is daardoor evenredig met de DAC-spanning: **I = 0,0425 A/V × U<sub>DAC</sub>**, dus 0..0,43 A voor 0..10 V.
 
@@ -101,7 +113,7 @@ Omdat het board een stroom instelt en geen spanning, maakt de weerstand van de s
 | H2 (hall op de spoel) | ADC 1 | ±10 V (gebruikt 0..5 V) | spoelcompensatie |
 | Shuntspanning | ADC 4 | 0..2,5 V | spoelstroom (monitor) |
 | Stuurspanning stroombron | DAC 0 | 0..10 V | stuurspanning `u` |
-| Voeding hall-sensoren | 5 V en GND | | |
+| Voeding hall-sensoren | 5 V | | op de print uit de 78L05, op het breadboard uit het board |
 | Voeding spoel | 12 V-adapter | | GND verbonden met board-GND |
 
 ### Breadboard
@@ -109,6 +121,39 @@ Omdat het board een stroom instelt en geen spanning, maakt de weerstand van de s
 ![Breadboard-opbouw in Fritzing](../../images/xcos_maglev_breadboard.png)
 
 Het Fritzing-bestand staat in `maglev/support/fritzing/maglev_breadboard.fzz`. Bovenaan het breadboard lopen de 12 V en GND, onderaan de 5 V en GND. Houd de draden van de spoel en de shunt kort en leg de GND van de 12 V en die van het board op één punt samen.
+
+Het breadboard is handig om de schakeling uit te proberen. Voor een opstelling die blijft staan is de printplaat hieronder beter: korte verbindingen, een GND-vlak en een koellichaam voor Q1.
+
+## Printplaat (KiCad)
+
+![KiCad-schema van de driver](../../images/xcos_maglev_kicad_schema.png)
+
+De driver bestaat ook als printplaat van 64 × 50 mm (2 lagen, alle onderdelen through-hole en liggend, behalve Q1). Het schema is dezelfde stroombron als hierboven, met deze aanvullingen:
+
+- **5V-regelaar.** Een 78L05 (U2) maakt de 5 V voor de hall-sensoren uit de 12 V, met C7 (100 nF) en C8 (1 µF). Het RTSW-board hoeft dus geen 5 V te leveren.
+- **Ontkoppeling.** C6 (100 nF) zit dicht bij de LM358. De tweede opamp (U1B) is als spanningsvolger met de ingang aan GND geschakeld, zodat hij niet gaat oscilleren.
+- **R3** is 150 Ω en **D2** is een 1N5822, omdat Tinytronics de 100 Ω en de 1N5819 niet los verkoopt. Voor de werking maakt dat niet uit.
+
+![Printplaat, bovenkant](../../images/xcos_maglev_pcb_voorkant.png)
+
+| Aansluiting | Type | Pinnen |
+| --- | --- | --- |
+| J1, RTSW-board | pin-header 1 × 5, 2,54 mm | 1 DAC0, 2 ADC4, 3 ADC0, 4 ADC1, 5 GND |
+| J4, hall H1 (onder de spoel) | pin-header 1 × 3, 2,54 mm | 5V, GND, OUT |
+| J5, hall H2 (op de spoel) | pin-header 1 × 3, 2,54 mm | 5V, GND, OUT |
+| J3, 12 V-adapter | DC-jack 5,5/2,1 mm | |
+| J2, elektromagneet | schroefklem 5,08 mm | 1 +12V, 2 drain Q1 |
+
+De pinnamen staan ook op de opdruk.
+
+**Bestellen en solderen**
+
+- Upload `maglev/support/kicad/maglev_gerbers.zip` bij een printfabrikant. De standaardinstellingen (2 lagen, 1,6 mm, HASL) zijn goed.
+- Er is geen maattekening van de DC-jack van Tinytronics. Leg de jack voor het bestellen op een 1:1-afdruk van de print om de pennen te controleren.
+- Soldeer eerst de lage onderdelen (weerstanden, diodes, keramische condensatoren), dan het IC-voetje, de 78L05, de headers, de elco en de connectoren. Monteer Q1 als laatste, met het koellichaam naar de rand: de omtrek staat op de opdruk.
+- Meet voordat je de LM358 plaatst of er 5 V op J4/J5 staat en of er geen kortsluiting is tussen +12V en GND.
+
+De KiCad-bestanden (`maglev.kicad_pro`, `.kicad_sch`, `.kicad_pcb`) openen in KiCad 7 of nieuwer. In `scripts/` staan de scripts waarmee schema en print zijn gegenereerd. Het DRC-rapport geeft geen open verbindingen en geen clearance-fouten.
 
 ## Het Xcos-model
 
@@ -231,3 +276,4 @@ Let ook op:
 | `support/schema/` | aansluitschema, opstelling en veldtekening (svg en png) |
 | `support/fritzing/` | Fritzing-breadboard (`.fzz` en png) |
 | `support/globe/` | STL- en 3MF-bestanden van de globe en `maak_globe.py` |
+| `support/kicad/` | KiCad-schema en printplaat, Gerbers, componentenlijst en generatorscripts |
