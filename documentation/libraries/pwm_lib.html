@@ -1,0 +1,508 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="nl" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PWM-bibliotheek &mdash; Realtime Software Engineering Workshop 0.1 documentatie</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+
+  
+      <script src="../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../_static/documentation_options.js?v=a57088fb"></script>
+      <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script src="../../_static/translations.js?v=e4d38c6a"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Zoeken" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Realtime Software Engineering Workshop
+              <img src="../../_static/avans-hogeschool-logo.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Zoek in documentatie" aria-label="Zoek in documentatie" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigatiemenu">
+              <p class="caption" role="heading"><span class="caption-text">Inhoudsopgave:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../overview.html">Inleiding</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../node_mcu.html">Systeemoverzicht NodeMCU-shield</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../install.html">Visual Studio Code en PlatformIO</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_1.html">Opdracht 1: Installatie van de software</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_2.html">Opdracht 2: Tasks en priorities in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_3.html">Opdracht 3: Mutual exclusion en task synchronisation in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_4.html">Opdracht 4: Producers, consumers en queues in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_5.html">Opdracht 5: Interrupts in FreeRTOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../assignment_6.html">Opdracht 6:</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../scilab_xcos.html">Scilab/Xcos: realtime HIL met de NodeMCU</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../libraries.html">Softwarebibliotheken</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Voorbeeldprogramma’s</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../regelingen.html">Regelingen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../systeemtests.html">Systeemtests</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Veelgestelde vragen</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../teacher_manual.html">Docentenhandleiding</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Navigatiemenu voor mobiel" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Realtime Software Engineering Workshop</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Paginanavigatie">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">PWM-bibliotheek</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../_sources/documentation/libraries/pwm_lib.md.txt" rel="nofollow"> Bekijk paginabron</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="pwm-bibliotheek">
+<h1>PWM-bibliotheek<a class="headerlink" href="#pwm-bibliotheek" title="Link to this heading"></a></h1>
+<section id="overzicht">
+<h2>Overzicht<a class="headerlink" href="#overzicht" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pwm_lib</span></code> stuurt actuatoren aan met <a class="reference external" href="https://nl.wikipedia.org/wiki/Pulsbreedtemodulatie">PWM</a> op de digitale uitgangen van het shield (connector J9):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Klasse</p></th>
+<th class="head"><p>Waarvoor</p></th>
+<th class="head"><p>Bereik</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pwm_output</span></code></p></td>
+<td><p>lamp, of motor in één richting (unipolair), via een MOSFET-module</p></td>
+<td><p>duty cycle 0 … 1</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">h_bridge</span></code></p></td>
+<td><p>motor in twee richtingen (bipolair) via een H-brug</p></td>
+<td><p>snelheid −1 … +1, het teken is de draairichting</p></td>
+</tr>
+</tbody>
+</table>
+<p>Het PWM-signaal wordt gemaakt door de LEDC-hardware van de ESP32 en kost dus geen rekentijd.</p>
+</section>
+<section id="api">
+<h2>API<a class="headerlink" href="#api" title="Link to this heading"></a></h2>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">pwm_output</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">Init</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bitNumber</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PWM_DEFAULT_FREQUENCY</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">maxDuty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0f</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">SetDuty</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">duty</span><span class="p">);</span><span class="w">      </span><span class="c1">// 0 .. 1</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="nf">GetDuty</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">Stop</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">h_bridge</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// L298N: ENA, IN1, IN2</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">InitEnInIn</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bitEn</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bitIn1</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bitIn2</span><span class="p">,</span>
+<span class="w">                    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PWM_DEFAULT_FREQUENCY</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">maxDuty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0f</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// IBT-4: IN1, IN2</span>
+<span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="nf">InitInIn</span><span class="p">(</span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bitIn1</span><span class="p">,</span><span class="w"> </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">bitIn2</span><span class="p">,</span>
+<span class="w">                  </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">frequency</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PWM_DEFAULT_FREQUENCY</span><span class="p">,</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">maxDuty</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1.0f</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">SetSpeed</span><span class="p">(</span><span class="kt">float</span><span class="w"> </span><span class="n">speed</span><span class="p">);</span><span class="w">    </span><span class="c1">// -1 .. +1</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="nf">GetSpeed</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">Stop</span><span class="p">(</span><span class="kt">void</span><span class="p">);</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Betekenis</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bit...</span></code></p></td>
+<td><p>DO-bit 0 … 5, zoals in <a class="reference internal" href="dio_lib.html"><span class="std std-doc">dio_lib</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">frequency</span></code></p></td>
+<td><p>PWM-frequentie, 10 … 40000 Hz, standaard 1000 Hz</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">maxDuty</span></code></p></td>
+<td><p>begrenzing van de duty cycle, bijvoorbeeld <code class="docutils literal notranslate"><span class="pre">0.5</span></code> voor een motor van 6 V op een voeding van 12 V</p></td>
+</tr>
+</tbody>
+</table>
+<p>De <code class="docutils literal notranslate"><span class="pre">Init</span></code>-functies geven <code class="docutils literal notranslate"><span class="pre">false</span></code> als een parameter niet klopt of als de uitgang al als PWM in gebruik is.</p>
+</section>
+<section id="gebruik">
+<h2>Gebruik<a class="headerlink" href="#gebruik" title="Link to this heading"></a></h2>
+<div class="highlight-cpp notranslate"><div class="highlight"><pre><span></span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;dio_lib.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;pwm_lib.h&quot;</span>
+
+<span class="n">dio_device</span><span class="w"> </span><span class="n">dio</span><span class="p">;</span>
+<span class="n">pwm_output</span><span class="w"> </span><span class="n">lamp</span><span class="p">;</span>
+<span class="n">h_bridge</span><span class="w"> </span><span class="n">motor</span><span class="p">;</span>
+
+<span class="n">dio</span><span class="p">.</span><span class="n">Init</span><span class="p">();</span><span class="w">                        </span><span class="c1">// altijd vóór de PWM</span>
+<span class="n">lamp</span><span class="p">.</span><span class="n">Init</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span><span class="w">                      </span><span class="c1">// DO-bit 5</span>
+<span class="n">motor</span><span class="p">.</span><span class="n">InitEnInIn</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">);</span><span class="w">         </span><span class="c1">// L298N: ENA = bit 0, IN1 = bit 1, IN2 = bit 2</span>
+
+<span class="n">lamp</span><span class="p">.</span><span class="n">SetDuty</span><span class="p">(</span><span class="mf">0.25f</span><span class="p">);</span><span class="w">               </span><span class="c1">// 25 %</span>
+<span class="n">motor</span><span class="p">.</span><span class="n">SetSpeed</span><span class="p">(</span><span class="mf">0.6f</span><span class="p">);</span><span class="w">              </span><span class="c1">// vooruit, 60 %</span>
+<span class="n">motor</span><span class="p">.</span><span class="n">SetSpeed</span><span class="p">(</span><span class="mf">-0.6f</span><span class="p">);</span><span class="w">             </span><span class="c1">// achteruit, 60 %</span>
+<span class="n">motor</span><span class="p">.</span><span class="n">Stop</span><span class="p">();</span>
+</pre></div>
+</div>
+<p>Voor een IBT-4 gebruik je <code class="docutils literal notranslate"><span class="pre">motor.InitInIn(3,</span> <span class="pre">4);</span></code> (IN1 = bit 3, IN2 = bit 4).</p>
+</section>
+<section id="aansluiten">
+<h2>Aansluiten<a class="headerlink" href="#aansluiten" title="Link to this heading"></a></h2>
+<p>De uitgangen zijn gebufferd (74HCTC245) en geven <strong>0–5 V</strong> op connector <strong>J9</strong> (DE9-bus). Een uitgang levert alleen een stuursignaal: sluit een lamp of motor nooit direct op J9 aan.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>DO-bit</p></th>
+<th class="head"><p>0</p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>3</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>5</p></th>
+<th class="head"><p>GND</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>J9 pin</p></td>
+<td><p>1</p></td>
+<td><p>6</p></td>
+<td><p>2</p></td>
+<td><p>7</p></td>
+<td><p>3</p></td>
+<td><p>8</p></td>
+<td><p>4, 5, 9</p></td>
+</tr>
+<tr class="row-odd"><td><p>GPIO op de ESP32</p></td>
+<td><p>25</p></td>
+<td><p>26</p></td>
+<td><p>27</p></td>
+<td><p>14</p></td>
+<td><p>12</p></td>
+<td><p>13</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p>Elke uitgang heeft een led op het shield, dus je kunt de PWM ook zonder module controleren. Tijdens het opstarten houden weerstanden van 4,7 kΩ de ingangen van de buffer laag: de actuatoren blijven uit tot de software ze inschakelt.</p>
+<div class="admonition important">
+<p class="admonition-title">Belangrijk</p>
+<p>Verbind de GND van J9 (pin 5) altijd met de GND van de module. Geef de motor of lamp een eigen voeding, niet de 5 V van het shield.</p>
+</div>
+<section id="lamp-of-motor-in-een-richting-mosfet-module">
+<span id="lamp-of-motor-in-één-richting-mosfet-module"></span><h3>Lamp of motor in één richting: MOSFET-module<a class="headerlink" href="#lamp-of-motor-in-een-richting-mosfet-module" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>J9</p></th>
+<th class="head"><p>Module</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>pin 8 (bit 5)</p></td>
+<td><p>stuuringang (SIG, IN, PWM)</p></td>
+</tr>
+<tr class="row-odd"><td><p>pin 5</p></td>
+<td><p>GND</p></td>
+</tr>
+</tbody>
+</table>
+<p>Gebruik een module die met 5 V volledig inschakelt. Bij een motor (of andere spoel) is een vrijloopdiode over de motor nodig, als die niet op de module zit. De module moet <strong>actief hoog</strong> zijn; bij een actief lage module brandt de lamp juist als de uitgang laag is.</p>
+</section>
+<section id="l298n-module">
+<h3>L298N-module<a class="headerlink" href="#l298n-module" title="Link to this heading"></a></h3>
+<p>De PWM staat op ENA, de richting op IN1 en IN2. <strong>Haal de jumper van ENA af</strong>, anders staat de brug altijd op 100 %.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>J9</p></th>
+<th class="head"><p>L298N</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>pin 1 (bit 0)</p></td>
+<td><p>ENA</p></td>
+</tr>
+<tr class="row-odd"><td><p>pin 6 (bit 1)</p></td>
+<td><p>IN1</p></td>
+</tr>
+<tr class="row-even"><td><p>pin 2 (bit 2)</p></td>
+<td><p>IN2</p></td>
+</tr>
+<tr class="row-odd"><td><p>pin 5</p></td>
+<td><p>GND</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">SetSpeed</span></code></p></th>
+<th class="head"><p>ENA</p></th>
+<th class="head"><p>IN1</p></th>
+<th class="head"><p>IN2</p></th>
+<th class="head"><p>Motor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>positief</p></td>
+<td><p>PWM</p></td>
+<td><p>1</p></td>
+<td><p>0</p></td>
+<td><p>vooruit</p></td>
+</tr>
+<tr class="row-odd"><td><p>negatief</p></td>
+<td><p>PWM</p></td>
+<td><p>0</p></td>
+<td><p>1</p></td>
+<td><p>achteruit</p></td>
+</tr>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>loopt uit</p></td>
+</tr>
+</tbody>
+</table>
+<p>Een tweede motor sluit je op dezelfde manier aan op ENB, IN3 en IN4, met bit 3, 4 en 5. Over de L298N valt al gauw 2 V of meer, dus de motor krijgt minder dan de voedingsspanning.</p>
+<p>Heb je te weinig uitgangen, laat dan de ENA-jumper zitten en gebruik <code class="docutils literal notranslate"><span class="pre">InitInIn</span></code> met alleen IN1 en IN2.</p>
+</section>
+<section id="ibt-4">
+<h3>IBT-4<a class="headerlink" href="#ibt-4" title="Link to this heading"></a></h3>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>J9</p></th>
+<th class="head"><p>IBT-4</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>pin 7 (bit 3)</p></td>
+<td><p>IN1</p></td>
+</tr>
+<tr class="row-odd"><td><p>pin 3 (bit 4)</p></td>
+<td><p>IN2</p></td>
+</tr>
+<tr class="row-even"><td><p>pin 5</p></td>
+<td><p>GND</p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">SetSpeed</span></code></p></th>
+<th class="head"><p>IN1</p></th>
+<th class="head"><p>IN2</p></th>
+<th class="head"><p>Motor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>positief</p></td>
+<td><p>PWM</p></td>
+<td><p>0</p></td>
+<td><p>vooruit</p></td>
+</tr>
+<tr class="row-odd"><td><p>negatief</p></td>
+<td><p>0</p></td>
+<td><p>PWM</p></td>
+<td><p>achteruit</p></td>
+</tr>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>stop</p></td>
+</tr>
+</tbody>
+</table>
+<p>Verkopers geven een motorspanning van 5–15 V op. Een officiële datasheet van de module is er niet: controleer de aansluitingen en de maximale spanning op je eigen exemplaar, en meet of de motor bij 0/0 uitloopt of remt.</p>
+</section>
+<section id="ibt-2-bts7960">
+<h3>IBT-2 (BTS7960)<a class="headerlink" href="#ibt-2-bts7960" title="Link to this heading"></a></h3>
+<p>De IBT-2 wordt op dezelfde manier aangestuurd als de IBT-4: PWM op RPWM voor vooruit, PWM op LPWM voor achteruit. Je gebruikt dus ook <code class="docutils literal notranslate"><span class="pre">InitInIn</span></code> (en in Xcos <code class="docutils literal notranslate"><span class="pre">NODEMCU_HBRIDGE</span></code> type 2). Daarnaast heeft de module twee enable-ingangen, R_EN en L_EN, die hoog moeten zijn, en een eigen 5 V-voeding voor de logica (VCC).</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>J9</p></th>
+<th class="head"><p>IBT-2 (8-polige header)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>pin 7 (bit 3)</p></td>
+<td><p>1 RPWM</p></td>
+</tr>
+<tr class="row-odd"><td><p>pin 3 (bit 4)</p></td>
+<td><p>2 LPWM</p></td>
+</tr>
+<tr class="row-even"><td><p>5 V</p></td>
+<td><p>3 R_EN en 4 L_EN, aan elkaar</p></td>
+</tr>
+<tr class="row-odd"><td><p>—</p></td>
+<td><p>5 R_IS en 6 L_IS (stroommeting, niet aansluiten)</p></td>
+</tr>
+<tr class="row-even"><td><p>5 V</p></td>
+<td><p>7 VCC</p></td>
+</tr>
+<tr class="row-odd"><td><p>pin 5</p></td>
+<td><p>8 GND</p></td>
+</tr>
+</tbody>
+</table>
+<p>Voor de 5 V kun je J7 pin 5 gebruiken (de encodervoeding); de logica van de IBT-2 gebruikt maar een paar mA.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p><code class="docutils literal notranslate"><span class="pre">SetSpeed</span></code></p></th>
+<th class="head"><p>RPWM</p></th>
+<th class="head"><p>LPWM</p></th>
+<th class="head"><p>Motor</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>positief</p></td>
+<td><p>PWM</p></td>
+<td><p>0</p></td>
+<td><p>vooruit</p></td>
+</tr>
+<tr class="row-odd"><td><p>negatief</p></td>
+<td><p>0</p></td>
+<td><p>PWM</p></td>
+<td><p>achteruit</p></td>
+</tr>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>0</p></td>
+<td><p>remt (beide lage schakelaars aan)</p></td>
+</tr>
+</tbody>
+</table>
+<ul class="simple">
+<li><p>Bij 0/0 wordt de motor kortgesloten en <strong>remt</strong> hij, anders dan bij de L298N. Wil je dat de motor bij het stoppen uitloopt, sluit R_EN en L_EN dan aan op een vrij DO-bit (bijv. bit 5) en zet dat met <code class="docutils literal notranslate"><span class="pre">pinMode</span></code>/<code class="docutils literal notranslate"><span class="pre">digitalWrite</span></code> hoog, of in Xcos met een <code class="docutils literal notranslate"><span class="pre">NODEMCU_DO</span></code>-blok met een constante 1. Na het stoppen gaat het bit laag en schakelt de brug helemaal uit.</p></li>
+<li><p>De motorspanning is 6–27 V; de module kan veel stroom leveren (tientallen ampère). Zet een zekering in de motorvoeding en verbind de GND van de voeding met GND van het board.</p></li>
+<li><p>Kies een PWM-frequentie van 1–20 kHz; de BTS7960 is gemaakt voor maximaal ongeveer 25 kHz.</p></li>
+</ul>
+<p>Andere bruggen met twee PWM-ingangen werken op dezelfde manier.</p>
+</section>
+</section>
+<section id="pwm-frequentie-kiezen">
+<h2>PWM-frequentie kiezen<a class="headerlink" href="#pwm-frequentie-kiezen" title="Link to this heading"></a></h2>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Actuator</p></th>
+<th class="head"><p>Frequentie</p></th>
+<th class="head"><p>Waarom</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Lamp of led</p></td>
+<td><p>500 – 1000 Hz</p></td>
+<td><p>geen zichtbaar knipperen</p></td>
+</tr>
+<tr class="row-odd"><td><p>Motor via L298N</p></td>
+<td><p>1 – 5 kHz</p></td>
+<td><p>de bipolaire transistors schakelen traag; hoger geeft meer verlies en warmte</p></td>
+</tr>
+<tr class="row-even"><td><p>Motor via MOSFET-brug (IBT-4, IBT-2)</p></td>
+<td><p>1 – 20 kHz</p></td>
+<td><p>vanaf ongeveer 16 kHz hoor je de PWM niet meer</p></td>
+</tr>
+</tbody>
+</table>
+<p>Dit zijn richtwaarden. Wordt de module heet, verlaag dan de frequentie. De resolutie hangt van de frequentie af: 14 bits tot ongeveer 4,8 kHz, 11 bits bij 20 kHz en 10 bits bij 40 kHz.</p>
+</section>
+<section id="testprogramma">
+<h2>Testprogramma<a class="headerlink" href="#testprogramma" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">workspace/tests/pwm_output</span></code> test de bibliotheek met alle zes uitgangen: een L298N op bit 0, 1, 2, een IBT-4 op bit 3, 4 en een lamp op bit 5. Na het opstarten staat alles uit. Commando’s in de seriële monitor (115200 baud):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Commando</p></th>
+<th class="head"><p>Actie</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lamp</span> <span class="pre">40</span></code></p></td>
+<td><p>lamp op 40 % (0 … 100)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">l298</span> <span class="pre">-50</span></code></p></td>
+<td><p>motor op de L298N op 50 %, achteruit (−100 … 100)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ibt4</span> <span class="pre">50</span></code></p></td>
+<td><p>motor op de IBT-4 op 50 %, vooruit (−100 … 100)</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">demo</span></code></p></td>
+<td><p>lamp dimt op en neer, beide motoren draaien heen en weer</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stop</span></code></p></td>
+<td><p>alles direct uit</p></td>
+</tr>
+</tbody>
+</table>
+<p>Voer de test eerst uit zonder modules en kijk naar de leds op het shield. Is de voedingsspanning hoger dan de motorspanning, verlaag dan eerst <code class="docutils literal notranslate"><span class="pre">MAX_DUTY</span></code> in <code class="docutils literal notranslate"><span class="pre">main.cpp</span></code>.</p>
+</section>
+<section id="opmerkingen">
+<h2>Opmerkingen<a class="headerlink" href="#opmerkingen" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Gebruik een uitgang óf als PWM óf als gewone digitale uitgang. <code class="docutils literal notranslate"><span class="pre">SetBit()</span></code> en <code class="docutils literal notranslate"><span class="pre">SetOutput()</span></code> van <code class="docutils literal notranslate"><span class="pre">dio_lib</span></code> hebben geen effect op een PWM-uitgang.</p></li>
+<li><p>Roep <code class="docutils literal notranslate"><span class="pre">dio_device::Init()</span></code> niet opnieuw aan na de <code class="docutils literal notranslate"><span class="pre">Init</span></code> van de PWM: dan worden de pinnen weer gewone uitgangen.</p></li>
+<li><p>Laat een motor niet in één stap van vol vooruit naar vol achteruit gaan: dat geeft een zeer grote stroom. Het testprogramma gebruikt daarom een helling van 1 seconde van 0 naar 100 %.</p></li>
+<li><p>De bibliotheek heeft geen time-out. Stopt je taak, dan houdt de uitgang de laatste duty cycle; roep dus <code class="docutils literal notranslate"><span class="pre">Stop()</span></code> aan als je klaar bent.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Gerard Harkema.</p>
+  </div>
+
+  Gebouwd met <a href="https://www.sphinx-doc.org/">Sphinx</a> met een
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">thema</a>
+    geleverd door <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
