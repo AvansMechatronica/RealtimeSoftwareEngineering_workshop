@@ -134,13 +134,13 @@ Een H-brug zoals de L298N-module, de IBT-4 of de IBT-2 (BTS7960). De ingang is Ã
 
 | Parameter | Betekenis |
 | --- | --- |
-| Type | `1` = L298N (PWM op EN, richting op IN1/IN2), `2` = IBT-4 of IBT-2 (PWM op IN1/RPWM of IN2/LPWM) |
-| Bits | Type 1: `[EN IN1 IN2]`, standaard `[0 1 2]`. Type 2: `[IN1 IN2]`, bijv. `[0 1]`. |
+| Type | `1` = L298N (PWM op EN, richting op IN1/IN2), `2` = IBT-4 (PWM op IN1 of IN2), `3` = IBT-2 (PWM op RPWM of LPWM, plus een enable-bit) |
+| Bits | Type 1: `[EN IN1 IN2]`, standaard `[0 1 2]`. Type 2: `[IN1 IN2]`, bijv. `[0 1]`. Type 3: `[RPWM LPWM EN]`, bijv. `[3 4 5]`. |
 | Ingangswaarde voor 100 % | Snelheid = ingang / deze waarde, begrensd op âˆ’maximum..+maximum. Vul de voedingsspanning van de brug in om een regelaar in volt te laten rekenen. |
 | PWM-frequentie [Hz] | zoals bij NODEMCU_PWM |
 | Maximale duty cycle | zoals bij NODEMCU_PWM |
 
-De IBT-2 gebruik je met type 2, net als de IBT-4: RPWM op het eerste bit, LPWM op het tweede. Zet R_EN en L_EN op 5 V, of op een eigen DO-bit met een `NODEMCU_DO`-blok en een constante 1. Met dat laatste schakelt de brug na het stoppen helemaal uit; anders remt de motor. Zie [Aansluiten](../libraries/pwm_lib.md#ibt-2-bts7960).
+Bij de IBT-2 (type 3) gaan R_EN en L_EN samen op het derde bit. Dat bit is hoog zolang het model draait; bij snelheid 0 remt de motor. Na het stoppen gaat het laag en loopt de motor uit. Heb je geen bit over, zet R_EN en L_EN dan op 5 V en gebruik type 2. Zie [Aansluiten](../libraries/pwm_lib.md#ibt-2-bts7960).
 
 Voor beide blokken geldt:
 

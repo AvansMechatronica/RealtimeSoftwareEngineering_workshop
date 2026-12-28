@@ -30,6 +30,9 @@ public:
     // IBT-4: IN1, IN2
     bool InitInIn(uint8_t bitIn1, uint8_t bitIn2,
                   uint32_t frequency = PWM_DEFAULT_FREQUENCY, float maxDuty = 1.0f);
+    // IBT-2 (BTS7960): RPWM, LPWM, en R_EN + L_EN samen op één bit
+    bool InitInInEn(uint8_t bitRpwm, uint8_t bitLpwm, uint8_t bitEn,
+                    uint32_t frequency = PWM_DEFAULT_FREQUENCY, float maxDuty = 1.0f);
     void SetSpeed(float speed);    // -1 .. +1
     float GetSpeed(void);
     void Stop(void);
@@ -64,7 +67,7 @@ motor.SetSpeed(-0.6f);             // achteruit, 60 %
 motor.Stop();
 ```
 
-Voor een IBT-4 gebruik je `motor.InitInIn(3, 4);` (IN1 = bit 3, IN2 = bit 4).
+Voor een IBT-4 gebruik je `motor.InitInIn(3, 4);` (IN1 = bit 3, IN2 = bit 4), voor een IBT-2 `motor.InitInInEn(3, 4, 5);` (RPWM = bit 3, LPWM = bit 4, R_EN en L_EN = bit 5).
 
 ## Aansluiten
 
@@ -129,26 +132,28 @@ Verkopers geven een motorspanning van 5–15 V op. Een officiële datasheet van 
 
 ### IBT-2 (BTS7960)
 
-De IBT-2 wordt op dezelfde manier aangestuurd als de IBT-4: PWM op RPWM voor vooruit, PWM op LPWM voor achteruit. Je gebruikt dus ook `InitInIn` (en in Xcos `NODEMCU_HBRIDGE` type 2). Daarnaast heeft de module twee enable-ingangen, R_EN en L_EN, die hoog moeten zijn, en een eigen 5 V-voeding voor de logica (VCC).
+De IBT-2 wordt aangestuurd zoals de IBT-4: PWM op RPWM voor vooruit, PWM op LPWM voor achteruit. Daarnaast heeft de module twee enable-ingangen, R_EN en L_EN, en een eigen 5 V-voeding voor de logica (VCC). Verbind R_EN en L_EN met elkaar en sluit ze aan op een derde DO-bit; gebruik dan `InitInInEn` (in Xcos `NODEMCU_HBRIDGE` type 3).
 
 | J9 | IBT-2 (8-polige header) |
 | --- | --- |
 | pin 7 (bit 3) | 1 RPWM |
 | pin 3 (bit 4) | 2 LPWM |
-| 5 V | 3 R_EN en 4 L_EN, aan elkaar |
+| pin 8 (bit 5) | 3 R_EN en 4 L_EN, aan elkaar |
 | — | 5 R_IS en 6 L_IS (stroommeting, niet aansluiten) |
 | 5 V | 7 VCC |
 | pin 5 | 8 GND |
 
 Voor de 5 V kun je J7 pin 5 gebruiken (de encodervoeding); de logica van de IBT-2 gebruikt maar een paar mA.
 
-| `SetSpeed` | RPWM | LPWM | Motor |
-| --- | --- | --- | --- |
-| positief | PWM | 0 | vooruit |
-| negatief | 0 | PWM | achteruit |
-| 0 | 0 | 0 | remt (beide lage schakelaars aan) |
+| Aanroep | RPWM | LPWM | R_EN, L_EN | Motor |
+| --- | --- | --- | --- | --- |
+| `SetSpeed` positief | PWM | 0 | 1 | vooruit |
+| `SetSpeed` negatief | 0 | PWM | 1 | achteruit |
+| `SetSpeed(0)` | 0 | 0 | 1 | **remt** (beide lage schakelaars aan) |
+| `Stop()`, en vóór de eerste `SetSpeed` | 0 | 0 | 0 | brug uit, motor loopt uit |
 
-- Bij 0/0 wordt de motor kortgesloten en **remt** hij, anders dan bij de L298N. Wil je dat de motor bij het stoppen uitloopt, sluit R_EN en L_EN dan aan op een vrij DO-bit (bijv. bit 5) en zet dat met `pinMode`/`digitalWrite` hoog, of in Xcos met een `NODEMCU_DO`-blok met een constante 1. Na het stoppen gaat het bit laag en schakelt de brug helemaal uit.
+- Bij snelheid 0 wordt de motor kortgesloten en remt hij, anders dan bij de L298N. `Stop()` zet de enables laag: dan schakelt de brug helemaal uit. In Xcos gebeurt dat bij het stoppen van het model (`q`).
+- Heb je geen bit over, sluit R_EN en L_EN dan aan op 5 V en gebruik `InitInIn(3, 4)` (in Xcos type 2). De brug staat dan altijd aan en de motor remt ook na het stoppen.
 - De motorspanning is 6–27 V; de module kan veel stroom leveren (tientallen ampère). Zet een zekering in de motorvoeding en verbind de GND van de voeding met GND van het board.
 - Kies een PWM-frequentie van 1–20 kHz; de BTS7960 is gemaakt voor maximaal ongeveer 25 kHz.
 
@@ -166,7 +171,7 @@ Dit zijn richtwaarden. Wordt de module heet, verlaag dan de frequentie. De resol
 
 ## Testprogramma
 
-`workspace/tests/pwm_output` test de bibliotheek met alle zes uitgangen: een L298N op bit 0, 1, 2, een IBT-4 op bit 3, 4 en een lamp op bit 5. Na het opstarten staat alles uit. Commando's in de seriële monitor (115200 baud):
+`workspace/tests/pwm_output` test de bibliotheek met alle zes uitgangen: een L298N op bit 0, 1, 2, een IBT-4 op bit 3, 4 en een lamp op bit 5. Zet je in `main.cpp` `USE_IBT2` op `1`, dan stuurt het een IBT-2 aan op bit 3, 4, 5 in plaats van de IBT-4 en de lamp; het commando `ibt4` geldt dan voor de IBT-2. Na het opstarten staat alles uit. Commando's in de seriële monitor (115200 baud):
 
 | Commando | Actie |
 | --- | --- |

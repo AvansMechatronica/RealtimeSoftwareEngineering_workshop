@@ -18,7 +18,8 @@
 // voorzichtig af (begin laag)!
 //
 // IBT-4 in plaats van L298N: zet in de context brug_type = 2 en
-// brug_bits = [0 1].
+// brug_bits = [0 1]. IBT-2: brug_type = 3 en brug_bits = [0 1 2]
+// (RPWM, LPWM, R_EN en L_EN samen).
 //
 // Gebruik: exec nodemcu_loader.sce; daarna exec dit script.
 

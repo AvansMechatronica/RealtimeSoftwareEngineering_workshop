@@ -123,8 +123,8 @@ nodemcu_set("snelheid", 0.3)    // -1 .. 1, het teken is de draairichting
 | Context | Standaard | Betekenis |
 | --- | --- | --- |
 | `f_lamp` | 0.5 | dimfrequentie van de lamp [Hz] |
-| `brug_type` | 1 | `1` = L298N, `2` = IBT-4 of IBT-2 |
-| `brug_bits` | `[0 1 2]` | DO-bits van de H-brug; bij de IBT-4 bijv. `[0 1]` |
+| `brug_type` | 1 | `1` = L298N, `2` = IBT-4, `3` = IBT-2 |
+| `brug_bits` | `[0 1 2]` | DO-bits van de H-brug; bij de IBT-4 bijv. `[0 1]`, bij de IBT-2 `[0 1 2]` (RPWM, LPWM, EN) |
 
 ## Voorbeeld 9: positieregeling met H-brug
 
