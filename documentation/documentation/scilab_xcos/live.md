@@ -168,6 +168,41 @@ Hieronder de stappen voor **USB**. Bij WiFi sla je stap 2 en 3 over en verbind j
 
 ![Live grafieken in Scilab (demo-modus)](../../images/xcos_live_grafieken.png)
 
+## Parameters opslaan en laden
+
+Heb je een goede instelling gevonden, bewaar die dan in een bestand. Na een herstart gebruikt het board namelijk weer de beginwaarden uit de NODEMCU_PARAM-blokken.
+
+Rechtsboven in het venster van `nodemcu_live()` staan twee knoppen:
+
+- **Opslaan** schrijft de huidige waarden van alle parameters naar een bestand.
+- **Laden** leest een bestand, stuurt de waarden **direct** naar het board en zet de schuifregelaars gelijk.
+
+Vanuit de console, zonder venster, kan het ook:
+
+```scilab
+nodemcu_save_params("pid_goed.txt")
+nodemcu_load_params("pid_goed.txt")
+```
+
+Het is een gewoon tekstbestand, dat je ook met een teksteditor kunt maken of aanpassen. Regels met `#` zijn commentaar; gebruik een decimale **punt**:
+
+```text
+# NodeMCU HIL parameters, 29-12-2026 08:50
+Kp = 0.5
+Ki = 1.2
+Kd = 0.01
+```
+
+- Bij een fout in het bestand verandert er niets op het board.
+- Het board begrenst ook geladen waarden op [min, max].
+- Parameters die het model niet heeft, worden overgeslagen. Parameters die niet in het bestand staan, houden hun waarde. Je krijgt daar een melding van.
+- Zolang het bestandsvenster open is, staan de grafieken stil. Het board regelt gewoon door. In de grafiek zie je daarna een rechte lijn over de gemiste tijd.
+- De beginwaarden in je diagram veranderen niet. Wil je een instelling vast in het model, neem de waarden dan over in de NODEMCU_PARAM-blokken en genereer en flash opnieuw.
+
+:::{warning}
+Bij het laden veranderen de parameters kort na elkaar, met een sprong. Controleer bij een motor of een ander bewegend proces eerst of het bestand bij dit model hoort.
+:::
+
 ## Testen zonder board: demo-modus
 
 Met `--demo` doet de bridge zich voor als een board met drie testsignalen en twee parameters, `A` (amplitude) en `f` (frequentie):
@@ -203,10 +238,12 @@ In Scilab werkt dan alles precies zoals met een echt board: `nodemcu_live()` too
 | `nodemcu_wifi(modus, naam, wachtwoord)` | verbinding kiezen: `"usb"`, `"netwerk"` of `"hotspot"`; daarna bouwen en flashen |
 | `nodemcu_disconnect()` | verbinding sluiten |
 | `nodemcu_reconnect(host, poort)` | opnieuw verbinden na een herstart van het board; `nodemcu_live`, `nodemcu_params`, `nodemcu_get` en `nodemcu_set` doen dit zelf |
-| `nodemcu_live(venster, duur)` | live venster met grafieken, de gemiddelde waarde per signaal over 0,5 s en schuifregelaars; `venster` = getoonde tijd in s (standaard 5, ook bij `0`), `duur` = stop na zoveel s (0 = tot je het venster sluit) |
+| `nodemcu_live(venster, duur)` | live venster met grafieken, de gemiddelde waarde per signaal over 0,5 s, schuifregelaars en de knoppen *Opslaan* en *Laden*; `venster` = getoonde tijd in s (standaard 5, ook bij `0`), `duur` = stop na zoveel s (0 = tot je het venster sluit) |
 | `nodemcu_params()` | lijst van parameters; `[namen, w] = nodemcu_params()` met `w = [waarde min max]` |
 | `nodemcu_set(naam, waarde)` | parameter zetten, geeft de toegepaste waarde |
 | `nodemcu_get(naam)` | parameter lezen |
+| `nodemcu_save_params(bestand)` | alle parameterwaarden opslaan in een tekstbestand; zonder `bestand` verschijnt een bestandsvenster |
+| `nodemcu_load_params(bestand)` | parameterwaarden uit een bestand naar het board sturen; zonder `bestand` verschijnt een bestandsvenster |
 | `nodemcu_send(tekst)` | willekeurig commando naar het board, bijv. `"s"`, `"p"` of `"q"` |
 
 ## Protocol

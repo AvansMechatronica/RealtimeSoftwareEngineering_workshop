@@ -7,6 +7,8 @@
 //     0,5 s, elke 0,5 s bijgewerkt;
 //   - rechts: een schuifregelaar per live parameter (NODEMCU_PARAM-blok).
 //     Verschuiven stuurt direct "set <naam> <waarde>" naar het board.
+//     Met "Opslaan" en "Laden" bewaar je de waarden in een bestand en zet je
+//     ze terug (zie nodemcu_save_params en nodemcu_load_params).
 //
 // Gebruik (eerst tools/nodemcu_bridge.py starten):
 //   nodemcu_live()          // tijdvenster 5 s
@@ -14,8 +16,8 @@
 //   nodemcu_live(5, 30)     // stopt vanzelf na 30 s
 // Stoppen: sluit het venster.
 //
-// Revision: V0.2
-// Modified: 15-12-2026
+// Revision: V0.3
+// Modified: 29-12-2026
 
 function f = nodemcu_live(window, duration, visible)
     if ~exists("window", "local") then
@@ -57,9 +59,23 @@ function f = nodemcu_live(window, duration, visible)
               "position", [plotw - valuew, 0.955, valuew, 0.035]);
 
     sliders = list(); vtexts = list(); lastsent = zeros(np, 1);
-    uicontrol(f, "style", "text", "string", "Live parameters", ..
-              "fontweight", "bold", "position", [panelx, 560, 240, 22], ..
+    uicontrol(f, "style", "text", "string", "Parameters", ..
+              "fontweight", "bold", "position", [panelx, 556, 70, 22], ..
               "backgroundcolor", [1 1 1]);
+    // De knoppen zetten alleen een vlag; de lus hieronder doet het werk, zodat
+    // er nooit twee dingen tegelijk van de verbinding lezen.
+    // callback_type 10: anders wacht Scilab met de callback tot de lus klaar is.
+    if np > 0 then
+        bsave = uicontrol(f, "style", "pushbutton", "string", "Opslaan", ..
+                  "position", [panelx + 72, 556, 82, 22], "margins", [0 0 0 0], "userdata", 0, ..
+                  "callback", "set(gcbo, ""userdata"", 1);", "callback_type", 10);
+        bload = uicontrol(f, "style", "pushbutton", "string", "Laden", ..
+                  "position", [panelx + 158, 556, 82, 22], "margins", [0 0 0 0], "userdata", 0, ..
+                  "callback", "set(gcbo, ""userdata"", 1);", "callback_type", 10);
+        fstatus = uicontrol(f, "style", "text", "fontsize", 9, "string", "", ..
+                  "position", [panelx, 540, 240, 15], "backgroundcolor", [1 1 1]);
+    end
+    paramdir = pwd();           // map waarin de bestandsvensters openen
     if np == 0 then
         uicontrol(f, "style", "text", "string", "(geen NODEMCU_PARAM-blokken)", ..
                   "position", [panelx, 530, 240, 22], "backgroundcolor", [1 1 1]);
@@ -109,17 +125,7 @@ function f = nodemcu_live(window, duration, visible)
             lastrx = toc();
             // na een herstart gelden weer de beginwaarden: schuifregelaars
             // gelijkzetten met wat het board nu gebruikt
-            [pn, pv] = nodemcu_params(%t);
-            for i = 1:np
-                k = find(pn == pnames(i));
-                if k <> [] & is_handle_valid(f) then
-                    hs = sliders(i);
-                    hs.value = pv(k(1), 1);
-                    lastsent(i) = hs.value;
-                    h = vtexts(i);
-                    h.string = msprintf("%.4g", pv(k(1), 1));
-                end
-            end
+            lastsent = nm_sync_sliders(f, pnames, sliders, vtexts, lastsent);
         end
         for i = 1:size(ls, "*")
             l = ls(i);
@@ -235,6 +241,71 @@ function f = nodemcu_live(window, duration, visible)
             end
         end
 
+        // ---- parameters opslaan of laden ---------------------------------------
+        if np > 0 & is_handle_valid(f) then
+            dosave = bsave.userdata == 1;
+            doload = ~dosave & bload.userdata == 1;
+            if dosave | doload then
+                fn = "";
+                notes = [];
+                msg = "";
+                try
+                    if dosave then
+                        fn = uiputfile("*.txt", paramdir, "Parameters opslaan");
+                    else
+                        fn = uigetfile("*.txt", paramdir, "Parameters laden");
+                    end
+                    if fn == [] then
+                        fn = "";
+                    end
+                    if fn <> "" then
+                        paramdir = fileparts(fn);
+                        // wat tijdens het kiezen is binnengekomen overslaan
+                        while size(nodemcu_readlines(2000), "*") == 2000
+                        end
+                        if dosave then
+                            fn = nodemcu_save_params(fn);
+                        else
+                            [fn, notes] = nodemcu_load_params(fn);
+                        end
+                    end
+                catch
+                    msg = lasterror();
+                end
+                lastrx = toc();
+                if ~is_handle_valid(f) then
+                    break       // venster gesloten tijdens het kiezen
+                end
+                // verbinding weg: de volgende ronde verbindt opnieuw en zet dan
+                // ook de schuifregelaars gelijk
+                if doload & fn <> "" & typeof(NODEMCU_CONN) == "st" then
+                    // ook na een fout: laten zien wat het board nu gebruikt
+                    try
+                        lastsent = nm_sync_sliders(f, pnames, sliders, vtexts, lastsent);
+                    catch
+                        msg = lasterror();
+                    end
+                end
+                if msg <> "" then
+                    fstatus.string = "mislukt";
+                    messagebox(msg, "Live parameters", "error");
+                elseif fn <> "" then
+                    [d, name, ext] = fileparts(fn);
+                    if dosave then
+                        fstatus.string = "opgeslagen: " + name + ext;
+                    else
+                        fstatus.string = "geladen: " + name + ext;
+                    end
+                    if notes <> [] then
+                        messagebox(notes, "Parameters geladen", "warning");
+                    end
+                end
+                // pas nu: een tweede klik tijdens het kiezen telt niet
+                bsave.userdata = 0;
+                bload.userdata = 0;
+            end
+        end
+
         // ---- grafieken bijwerken (10x per seconde) ----------------------------
         if toc() - lastdraw > 0.1 & T <> [] & is_handle_valid(f) then
             lastdraw = toc();
@@ -282,5 +353,20 @@ function f = nodemcu_live(window, duration, visible)
             break
         end
         sleep(20);
+    end
+endfunction
+
+// schuifregelaars en getallen gelijkzetten met wat het board nu gebruikt
+function lastsent = nm_sync_sliders(f, pnames, sliders, vtexts, lastsent)
+    [pn, pv] = nodemcu_params(%t);
+    for i = 1:size(pnames, "*")
+        k = find(pn == pnames(i));
+        if k <> [] & is_handle_valid(f) then
+            hs = sliders(i);
+            hs.value = pv(k(1), 1);
+            lastsent(i) = hs.value;
+            h = vtexts(i);
+            h.string = msprintf("%.4g", pv(k(1), 1));
+        end
     end
 endfunction
