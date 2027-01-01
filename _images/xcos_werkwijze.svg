@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#444"/></marker></defs>
+  <rect width="900" height="300" fill="#fff"/>
+  <!-- stappen -->
+  <g>
+    <rect x="15" y="20" width="190" height="95" rx="8" fill="#eef4fb" stroke="#1f5fa8"/>
+    <text x="110" y="44" text-anchor="middle" font-weight="bold" fill="#1f5fa8">1. Tekenen en simuleren</text>
+    <text x="110" y="66" text-anchor="middle">Xcos</text>
+    <text x="110" y="86" text-anchor="middle" font-size="12" fill="#555">klok + superblock</text>
+    <text x="110" y="102" text-anchor="middle" font-size="12" fill="#555">simuleren met scopes</text>
+  </g>
+  <g>
+    <rect x="240" y="20" width="190" height="95" rx="8" fill="#eef4fb" stroke="#1f5fa8"/>
+    <text x="335" y="44" text-anchor="middle" font-weight="bold" fill="#1f5fa8">2. Code genereren</text>
+    <text x="335" y="66" text-anchor="middle">Xcos</text>
+    <text x="335" y="86" text-anchor="middle" font-size="12" fill="#555">rechtsklik superblock →</text>
+    <text x="335" y="102" text-anchor="middle" font-size="12" fill="#555">Code generation</text>
+  </g>
+  <g>
+    <rect x="465" y="20" width="190" height="95" rx="8" fill="#eef4fb" stroke="#1f5fa8"/>
+    <text x="560" y="44" text-anchor="middle" font-weight="bold" fill="#1f5fa8">3. Target klaarzetten</text>
+    <text x="560" y="66" text-anchor="middle">Scilab-console</text>
+    <text x="560" y="86" text-anchor="middle" font-size="12" fill="#555">nodemcu_prepare_target(</text>
+    <text x="560" y="102" text-anchor="middle" font-size="12" fill="#555">scs_m, map, naam)</text>
+  </g>
+  <g>
+    <rect x="690" y="20" width="190" height="95" rx="8" fill="#fdf2ec" stroke="#d9541e"/>
+    <text x="785" y="44" text-anchor="middle" font-weight="bold" fill="#d9541e">4. Bouwen en flashen</text>
+    <text x="785" y="66" text-anchor="middle">PlatformIO</text>
+    <text x="785" y="86" text-anchor="middle" font-size="12" fill="#555">pio run -t upload</text>
+    <text x="785" y="102" text-anchor="middle" font-size="12" fill="#555">klokgenerator aan</text>
+  </g>
+  <line x1="205" y1="67" x2="238" y2="67" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="430" y1="67" x2="463" y2="67" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="655" y1="67" x2="688" y2="67" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+  <!-- bestanden -->
+  <g font-family="Menlo, Consolas, monospace" font-size="12">
+    <rect x="15" y="150" width="190" height="70" rx="6" fill="#fafafa" stroke="#999" stroke-dasharray="4 3"/>
+    <text x="25" y="172">mijn_regeling.zcos</text>
+    <text x="25" y="192" font-family="Helvetica, Arial, sans-serif" fill="#555">het originele diagram</text>
+    <text x="25" y="208" font-family="Helvetica, Arial, sans-serif" fill="#555">(niet overschrijven!)</text>
+
+    <rect x="240" y="150" width="190" height="130" rx="6" fill="#fafafa" stroke="#999" stroke-dasharray="4 3"/>
+    <text x="250" y="172">scilab/codegen/HIL/</text>
+    <text x="262" y="192">HIL.c</text>
+    <text x="262" y="208">HIL_c.sci</text>
+    <text x="262" y="224">HIL_void_io.c</text>
+    <text x="262" y="240" fill="#999">HIL_standalone.c</text>
+    <text x="262" y="256" fill="#999">loader.sce, libHIL.so</text>
+    <text x="250" y="273" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">grijs: niet gebruikt</text>
+
+    <rect x="465" y="150" width="190" height="130" rx="6" fill="#fafafa" stroke="#999" stroke-dasharray="4 3"/>
+    <text x="475" y="172">target/esp32/</text>
+    <text x="487" y="192">generated/HIL.c</text>
+    <text x="487" y="208">generated/hil_model_data.c</text>
+    <text x="487" y="224">include/*.h</text>
+    <text x="475" y="246" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">klokinstellingen, modelparameters</text>
+    <text x="475" y="262" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">en scicos-headers</text>
+
+    <rect x="690" y="150" width="190" height="70" rx="6" fill="#fafafa" stroke="#999" stroke-dasharray="4 3"/>
+    <text x="700" y="172">firmware op de ESP32</text>
+    <text x="700" y="192" font-family="Helvetica, Arial, sans-serif" fill="#555">seriële monitor: s / p / q</text>
+    <text x="700" y="208" font-family="Helvetica, Arial, sans-serif" fill="#555">Teleplot: scope-signalen</text>
+  </g>
+  <line x1="110" y1="115" x2="110" y2="148" stroke="#999" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="335" y1="115" x2="335" y2="148" stroke="#999" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="560" y1="115" x2="560" y2="148" stroke="#999" stroke-width="1.5" marker-end="url(#a)"/>
+  <line x1="785" y1="115" x2="785" y2="148" stroke="#999" stroke-width="1.5" marker-end="url(#a)"/>
+  <text x="450" y="295" text-anchor="middle" font-size="12" fill="#c0392b">Map en naam in stap 3 moeten exact gelijk zijn aan stap 2</text>
+</svg>
