@@ -10,7 +10,7 @@
     (rev "2")
     (company "RTSW-workshop")
     (comment 1 "DAC0 -> 0..10 V  =>  I_spoel = 0,0425 A/V (0..0,43 A)")
-    (comment 2 "I_MEET (ADC4) = 5 ohm x I_spoel;  GND board en 12V-voeding doorverbonden")
+    (comment 2 "I_MEET (ADC3) = 5 ohm x I_spoel;  GND board en 12V-voeding doorverbonden")
   )
 
   (lib_symbols
@@ -1256,7 +1256,7 @@
     (effects (font (size 2.5 2.5)) (justify left))
     (uuid 54082b13-95a1-48be-a3ab-1930faacb7fc)
   )
-  (text "1 DAC 0  (0..10 V)\n2 ADC 4  (stroom)\n3 ADC 0  (H1)\n4 ADC 1  (H2)\n5 GND"
+  (text "1 DAC 0  (0..10 V)\n2 ADC 3  (stroom)\n3 ADC 2  (H1)\n4 ADC 1  (H2)\n5 GND"
     (at 62 56 0)
     (effects (font (size 1.5 1.5)) (justify left))
     (uuid 62a6861e-9735-4225-bd2d-15aaad4de399)

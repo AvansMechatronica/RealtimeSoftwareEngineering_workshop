@@ -22,7 +22,7 @@ Zie [componentenlijst.md](componentenlijst.md) voor de volledige lijst met Tinyt
 
 Wijzigingen in v2 (20-12-2026):
 - 78L05 (U2) met C7 100 nF en C8 1 µF maakt 5 V voor de hall-sensoren uit de 12 V.
-- J1 (RTSW-board, 5-polig) en J4/J5 (hall-sensoren, 3-polig) zijn pin-headers met 2,54 mm steek, met pinnamen op de opdruk. J1: 1 DAC0, 2 ADC4, 3 ADC0, 4 ADC1, 5 GND.
+- J1 (RTSW-board, 5-polig) en J4/J5 (hall-sensoren, 3-polig) zijn pin-headers met 2,54 mm steek, met pinnamen op de opdruk. J1: 1 DAC0, 2 ADC3 (spoelstroom), 3 ADC2 (H1), 4 ADC1 (H2), 5 GND.
 - 12 V komt binnen via DC-jack J3 op de print (5,5/2,1 mm, opening aan de linkerrand).
 - D2 is nu ook een 1N5822 en R3 is 150 Ω, omdat de 1N5819 en 100 Ω niet los bij Tinytronics te koop zijn.
 - v3: print verkleind van 90 × 66 naar 64 × 50 mm; weerstanden op 7,62 mm steek, D1/D2 op 12,7 mm, RS1 op 27,94 mm, alles liggend (behalve Q1 met koellichaam, C3, U2 en de connectoren).

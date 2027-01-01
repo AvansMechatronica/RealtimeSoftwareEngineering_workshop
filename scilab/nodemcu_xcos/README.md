@@ -162,7 +162,7 @@ Tijdens het draaien de scope-signalen in Scilab bekijken en parameters
 ~/.platformio/penv/bin/python tools/nodemcu_bridge.py      # of --demo zonder board
 ```
 ```scilab
-nodemcu_live()             // grafieken, waarden (gemiddeld over 0,5 s) + schuifregelaars
+nodemcu_live()             // grafieken, waarden (gemiddeld over 0,5 s) + schuifregelaars en invulvelden
 nodemcu_set("Kp", 0.5)
 nodemcu_save_params("pid_goed.txt")   // of de knoppen Opslaan en Laden in nodemcu_live
 nodemcu_load_params("pid_goed.txt")

@@ -123,7 +123,7 @@ def txt(s, x, y, size=1.5, layer=pcbnew.F_SilkS):
     board.Add(t)
 txt('MAGLEV v3', 42.0, 48.4, 1.0)
 # pinnamen bij de pin-headers
-for i, n in enumerate(['DAC0', 'ADC4', 'ADC0', 'ADC1', 'GND']):
+for i, n in enumerate(['DAC0', 'ADC3', 'ADC2', 'ADC1', 'GND']):
     txt(n, PLACE['J1'][0] + 4.0, PLACE['J1'][1] + 2.54 * i, 0.8)
 for x0, h in [(PLACE['J4'][0], 'H1'), (PLACE['J5'][0], 'H2')]:
     for i, n in enumerate(['5V', 'G', 'OUT']):

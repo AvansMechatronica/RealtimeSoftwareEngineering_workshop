@@ -109,12 +109,14 @@ Omdat het board een stroom instelt en geen spanning, maakt de weerstand van de s
 
 | Signaal | Board | Bereik | In het model |
 | --- | --- | --- | --- |
-| H1 (hall onder de spoel) | ADC 0 | ±10 V (gebruikt 0..5 V) | meting positie |
+| H1 (hall onder de spoel) | ADC 2 | ±10 V (gebruikt 0..5 V) | meting positie |
 | H2 (hall op de spoel) | ADC 1 | ±10 V (gebruikt 0..5 V) | spoelcompensatie |
-| Shuntspanning | ADC 4 | 0..2,5 V | spoelstroom (monitor) |
+| Shuntspanning | ADC 3 | ±10 V (gebruikt 0..2,2 V) | spoelstroom (monitor) |
 | Stuurspanning stroombron | DAC 0 | 0..10 V | stuurspanning `u` |
 | Voeding hall-sensoren | 5 V | | op de print uit de 78L05, op het breadboard uit het board |
 | Voeding spoel | 12 V-adapter | | GND verbonden met board-GND |
+
+De ADC heeft 12 bits. Op een ±10 V-kanaal is één stap ongeveer 4,9 mV. Voor de spoelstroom is dat ongeveer 1 mA (over de shunt van 5 Ω). Voor de stroommonitor is dat genoeg: de regelaar gebruikt dit signaal niet.
 
 ### Breadboard
 
@@ -138,7 +140,7 @@ De driver bestaat ook als printplaat van 64 × 50 mm (2 lagen, alle onderdelen t
 
 | Aansluiting | Type | Pinnen |
 | --- | --- | --- |
-| J1, RTSW-board | pin-header 1 × 5, 2,54 mm | 1 DAC0, 2 ADC4, 3 ADC0, 4 ADC1, 5 GND |
+| J1, RTSW-board | pin-header 1 × 5, 2,54 mm | 1 DAC0, 2 ADC3 (spoelstroom), 3 ADC2 (H1), 4 ADC1 (H2), 5 GND |
 | J4, hall H1 (onder de spoel) | pin-header 1 × 3, 2,54 mm | 5V, GND, OUT |
 | J5, hall H2 (op de spoel) | pin-header 1 × 3, 2,54 mm | 5V, GND, OUT |
 | J3, 12 V-adapter | DC-jack 5,5/2,1 mm | |
@@ -161,7 +163,7 @@ Het script `maglev_zweefbal.sce` bouwt twee diagrammen:
 
 | Bestand | Wat |
 | --- | --- |
-| `maglev_hil.zcos` | Het model voor het board: superblock `HIL` met ADC 0, 1, 4 en DAC 0. Dit genereer je en zet je op de ESP32. |
+| `maglev_hil.zcos` | Het model voor het board: superblock `HIL` met ADC 1, 2, 3 en DAC 0. Dit genereer je en zet je op de ESP32. |
 | `maglev_simulatie.zcos` | Dezelfde regelaar met een model van spoel, magneet en bol. Hiermee probeer je instellingen uit zonder hardware. |
 
 ```scilab
@@ -224,7 +226,7 @@ Het model heeft scopes voor alle regelsignalen:
 | 2 | fout `e` |
 | 3 | P-, I- en D-deel afzonderlijk |
 | 4 | stuurspanning `u` |
-| 5 | spoelstroom [A], uit de shuntspanning op ADC 4 |
+| 5 | spoelstroom [A], uit de shuntspanning op ADC 3 |
 | 6 | ruwe sensorspanningen H1 en H2 |
 | 7 | werkelijke positie [mm] (alleen in de simulatie) |
 

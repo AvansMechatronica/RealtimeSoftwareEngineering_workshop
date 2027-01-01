@@ -43,5 +43,5 @@ Alles is te koop bij Tinytronics. Prijzen zijn incl. btw, gecontroleerd op 20-12
 - De 10 kΩ- en 1 kΩ-pakjes stonden bij de controle op "2-4 weken". Wil je niet wachten, dan bevat de [weerstandenset 10Ω-1MΩ](https://www.tinytronics.nl/en/components/resistors/resistors/10%CF%89-1m%CF%89-resistor-set) alle waarden.
 - Losse 100 nF staat op "op aanvraag", daarom het pakje van 10.
 - Het koellichaam steekt naar de rechterrand; de omtrek staat op de opdruk.
-- De 5V voor de hall-sensoren komt nu van de 78L05 op de print. J1 heeft daarom geen 5V-pin meer: 1 DAC0, 2 ADC4, 3 ADC0, 4 ADC1, 5 GND.
+- De 5V voor de hall-sensoren komt nu van de 78L05 op de print. J1 heeft daarom geen 5V-pin meer: 1 DAC0, 2 ADC3 (spoelstroom), 3 ADC2 (H1), 4 ADC1 (H2), 5 GND.
 - J3 gebruikt de KiCad-footprint BarrelJack_Horizontal (DC-005-maat, 14 × 9 mm). Leg de DC-jack voor het bestellen van de print even op de afdruk van de footprint om de pennen te controleren; Tinytronics geeft geen maattekening in tekst.

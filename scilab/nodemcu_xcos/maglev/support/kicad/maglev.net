@@ -11,7 +11,7 @@
         (date "2026-12-20")
         (source "maglev.kicad_sch")
         (comment (number "1") (value "DAC0 -> 0..10 V  =>  I_spoel = 0,0425 A/V (0..0,43 A)"))
-        (comment (number "2") (value "I_MEET (ADC4) = 5 ohm x I_spoel;  GND board en 12V-voeding doorverbonden"))
+        (comment (number "2") (value "I_MEET (ADC3) = 5 ohm x I_spoel;  GND board en 12V-voeding doorverbonden"))
         (comment (number "3") (value ""))
         (comment (number "4") (value ""))
         (comment (number "5") (value ""))

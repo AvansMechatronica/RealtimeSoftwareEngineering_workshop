@@ -4,7 +4,7 @@
 
 | Bestand | Wat |
 |---|---|
-| `maglev_hil.zcos` | Regelaar voor het RTSW-board (superblock `HIL`, 1 kHz). ADC 0 = H1, ADC 1 = H2, ADC 4 = spanning over Rs, DAC 0 = stuurspanning naar de stroombron. |
+| `maglev_hil.zcos` | Regelaar voor het RTSW-board (superblock `HIL`, 1 kHz). ADC 2 = H1, ADC 1 = H2, ADC 3 = spanning over Rs, DAC 0 = stuurspanning naar de stroombron. |
 | `maglev_simulatie.zcos` | Dezelfde regelaar met een procesmodel van bal, spoel en hall-sensoren, om op de pc af te stemmen. |
 
 ```scilab

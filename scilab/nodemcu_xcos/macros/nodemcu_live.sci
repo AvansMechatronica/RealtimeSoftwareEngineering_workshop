@@ -7,6 +7,7 @@
 //     0,5 s, elke 0,5 s bijgewerkt;
 //   - rechts: een schuifregelaar per live parameter (NODEMCU_PARAM-blok).
 //     Verschuiven stuurt direct "set <naam> <waarde>" naar het board.
+//     In het veld erboven kun je de waarde ook intypen (Enter om te bevestigen).
 //     Met "Opslaan" en "Laden" bewaar je de waarden in een bestand en zet je
 //     ze terug (zie nodemcu_save_params en nodemcu_load_params).
 //
@@ -16,8 +17,8 @@
 //   nodemcu_live(5, 30)     // stopt vanzelf na 30 s
 // Stoppen: sluit het venster.
 //
-// Revision: V0.3
-// Modified: 29-12-2026
+// Revision: V0.4
+// Modified: 01-01-2027
 
 function f = nodemcu_live(window, duration, visible)
     if ~exists("window", "local") then
@@ -58,7 +59,8 @@ function f = nodemcu_live(window, duration, visible)
               "string", "gemiddeld over 0,5 s", "backgroundcolor", [1 1 1], ..
               "position", [plotw - valuew, 0.955, valuew, 0.035]);
 
-    sliders = list(); vtexts = list(); lastsent = zeros(np, 1);
+    sliders = list(); vedits = list(); lastsent = zeros(np, 1);
+    lastset = -%inf;            // tijdstip (toc) van het laatste set-commando
     uicontrol(f, "style", "text", "string", "Parameters", ..
               "fontweight", "bold", "position", [panelx, 556, 70, 22], ..
               "backgroundcolor", [1 1 1]);
@@ -84,9 +86,11 @@ function f = nodemcu_live(window, duration, visible)
         y = 520 - (i - 1) * 75;
         uicontrol(f, "style", "text", "string", pnames(i), "fontweight", "bold", ..
                   "position", [panelx, y, 120, 22], "backgroundcolor", [1 1 1]);
-        vtexts(i) = uicontrol(f, "style", "text", "string", msprintf("%.4g", pvals(i, 1)), ..
-                  "position", [panelx + 120, y, 120, 22], "horizontalalignment", "right", ..
-                  "backgroundcolor", [1 1 1]);
+        // invulveld: Enter of het veld verlaten zet de vlag, zie de lus
+        vedits(i) = uicontrol(f, "style", "edit", "string", nm_num2str(pvals(i, 1)), ..
+                  "position", [panelx + 130, y - 1, 110, 24], "horizontalalignment", "right", ..
+                  "backgroundcolor", [1 1 1], "userdata", 0, ..
+                  "callback", "set(gcbo, ""userdata"", 1);", "callback_type", 10);
         sliders(i) = uicontrol(f, "style", "slider", "min", pvals(i, 2), "max", pvals(i, 3), ..
                   "value", pvals(i, 1), "sliderstep", [0.01, 0.1], ..
                   "position", [panelx, y - 28, 240, 24]);
@@ -125,7 +129,7 @@ function f = nodemcu_live(window, duration, visible)
             lastrx = toc();
             // na een herstart gelden weer de beginwaarden: schuifregelaars
             // gelijkzetten met wat het board nu gebruikt
-            lastsent = nm_sync_sliders(f, pnames, sliders, vtexts, lastsent);
+            lastsent = nm_sync_sliders(f, pnames, sliders, vedits, lastsent);
         end
         for i = 1:size(ls, "*")
             l = ls(i);
@@ -213,12 +217,53 @@ function f = nodemcu_live(window, duration, visible)
             elseif part(l, 1:6) == "#param" then
                 t = tokens(l, " ");
                 k = find(pnames == t(2));
-                if k <> [] then
-                    h = vtexts(k);
-                    h.string = msprintf("%.4g", strtod(t(3)));
+                if k <> [] & toc() - lastset > 1 then
+                    // Alleen overnemen als het board iets anders gebruikt (bijv.
+                    // gezet via de seriële monitor). Antwoorden op eigen
+                    // commando's overslaan: die lopen achter bij het schuiven,
+                    // en het veld mag niet veranderen terwijl je typt.
+                    v = strtod(t(3));
+                    if v <> strtod(nm_num2str(lastsent(k))) then
+                        lastsent(k) = nm_show(sliders(k), vedits(k), v);
+                    end
                 end
             elseif l <> "" & part(l, 1:4) <> "#end" then
                 mprintf("board: %s\n", l);
+            end
+        end
+
+        // ---- invulvelden -------------------------------------------------------
+        for i = 1:np
+            if ~is_handle_valid(f) then
+                break
+            end
+            h = vedits(i);
+            if h.userdata <> 1 then
+                continue
+            end
+            h.userdata = 0;
+            [v, rest] = strtod(stripblanks(strsubst(h.string, ",", "."), %t));
+            if stripblanks(h.string) == "" | rest <> "" | isnan(v) | isinf(v) then
+                fstatus.string = pnames(i) + ": geen geldig getal";
+                h.string = nm_num2str(lastsent(i));
+                continue
+            end
+            if v == strtod(nm_num2str(lastsent(i))) then
+                h.string = nm_num2str(lastsent(i));
+                continue        // niet veranderd
+            end
+            vb = min(max(v, pvals(i, 2)), pvals(i, 3));
+            try
+                nodemcu_send(msprintf("set %s %.9g", pnames(i), vb));
+            catch
+                break           // verbinding weg: de volgende ronde verbindt opnieuw
+            end
+            lastset = toc();
+            lastsent(i) = nm_show(sliders(i), h, vb);
+            if vb <> v then
+                fstatus.string = msprintf("%s begrensd op %g", pnames(i), vb);
+            else
+                fstatus.string = "";
             end
         end
 
@@ -235,9 +280,10 @@ function f = nodemcu_live(window, duration, visible)
                 catch
                     break       // verbinding weg: de volgende ronde verbindt opnieuw
                 end
+                lastset = toc();
                 lastsent(i) = sv;
-                h = vtexts(i);
-                h.string = msprintf("%.4g", sv);
+                h = vedits(i);
+                h.string = nm_num2str(sv);
             end
         end
 
@@ -281,7 +327,7 @@ function f = nodemcu_live(window, duration, visible)
                 if doload & fn <> "" & typeof(NODEMCU_CONN) == "st" then
                     // ook na een fout: laten zien wat het board nu gebruikt
                     try
-                        lastsent = nm_sync_sliders(f, pnames, sliders, vtexts, lastsent);
+                        lastsent = nm_sync_sliders(f, pnames, sliders, vedits, lastsent);
                     catch
                         msg = lasterror();
                     end
@@ -357,16 +403,24 @@ function f = nodemcu_live(window, duration, visible)
 endfunction
 
 // schuifregelaars en getallen gelijkzetten met wat het board nu gebruikt
-function lastsent = nm_sync_sliders(f, pnames, sliders, vtexts, lastsent)
+function lastsent = nm_sync_sliders(f, pnames, sliders, vedits, lastsent)
     [pn, pv] = nodemcu_params(%t);
     for i = 1:size(pnames, "*")
         k = find(pn == pnames(i));
         if k <> [] & is_handle_valid(f) then
-            hs = sliders(i);
-            hs.value = pv(k(1), 1);
-            lastsent(i) = hs.value;
-            h = vtexts(i);
-            h.string = msprintf("%.4g", pv(k(1), 1));
+            lastsent(i) = nm_show(sliders(i), vedits(i), pv(k(1), 1));
         end
     end
+endfunction
+
+// waarde tonen in de schuifregelaar en het invulveld
+function v = nm_show(hs, h, v)
+    hs.value = v;
+    v = hs.value;
+    h.string = nm_num2str(v);
+endfunction
+
+// zes cijfers, net als het board
+function s = nm_num2str(v)
+    s = msprintf("%.6g", v);
 endfunction

@@ -46,7 +46,7 @@ sch.paper = PageSettings(paperSize='A3')
 sch.titleBlock = TitleBlock(title='Magnetische zweefbal - stroombron-driver', date='2026-12-20', revision='2',
                             company='RTSW-workshop',
                             comments={1: 'DAC0 -> 0..10 V  =>  I_spoel = 0,0425 A/V (0..0,43 A)',
-                                      2: 'I_MEET (ADC4) = 5 ohm x I_spoel;  GND board en 12V-voeding doorverbonden'})
+                                      2: 'I_MEET (ADC3) = 5 ohm x I_spoel;  GND board en 12V-voeding doorverbonden'})
 sch.sheetInstances = []
 from kiutils.items.schitems import HierarchicalSheetInstance
 sch.sheetInstances.append(HierarchicalSheetInstance(instancePath='/', page='1'))
@@ -164,7 +164,7 @@ note('Aansluiting RTSW-board', 25, 40, 2.5)
 part('Connector_Generic', 'Conn_01x05', 'J1', 'RTSW-board', 45, 60,
      {'1': 'DAC0', '2': 'I_MEET', '3': 'HALL1', '4': 'HALL2', '5': 'GND'},
      fp=FP_PH % 5, ofs=(4, -8), stub=7.62)
-note('1 DAC 0  (0..10 V)\n2 ADC 4  (stroom)\n3 ADC 0  (H1)\n4 ADC 1  (H2)\n5 GND', 62, 56, 1.5)
+note('1 DAC 0  (0..10 V)\n2 ADC 3  (stroom)\n3 ADC 2  (H1)\n4 ADC 1  (H2)\n5 GND', 62, 56, 1.5)
 
 # 2. hall-sensoren (op de spoel, via kabel)
 note('Hall-sensoren SS49E (op de spoel)', 25, 95, 2.5)

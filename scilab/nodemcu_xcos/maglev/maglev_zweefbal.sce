@@ -4,7 +4,7 @@
 // in deze map.
 //
 //   maglev_hil.zcos        regelaar voor het board (superblock "HIL") met de
-//                          NODEMCU-blokken: ADC 0 = H1, ADC 1 = H2, ADC 4 =
+//                          NODEMCU-blokken: ADC 2 = H1, ADC 1 = H2, ADC 3 =
 //                          spoelstroom (spanning over Rs), DAC 0 = stuurspanning
 //                          naar de stroombron (0,0425 A/V).
 //   maglev_simulatie.zcos  dezelfde regelaar met een procesmodel (bal, spoel,
@@ -67,7 +67,7 @@ mg_ctx_regelaar = [
     "Vq       = 2.5;     // [V] uitgang van de SS49E zonder veld"
     "kc       = 4;       // [-] spoelveld op H1 / spoelveld op H2 (meten zonder bal)"
     "teken    = 1;       // +1 of -1: zo kiezen dat y groter wordt als de bal dichterbij komt"
-    "Rs       = 5;       // [ohm] shunt van de stroombron (ADC 4 = Rs * i)"
+    "Rs       = 5;       // [ohm] shunt van de stroombron (ADC 3 = Rs * i)"
 ];
 mg_ctx_proces = [
     "// --- procesmodel (alleen simulatie; schattingen) ---"
@@ -157,9 +157,9 @@ function d = mg_inner(hil)
 
     // ---- ingangen (links) ----
     if hil then
-        [d, kh1] = nmv_add(d, nmv_adc(0), 60, 420);    // uit y = 440
+        [d, kh1] = nmv_add(d, nmv_adc(2), 60, 420);    // uit y = 440
         [d, kh2] = nmv_add(d, nmv_adc(1), 60, 500);    // uit y = 520
-        [d, kim] = nmv_add(d, nmv_adc(4), 60, 660);    // uit y = 680
+        [d, kim] = nmv_add(d, nmv_adc(3), 60, 660);    // uit y = 680
     else
         [d, kh1] = nmv_add(d, mg_in(1), 80, 430);
         [d, kh2] = nmv_add(d, mg_in(2), 80, 510);

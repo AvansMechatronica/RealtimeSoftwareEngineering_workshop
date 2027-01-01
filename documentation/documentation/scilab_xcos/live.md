@@ -154,6 +154,8 @@ Hieronder de stappen voor **USB**. Bij WiFi sla je stap 2 en 3 over en verbind j
 
    Verschuif een regelaar: het board past de parameter direct aan en je ziet het effect in de grafieken. Sluit het venster om te stoppen.
 
+   Je kunt een waarde ook **intypen** in het veld boven de schuifregelaar. Hij gaat naar het board als je op Enter drukt of het veld verlaat. Een decimale punt en een komma mogen allebei. Een waarde buiten het bereik wordt begrensd op [min, max]; bij ongeldige invoer komt de oude waarde terug.
+
    Naast elke grafiek staat per signaal de waarde als getal, in de kleur van de lijn. Dat getal is het **gemiddelde over de laatste 0,5 seconde** en wordt elke 0,5 seconde bijgewerkt, zodat je het rustig kunt aflezen. Bij een snel wisselend signaal, zoals een sinus van 10 Hz, zie je dus het gemiddelde en niet de momentane waarde.
 
 5. **Of vanuit de console**:
@@ -175,7 +177,7 @@ Heb je een goede instelling gevonden, bewaar die dan in een bestand. Na een hers
 Rechtsboven in het venster van `nodemcu_live()` staan twee knoppen:
 
 - **Opslaan** schrijft de huidige waarden van alle parameters naar een bestand.
-- **Laden** leest een bestand, stuurt de waarden **direct** naar het board en zet de schuifregelaars gelijk.
+- **Laden** leest een bestand, stuurt de waarden **direct** naar het board en zet de schuifregelaars en invulvelden gelijk.
 
 Vanuit de console, zonder venster, kan het ook:
 
@@ -238,7 +240,7 @@ In Scilab werkt dan alles precies zoals met een echt board: `nodemcu_live()` too
 | `nodemcu_wifi(modus, naam, wachtwoord)` | verbinding kiezen: `"usb"`, `"netwerk"` of `"hotspot"`; daarna bouwen en flashen |
 | `nodemcu_disconnect()` | verbinding sluiten |
 | `nodemcu_reconnect(host, poort)` | opnieuw verbinden na een herstart van het board; `nodemcu_live`, `nodemcu_params`, `nodemcu_get` en `nodemcu_set` doen dit zelf |
-| `nodemcu_live(venster, duur)` | live venster met grafieken, de gemiddelde waarde per signaal over 0,5 s, schuifregelaars en de knoppen *Opslaan* en *Laden*; `venster` = getoonde tijd in s (standaard 5, ook bij `0`), `duur` = stop na zoveel s (0 = tot je het venster sluit) |
+| `nodemcu_live(venster, duur)` | live venster met grafieken, de gemiddelde waarde per signaal over 0,5 s, een schuifregelaar en invulveld per parameter, en de knoppen *Opslaan* en *Laden*; `venster` = getoonde tijd in s (standaard 5, ook bij `0`), `duur` = stop na zoveel s (0 = tot je het venster sluit) |
 | `nodemcu_params()` | lijst van parameters; `[namen, w] = nodemcu_params()` met `w = [waarde min max]` |
 | `nodemcu_set(naam, waarde)` | parameter zetten, geeft de toegepaste waarde |
 | `nodemcu_get(naam)` | parameter lezen |
